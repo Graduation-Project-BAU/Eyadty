@@ -1,22 +1,26 @@
-import { Route, Routes } from 'react-router-dom'
-import PublicLayout from '../components/layout/PublicLayout'
-import Home from '../pages/public/Home'
-import Departments from '../pages/public/Departments'
-import DepartmentDoctors from '../pages/public/DepartmentDoctors'
-import Doctors from '../pages/public/Doctors'
-import NotFound from '../pages/public/NotFound'
-import Login from '../pages/auth/Login'
-import Register from '../pages/auth/Register'
-import ConfirmEmail from '../pages/auth/ConfirmEmail'
-import { ROUTES } from '../utility/constants'
-
+import { Route, Routes } from "react-router-dom";
+import PublicLayout from "../components/layout/PublicLayout";
+import Home from "../pages/public/Home";
+import Departments from "../pages/public/Departments";
+import DepartmentDoctors from "../pages/public/DepartmentDoctors";
+import Doctors from "../pages/public/Doctors";
+import NotFound from "../pages/public/NotFound";
+import Login from "../pages/auth/Login";
+import Register from "../pages/auth/Register";
+import ConfirmEmail from "../pages/auth/ConfirmEmail";
+import { ROUTES } from "../utility/constants";
+import DoctorDetails from "../pages/public/DoctorDetails";
 function AppRouter() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
+        <Route path={ROUTES.DOCTOR_DETAILS} element={<DoctorDetails />} />
         <Route path={ROUTES.HOME} element={<Home />} />
         <Route path={ROUTES.DEPARTMENTS} element={<Departments />} />
-        <Route path={ROUTES.DEPARTMENT_DOCTORS} element={<DepartmentDoctors />} />
+        <Route
+          path={ROUTES.DEPARTMENT_DOCTORS}
+          element={<DepartmentDoctors />}
+        />
         <Route path={ROUTES.DOCTORS} element={<Doctors />} />
         <Route path={ROUTES.LOGIN} element={<Login />} />
         <Route path={ROUTES.REGISTER} element={<Register />} />
@@ -24,7 +28,7 @@ function AppRouter() {
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
-  )
+  );
 }
 
-export default AppRouter
+export default AppRouter;

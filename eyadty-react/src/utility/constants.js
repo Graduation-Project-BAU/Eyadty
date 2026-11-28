@@ -1,11 +1,12 @@
 export const API_BASE_URL = "https://localhost:7160/api";
 
 export const ROUTES = {
-  HOME: '/',
-  DEPARTMENTS: '/departments',
-  DEPARTMENT_DOCTORS: '/departments/:id/doctors',
-  DOCTORS: '/doctors',
-  LOGIN: '/login',
-  REGISTER: '/register',
-  CONFIRM_EMAIL: '/confirm-email',
-}
+  HOME: "/",
+  DEPARTMENTS: "/departments",
+  DEPARTMENT_DOCTORS: "/departments/:id/doctors",
+  DOCTORS: "/doctors",
+  LOGIN: "/login",
+  REGISTER: "/register",
+  CONFIRM_EMAIL: "/confirm-email",
+  DOCTOR_DETAILS: "/doctors/:id",
+};
