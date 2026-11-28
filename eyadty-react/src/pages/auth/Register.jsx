@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useRegisterMutation } from '../../store/api/authApi'
 import { ROUTES } from '../../utility/constants'
 
@@ -22,10 +22,11 @@ function getRegisterErrors(error) {
 }
 
 function Register() {
+  const navigate = useNavigate()
   const [details, setDetails] = useState({ fullName: '', email: '', dateOfBirth: '', password: '', confirmPassword: '' })
   const [clientError, setClientError] = useState('')
   const confirmPasswordRef = useRef(null)
-  const [register, { isLoading, isSuccess, error }] = useRegisterMutation()
+  const [register, { isLoading, error }] = useRegisterMutation()
   const [maxDateOfBirth] = useState(() => {
     const today = new Date()
     return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
@@ -54,6 +55,10 @@ function Register() {
     })
     if (!result.error) {
       setDetails(previous => ({ ...previous, password: '', confirmPassword: '' }))
+      navigate(ROUTES.CONFIRM_EMAIL, {
+        replace: true,
+        state: { email: details.email.trim(), codeSent: true },
+      })
     }
   }
 
@@ -62,13 +67,6 @@ function Register() {
       <h1 id="register-heading">Create your account</h1>
       <p className="mt-4 text-lg text-muted">Register as a patient to start your care with Eyadty.</p>
 
-      {isSuccess ? (
-        <div role="status" className="mt-8 rounded-panel border border-line bg-surface p-6 shadow-panel sm:p-8">
-          <h2 className="text-xl">Check your email</h2>
-          <p className="mt-3 break-words text-muted">Your account has been created. Confirm your email before signing in.</p>
-          <p className="mt-3 text-muted">Check your inbox and spam folder for a confirmation code.</p>
-        </div>
-      ) : (
         <form onSubmit={handleSubmit} aria-busy={isLoading} className="mt-8 rounded-panel border border-line bg-surface p-6 shadow-panel sm:p-8">
           <fieldset disabled={isLoading} className="min-w-0 space-y-6">
             <legend className="sr-only">Patient registration</legend>
@@ -107,7 +105,6 @@ function Register() {
             </div>
           ) : null}
         </form>
-      )}
       <p className="mt-6 text-center text-sm text-muted">
         Already have an account?{' '}
         <Link to={ROUTES.LOGIN} className="inline-flex min-h-11 items-center rounded-control font-semibold text-primary-800 underline underline-offset-4">Sign in</Link>

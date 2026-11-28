@@ -7,4 +7,5 @@ export const ROUTES = {
   DOCTORS: '/doctors',
   LOGIN: '/login',
   REGISTER: '/register',
+  CONFIRM_EMAIL: '/confirm-email',
 }

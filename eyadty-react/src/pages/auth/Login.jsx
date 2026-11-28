@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { useLoginMutation } from '../../store/api/authApi'
+import { ROUTES } from '../../utility/constants'
 
 function getLoginError(error) {
   if (error.status === 'FETCH_ERROR' || error.status === 'TIMEOUT_ERROR') {
@@ -21,7 +23,8 @@ function getLoginError(error) {
 }
 
 function Login() {
-  const [email, setEmail] = useState('')
+  const location = useLocation()
+  const [email, setEmail] = useState(location.state?.email ?? '')
   const [password, setPassword] = useState('')
   const [login, { isLoading, isSuccess, error }] = useLoginMutation()
 
@@ -38,6 +41,7 @@ function Login() {
       <div className="mb-8">
         <h1 id="login-heading">Welcome back</h1>
         <p className="mt-4 text-lg text-muted">Sign in to your Eyadty account.</p>
+        {location.state?.emailConfirmed ? <p role="status" className="mt-4 text-primary-800">Your email is confirmed. You can now sign in.</p> : null}
       </div>
 
       <form onSubmit={handleSubmit} aria-busy={isLoading} className="rounded-panel border border-line bg-surface p-6 shadow-panel sm:p-8">
@@ -82,6 +86,10 @@ function Login() {
         {error ? <p role="alert" className="mt-5 rounded-control border border-danger p-4 text-sm text-danger">{getLoginError(error)}</p> : null}
         {isSuccess ? <p role="status" className="mt-5 rounded-control bg-primary-50 p-4 text-sm font-medium text-primary-800">Sign-in successful.</p> : null}
       </form>
+      <p className="mt-6 text-center text-sm text-muted">
+        {error?.data?.requiresEmailConfirmation ? 'Confirm your email to continue. ' : 'Still need to confirm your email? '}
+        <Link to={ROUTES.CONFIRM_EMAIL} state={{ email: email.trim() }} className="inline-flex min-h-11 items-center rounded-control font-semibold text-primary-800 underline underline-offset-4">Enter confirmation code</Link>
+      </p>
     </section>
   )
 }

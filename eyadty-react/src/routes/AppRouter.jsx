@@ -7,6 +7,7 @@ import Doctors from '../pages/public/Doctors'
 import NotFound from '../pages/public/NotFound'
 import Login from '../pages/auth/Login'
 import Register from '../pages/auth/Register'
+import ConfirmEmail from '../pages/auth/ConfirmEmail'
 import { ROUTES } from '../utility/constants'
 
 function AppRouter() {
@@ -19,6 +20,7 @@ function AppRouter() {
         <Route path={ROUTES.DOCTORS} element={<Doctors />} />
         <Route path={ROUTES.LOGIN} element={<Login />} />
         <Route path={ROUTES.REGISTER} element={<Register />} />
+        <Route path={ROUTES.CONFIRM_EMAIL} element={<ConfirmEmail />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

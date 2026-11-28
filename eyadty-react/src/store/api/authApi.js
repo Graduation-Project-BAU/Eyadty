@@ -16,7 +16,26 @@ export const authApi = baseApi.injectEndpoints({
         body: credentials,
       }),
     }),
+    confirmEmail: builder.mutation({
+      query: details => ({
+        url: '/auth/confirm-email',
+        method: 'POST',
+        body: details,
+      }),
+    }),
+    requestEmailConfirmation: builder.mutation({
+      query: email => ({
+        url: '/auth/request-email-confirmation',
+        method: 'POST',
+        body: { email },
+      }),
+    }),
   }),
 })
 
-export const { useLoginMutation, useRegisterMutation } = authApi
+export const {
+  useLoginMutation,
+  useRegisterMutation,
+  useConfirmEmailMutation,
+  useRequestEmailConfirmationMutation,
+} = authApi
