@@ -5,7 +5,13 @@ export const departmentsApi = baseApi.injectEndpoints({
     getDepartments: builder.query({
       query: () => "/departments",
     }),
+    getDepartment: builder.query({
+      query: (id) => `/departments/${id}`,
+    }),
+    getDepartmentDoctors: builder.query({
+      query: (id) => `/departments/${id}/doctors`,
+    }),
   }),
 });
 
-export const { useGetDepartmentsQuery } = departmentsApi;
+export const { useGetDepartmentsQuery, useGetDepartmentQuery, useGetDepartmentDoctorsQuery } = departmentsApi;

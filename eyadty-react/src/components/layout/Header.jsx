@@ -47,7 +47,7 @@ function Header() {
 
         <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
           {navigation.map(item => (
-            <NavLink key={item.to} to={item.to} end className={navigationClass}>
+            <NavLink key={item.to} to={item.to} end={item.to === ROUTES.HOME} className={navigationClass}>
               {item.label}
             </NavLink>
           ))}
@@ -73,7 +73,7 @@ function Header() {
           >
             <div className="mx-auto grid max-w-7xl gap-1">
               {navigation.map(item => (
-                <NavLink key={item.to} to={item.to} end className={navigationClass} onClick={closeMobileMenu}>
+                <NavLink key={item.to} to={item.to} end={item.to === ROUTES.HOME} className={navigationClass} onClick={closeMobileMenu}>
                   {item.label}
                 </NavLink>
               ))}

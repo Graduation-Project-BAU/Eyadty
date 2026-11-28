@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
 import { ROUTES } from '../../utility/constants'
+import HomeDepartments from '../../components/home/HomeDepartments'
 
 function Home() {
   return (
+    <>
     <section
       aria-labelledby="home-heading"
       className="grid items-center gap-12 py-4 sm:py-8 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-12"
@@ -53,6 +55,8 @@ function Home() {
         </svg>
       </div>
     </section>
+    <HomeDepartments />
+    </>
   )
 }
 
