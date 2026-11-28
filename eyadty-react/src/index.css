@@ -1,5 +1,6 @@
+@import "tailwindcss";
 :root {
-  font-family: system-ui, 'Segoe UI', sans-serif;
+  font-family: system-ui, "Segoe UI", sans-serif;
   line-height: 1.5;
   font-weight: 400;
   color: #212529;
