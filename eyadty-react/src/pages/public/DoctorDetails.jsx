@@ -1,4 +1,6 @@
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import BookingConfirmationModal from "../../components/appointments/BookingConfirmationModal";
 
 const workingHours = [
   { day: "Monday", hours: "09:00 AM – 03:00 PM" },
@@ -7,9 +9,9 @@ const workingHours = [
 ];
 
 const appointmentDays = [
-  { day: "Mon", selected: false },
-  { day: "Wed", selected: true },
-  { day: "Thu", selected: false },
+  { day: "Mon", date: "2026-12-14", label: "Monday, 14 December 2026" },
+  { day: "Wed", date: "2026-12-16", label: "Wednesday, 16 December 2026" },
+  { day: "Thu", date: "2026-12-17", label: "Thursday, 17 December 2026" },
 ];
 
 const appointmentTimes = [
@@ -22,6 +24,16 @@ const appointmentTimes = [
 ];
 
 function DoctorDetails() {
+  const [selectedDay, setSelectedDay] = useState(appointmentDays[0]);
+  const [selectedTime, setSelectedTime] = useState("10:30 AM");
+  const [isConfirmationOpen, setIsConfirmationOpen] = useState(false);
+  const bookingButtonRef = useRef(null);
+
+  function closeConfirmation() {
+    setIsConfirmationOpen(false);
+    requestAnimationFrame(() => bookingButtonRef.current?.focus());
+  }
+
   return (
     <section aria-labelledby="doctor-heading">
       <Link
@@ -150,7 +162,7 @@ function DoctorDetails() {
           </p>
 
           <p className="mt-4 rounded-control bg-primary-50 px-4 py-3 text-sm text-primary-800">
-            Sample schedule — booking is not available in this preview.
+            Sample schedule — preview the booking steps without creating an appointment.
           </p>
 
           {/* Day selection */}
@@ -162,14 +174,16 @@ function DoctorDetails() {
                 <button
                   key={item.day}
                   type="button"
-                  aria-pressed={item.selected}
+                  onClick={() => setSelectedDay(item)}
+                  aria-pressed={selectedDay.date === item.date}
+                  aria-label={item.label}
                   className={`min-h-14 rounded-control border px-3 py-3 text-sm font-semibold transition-colors ${
-                    item.selected
+                    selectedDay.date === item.date
                       ? "border-primary-700 bg-primary-700 text-white"
                       : "border-control-border text-ink hover:bg-primary-50"
                   }`}
                 >
-                  {item.day}
+                  {item.day} {item.date.slice(-2)}
                 </button>
               ))}
             </div>
@@ -185,9 +199,10 @@ function DoctorDetails() {
                   key={item.time}
                   type="button"
                   disabled={!item.available}
-                  aria-pressed={Boolean(item.selected)}
+                  onClick={() => setSelectedTime(item.time)}
+                  aria-pressed={selectedTime === item.time}
                   className={`min-h-12 rounded-control border px-3 py-3 text-sm font-medium transition-colors ${
-                    item.selected
+                    selectedTime === item.time
                       ? "border-primary-700 bg-primary-50 text-primary-800 ring-1 ring-primary-700"
                       : item.available
                         ? "border-control-border text-ink hover:bg-primary-50"
@@ -212,20 +227,22 @@ function DoctorDetails() {
 
               <div className="flex justify-between gap-4">
                 <dt className="text-muted">Day</dt>
-                <dd className="font-medium">Wednesday</dd>
+                <dd className="text-right font-medium">{selectedDay.label}</dd>
               </div>
 
               <div className="flex justify-between gap-4">
                 <dt className="text-muted">Time</dt>
-                <dd className="font-medium">10:30 AM</dd>
+                <dd className="font-medium">{selectedTime}</dd>
               </div>
             </dl>
           </div>
 
           <button
             type="button"
-            disabled
-            className="mt-6 flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-3 rounded-control bg-primary-700 px-6 py-3 font-semibold text-white opacity-60"
+            ref={bookingButtonRef}
+            onClick={() => setIsConfirmationOpen(true)}
+            aria-haspopup="dialog"
+            className="mt-6 flex min-h-12 w-full items-center justify-center gap-3 rounded-control bg-primary-700 px-6 py-3 font-semibold text-white transition-colors hover:bg-primary-800 motion-reduce:transition-none"
           >
             Book appointment
             <svg
@@ -243,6 +260,12 @@ function DoctorDetails() {
           </button>
         </aside>
       </div>
+      {isConfirmationOpen ? (
+        <BookingConfirmationModal
+          appointment={{ initials: "OK", doctorName: "Dr. Omar Khalil", specialty: "Cardiologist", department: "Cardiology", date: selectedDay.date, dateLabel: selectedDay.label, time: selectedTime }}
+          onClose={closeConfirmation}
+        />
+      ) : null}
     </section>
   );
 }
