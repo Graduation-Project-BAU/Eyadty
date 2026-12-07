@@ -4,7 +4,7 @@ const statusStyles = {
   Cancelled: "bg-canvas text-muted",
 };
 
-function AppointmentCard({ appointment }) {
+function AppointmentCard({ appointment, onCancel }) {
   return (
     <article className="rounded-panel border border-line bg-surface p-6 shadow-panel sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -50,7 +50,7 @@ function AppointmentCard({ appointment }) {
           </div>
         </dl>
         {appointment.status === "Confirmed" ? (
-          <button type="button" disabled title="Cancellation is unavailable in this preview" className="min-h-11 shrink-0 cursor-not-allowed rounded-control border border-line bg-canvas px-4 py-2 text-sm font-semibold text-muted lg:w-auto">
+          <button type="button" onClick={event => onCancel(appointment, event.currentTarget)} aria-haspopup="dialog" aria-label={`Cancel appointment with ${appointment.doctorName}`} className="min-h-11 shrink-0 rounded-control border border-control-border px-4 py-2 text-sm font-semibold text-muted transition-colors hover:border-danger hover:text-danger motion-reduce:transition-none lg:w-auto">
             Cancel appointment
           </button>
         ) : null}
