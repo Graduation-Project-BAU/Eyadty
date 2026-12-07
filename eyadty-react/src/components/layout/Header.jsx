@@ -7,6 +7,7 @@ const navigation = [
   { label: 'Doctors', to: ROUTES.DOCTORS },
   { label: 'My appointments', to: ROUTES.MY_APPOINTMENTS },
   { label: 'My visits', to: ROUTES.MY_VISITS },
+  { label: 'My prescriptions', to: ROUTES.MY_PRESCRIPTIONS },
   { label: 'My profile', to: ROUTES.MY_PROFILE },
 ]
 

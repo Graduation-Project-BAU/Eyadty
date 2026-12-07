@@ -12,4 +12,6 @@ export const ROUTES = {
   MY_APPOINTMENTS: "/my-appointments",
   MY_PROFILE: "/my-profile",
   MY_VISITS: "/my-visits",
+  MY_PRESCRIPTIONS: "/my-prescriptions",
+  PRESCRIPTION_DETAILS: "/my-prescriptions/:id",
 };

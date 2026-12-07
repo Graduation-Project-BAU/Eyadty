@@ -1,34 +1,15 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import VisitCard from "../../components/visits/VisitCard";
 import { ROUTES } from "../../utility/constants";
-
-// Fictional records for the design preview, not a patient's medical history.
-const sampleVisits = [
-  {
-    id: 1, initials: "LH", doctorName: "Dr. Lina Haddad", specialty: "Pediatrician", department: "Pediatrics",
-    date: "2026-11-26", dateLabel: "26 Nov 2026", time: "09:00", timeLabel: "09:00 AM",
-    reason: "Routine check-up", diagnosis: "Routine health assessment",
-    notes: "A routine assessment was completed and the visit findings were discussed.", hasPrescription: true,
-  },
-  {
-    id: 2, initials: "SA", doctorName: "Dr. Sara Ahmad", specialty: "Dermatologist", department: "Dermatology",
-    date: "2026-11-12", dateLabel: "12 Nov 2026", time: "11:00", timeLabel: "11:00 AM",
-    reason: "Skin consultation", diagnosis: "Skin health assessment",
-    notes: "The skin assessment was completed and the findings were documented during the consultation.", hasPrescription: true,
-  },
-  {
-    id: 3, initials: "OK", doctorName: "Dr. Omar Khalil", specialty: "Cardiologist", department: "Cardiology",
-    date: "2026-10-29", dateLabel: "29 Oct 2026", time: "10:30", timeLabel: "10:30 AM",
-    reason: "Follow-up consultation", diagnosis: "Cardiovascular health review",
-    notes: "The previous visit was reviewed and the consultation findings were recorded.", hasPrescription: false,
-  },
-];
+import { sampleVisits } from "../../data/sampleVisits";
 
 const departments = [...new Set(sampleVisits.map(visit => visit.department))];
 const controlClass = "min-h-12 w-full min-w-0 rounded-control border border-control-border bg-surface py-3 text-base text-ink placeholder:text-muted";
 
 function MyVisits() {
+  const [searchParams] = useSearchParams();
+  const selectedVisitId = searchParams.get("visit");
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("");
   const [sortOrder, setSortOrder] = useState("newest");
@@ -87,7 +68,7 @@ function MyVisits() {
 
       {visits.length ? (
         <ul className="mt-5 space-y-5">
-          {visits.map(visit => <li key={visit.id}><VisitCard visit={visit} initiallyExpanded={visit.id === 1} /></li>)}
+          {visits.map(visit => <li key={`${visit.id}-${selectedVisitId ?? "default"}`}><VisitCard visit={visit} initiallyExpanded={selectedVisitId ? String(visit.id) === selectedVisitId : visit.id === 1} /></li>)}
         </ul>
       ) : (
         <div className="mt-5 rounded-panel border border-line bg-surface px-6 py-12 text-center shadow-panel sm:py-16">

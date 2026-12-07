@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { ROUTES } from "../../utility/constants";
 
 function VisitCard({ visit, initiallyExpanded = false }) {
   const [isExpanded, setIsExpanded] = useState(initiallyExpanded);
@@ -55,10 +57,10 @@ function VisitCard({ visit, initiallyExpanded = false }) {
         <div className="mt-5 flex flex-col items-start justify-between gap-4 border-t border-line pt-5 lg:flex-row lg:items-center">
           <div>
             <h3 className="font-semibold">Prescription</h3>
-            <p id={`visit-${visit.id}-prescription-help`} className="mt-1 text-sm text-muted">{visit.hasPrescription ? "Prescription details are not available in this preview." : "No prescription was issued for this visit."}</p>
+            <p id={`visit-${visit.id}-prescription-help`} className="mt-1 text-sm text-muted">{visit.prescriptionId ? `View the sample medication details for ${visit.prescriptionId}.` : "No prescription was issued for this visit."}</p>
           </div>
-          {visit.hasPrescription ? (
-            <button type="button" disabled aria-describedby={`visit-${visit.id}-prescription-help`} className="min-h-11 w-full shrink-0 cursor-not-allowed rounded-control border border-line bg-canvas px-4 py-2 text-sm font-semibold text-muted lg:w-auto">View prescription</button>
+          {visit.prescriptionId ? (
+            <Link to={`${ROUTES.MY_PRESCRIPTIONS}/${visit.prescriptionId}`} aria-describedby={`visit-${visit.id}-prescription-help`} className="inline-flex min-h-11 w-full shrink-0 items-center justify-center rounded-control border border-primary-700 px-4 py-2 text-sm font-semibold text-primary-800 transition-colors hover:bg-primary-50 motion-reduce:transition-none lg:w-auto">View prescription</Link>
           ) : null}
         </div>
       </div>
