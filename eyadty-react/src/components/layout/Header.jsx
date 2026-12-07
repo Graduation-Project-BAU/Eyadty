@@ -6,6 +6,7 @@ const navigation = [
   { label: 'Departments', to: ROUTES.DEPARTMENTS },
   { label: 'Doctors', to: ROUTES.DOCTORS },
   { label: 'My appointments', to: ROUTES.MY_APPOINTMENTS },
+  { label: 'My profile', to: ROUTES.MY_PROFILE },
 ]
 
 function navigationClass({ isActive }) {
@@ -46,7 +47,7 @@ function Header() {
           Eyadty<span className="text-primary-600">.</span>
         </Link>
 
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
           {navigation.map(item => (
             <NavLink key={item.to} to={item.to} end={item.to === ROUTES.HOME} className={navigationClass}>
               {item.label}
@@ -54,7 +55,7 @@ function Header() {
           ))}
         </nav>
 
-        <nav aria-label="Account navigation" className="hidden items-center gap-2 md:flex">
+        <nav aria-label="Account navigation" className="hidden items-center gap-2 lg:flex">
           <NavLink to={ROUTES.LOGIN} className={navigationClass}>Login</NavLink>
           <NavLink
             to={ROUTES.REGISTER}
@@ -64,7 +65,7 @@ function Header() {
           </NavLink>
         </nav>
 
-        <details className="md:hidden" onKeyDown={handleMenuKeyDown}>
+        <details className="lg:hidden" onKeyDown={handleMenuKeyDown}>
           <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-control border border-control-border px-4 py-2 text-sm font-semibold text-primary-800 hover:bg-primary-50 [&::-webkit-details-marker]:hidden">
             Menu
           </summary>

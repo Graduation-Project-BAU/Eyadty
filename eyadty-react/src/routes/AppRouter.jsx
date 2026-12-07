@@ -11,10 +11,12 @@ import ConfirmEmail from "../pages/auth/ConfirmEmail";
 import { ROUTES } from "../utility/constants";
 import DoctorDetails from "../pages/public/DoctorDetails";
 import MyAppointments from "../pages/patient/MyAppointments";
+import MyProfile from "../pages/patient/MyProfile";
 function AppRouter() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
+        <Route path={ROUTES.MY_PROFILE} element={<MyProfile />} />
         <Route path={ROUTES.MY_APPOINTMENTS} element={<MyAppointments />} />
         <Route path={ROUTES.DOCTOR_DETAILS} element={<DoctorDetails />} />
         <Route path={ROUTES.HOME} element={<Home />} />
