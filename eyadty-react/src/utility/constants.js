@@ -11,4 +11,5 @@ export const ROUTES = {
   DOCTOR_DETAILS: "/doctors/:id",
   MY_APPOINTMENTS: "/my-appointments",
   MY_PROFILE: "/my-profile",
+  MY_VISITS: "/my-visits",
 };

@@ -12,10 +12,12 @@ import { ROUTES } from "../utility/constants";
 import DoctorDetails from "../pages/public/DoctorDetails";
 import MyAppointments from "../pages/patient/MyAppointments";
 import MyProfile from "../pages/patient/MyProfile";
+import MyVisits from "../pages/patient/MyVisits";
 function AppRouter() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
+        <Route path={ROUTES.MY_VISITS} element={<MyVisits />} />
         <Route path={ROUTES.MY_PROFILE} element={<MyProfile />} />
         <Route path={ROUTES.MY_APPOINTMENTS} element={<MyAppointments />} />
         <Route path={ROUTES.DOCTOR_DETAILS} element={<DoctorDetails />} />
