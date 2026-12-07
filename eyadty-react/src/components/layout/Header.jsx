@@ -5,6 +5,7 @@ const navigation = [
   { label: 'Home', to: ROUTES.HOME },
   { label: 'Departments', to: ROUTES.DEPARTMENTS },
   { label: 'Doctors', to: ROUTES.DOCTORS },
+  { label: 'My appointments', to: ROUTES.MY_APPOINTMENTS },
 ]
 
 function navigationClass({ isActive }) {

@@ -9,4 +9,5 @@ export const ROUTES = {
   REGISTER: "/register",
   CONFIRM_EMAIL: "/confirm-email",
   DOCTOR_DETAILS: "/doctors/:id",
+  MY_APPOINTMENTS: "/my-appointments",
 };
