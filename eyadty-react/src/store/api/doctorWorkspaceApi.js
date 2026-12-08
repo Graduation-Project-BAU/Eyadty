@@ -10,6 +10,7 @@ export const doctorWorkspaceApi = baseApi.injectEndpoints({
     getDoctorPatients: builder.query({ query: () => '/doctors/me/patients', providesTags: ['DoctorPatients'] }),
     getDoctorPatient: builder.query({ query: id => `/doctors/me/patients/${id}`, providesTags: ['DoctorPatients'] }),
     getDoctorPatientVisits: builder.query({ query: id => `/doctors/me/patients/${id}/visits`, providesTags: ['Visits'] }),
+    getDoctorPatientPrescriptions: builder.query({ query: id => `/doctors/me/patients/${id}/prescriptions`, providesTags: ['Prescriptions'] }),
   }),
 })
-export const { useGetDoctorProfileQuery, useUpdateDoctorProfileMutation, useGetMyWorkingHoursQuery, useGetDoctorAppointmentsQuery, useGetDoctorPatientsQuery, useGetDoctorPatientQuery, useGetDoctorPatientVisitsQuery } = doctorWorkspaceApi
+export const { useGetDoctorProfileQuery, useUpdateDoctorProfileMutation, useGetMyWorkingHoursQuery, useGetDoctorAppointmentsQuery, useGetDoctorPatientsQuery, useGetDoctorPatientQuery, useGetDoctorPatientVisitsQuery, useGetDoctorPatientPrescriptionsQuery } = doctorWorkspaceApi
