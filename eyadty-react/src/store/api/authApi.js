@@ -2,6 +2,9 @@ import { baseApi } from './baseApi.js'
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: builder => ({
+    forgotPassword: builder.mutation({
+      query: details => ({ url: '/auth/forgot-password', method: 'POST', body: details }),
+    }),
     logoutAll: builder.mutation({
       query: () => ({ url: '/auth/logout-all', method: 'POST' }),
     }),
@@ -40,6 +43,7 @@ export const authApi = baseApi.injectEndpoints({
 })
 
 export const {
+  useForgotPasswordMutation,
   useLogoutAllMutation,
   useChangePasswordMutation,
   useLoginMutation,
