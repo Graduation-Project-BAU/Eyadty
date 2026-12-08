@@ -1,47 +1,109 @@
-import { Route, Routes } from "react-router-dom";
-import PublicLayout from "../components/layout/PublicLayout";
-import Home from "../pages/public/Home";
-import Departments from "../pages/public/Departments";
-import DepartmentDoctors from "../pages/public/DepartmentDoctors";
-import Doctors from "../pages/public/Doctors";
-import NotFound from "../pages/public/NotFound";
-import Login from "../pages/auth/Login";
-import Register from "../pages/auth/Register";
-import ConfirmEmail from "../pages/auth/ConfirmEmail";
-import { ROUTES } from "../utility/constants";
-import DoctorDetails from "../pages/public/DoctorDetails";
-import MyAppointments from "../pages/patient/MyAppointments";
-import MyProfile from "../pages/patient/MyProfile";
-import MyVisits from "../pages/patient/MyVisits";
-import MyPrescriptions from "../pages/patient/MyPrescriptions";
-import PrescriptionDetails from "../pages/patient/PrescriptionDetails";
-import RequireAuth from "../components/auth/RequireAuth";
+import { lazy } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import PublicLayout from '../components/layout/PublicLayout'
+import WorkspaceLayout from '../components/layout/WorkspaceLayout'
+import RequireAuth from '../components/auth/RequireAuth'
+import Home from '../pages/public/Home'
+import Departments from '../pages/public/Departments'
+import DepartmentDoctors from '../pages/public/DepartmentDoctors'
+import Doctors from '../pages/public/Doctors'
+import DoctorDetails from '../pages/public/DoctorDetails'
+import NotFound from '../pages/public/NotFound'
+import Login from '../pages/auth/Login'
+import Register from '../pages/auth/Register'
+import ConfirmEmail from '../pages/auth/ConfirmEmail'
+import PasswordRecovery from '../pages/auth/PasswordRecovery'
+import AccountSecurity from '../pages/auth/AccountSecurity'
+import MyAppointments from '../pages/patient/MyAppointments'
+import MyProfile from '../pages/patient/MyProfile'
+import MyVisits from '../pages/patient/MyVisits'
+import MyPrescriptions from '../pages/patient/MyPrescriptions'
+import PrescriptionDetails from '../pages/patient/PrescriptionDetails'
+const DoctorAppointments = lazy(
+  () => import('../pages/doctor/DoctorAppointments'),
+)
+const DoctorProfile = lazy(() => import('../pages/doctor/DoctorProfile'))
+const DoctorPatients = lazy(() => import('../pages/doctor/DoctorPatients'))
+const DoctorPatient = lazy(() => import('../pages/doctor/DoctorPatient'))
+const DoctorVisit = lazy(() => import('../pages/doctor/DoctorVisit'))
+const AdminDepartments = lazy(() => import('../pages/admin/AdminDepartments'))
+const AdminDoctors = lazy(() => import('../pages/admin/AdminDoctors'))
+const DoctorWorkingHours = lazy(
+  () => import('../pages/admin/DoctorWorkingHours'),
+)
+const AdminUsers = lazy(() => import('../pages/admin/AdminUsers'))
+const AdminUserDetails = lazy(() => import('../pages/admin/AdminUserDetails'))
+const AdminAppointments = lazy(() => import('../pages/admin/AdminAppointments'))
+const AdminAppointmentDetails = lazy(
+  () => import('../pages/admin/AdminAppointmentDetails'),
+)
 function AppRouter() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
-        <Route element={<RequireAuth role="Patient" />}>
-          <Route path={ROUTES.MY_PRESCRIPTIONS} element={<MyPrescriptions />} />
-          <Route path={ROUTES.PRESCRIPTION_DETAILS} element={<PrescriptionDetails />} />
-          <Route path={ROUTES.MY_VISITS} element={<MyVisits />} />
-          <Route path={ROUTES.MY_PROFILE} element={<MyProfile />} />
-          <Route path={ROUTES.MY_APPOINTMENTS} element={<MyAppointments />} />
-        </Route>
-        <Route path={ROUTES.DOCTOR_DETAILS} element={<DoctorDetails />} />
-        <Route path={ROUTES.HOME} element={<Home />} />
-        <Route path={ROUTES.DEPARTMENTS} element={<Departments />} />
+        <Route index element={<Home />} />
+        <Route path="departments" element={<Departments />} />
+        <Route path="departments/:id/doctors" element={<DepartmentDoctors />} />
+        <Route path="doctors" element={<Doctors />} />
+        <Route path="doctors/:id" element={<DoctorDetails />} />
+        <Route path="login" element={<Login />} />
+        <Route path="register" element={<Register />} />
+        <Route path="confirm-email" element={<ConfirmEmail />} />
         <Route
-          path={ROUTES.DEPARTMENT_DOCTORS}
-          element={<DepartmentDoctors />}
+          path="forgot-password"
+          element={<PasswordRecovery key="request" />}
         />
-        <Route path={ROUTES.DOCTORS} element={<Doctors />} />
-        <Route path={ROUTES.LOGIN} element={<Login />} />
-        <Route path={ROUTES.REGISTER} element={<Register />} />
-        <Route path={ROUTES.CONFIRM_EMAIL} element={<ConfirmEmail />} />
+        <Route
+          path="reset-password"
+          element={<PasswordRecovery key="reset" mode="reset" />}
+        />
+        <Route element={<RequireAuth />}>
+          <Route path="account/security" element={<AccountSecurity />} />
+        </Route>
+        <Route element={<RequireAuth role="Patient" />}>
+          <Route path="my-profile" element={<MyProfile />} />
+          <Route path="my-appointments" element={<MyAppointments />} />
+          <Route path="my-visits" element={<MyVisits />} />
+          <Route path="my-prescriptions" element={<MyPrescriptions />} />
+          <Route
+            path="my-prescriptions/:id"
+            element={<PrescriptionDetails />}
+          />
+        </Route>
+        <Route element={<RequireAuth role="Doctor" />}>
+          <Route path="doctor" element={<WorkspaceLayout role="Doctor" />}>
+            <Route index element={<DoctorAppointments />} />
+            <Route path="profile" element={<DoctorProfile />} />
+            <Route path="patients" element={<DoctorPatients />} />
+            <Route path="patients/:patientId" element={<DoctorPatient />} />
+            <Route
+              path="patients/:patientId/visits/:visitId"
+              element={<DoctorVisit />}
+            />
+            <Route path="prescriptions/:id" element={<PrescriptionDetails />} />
+          </Route>
+        </Route>
+        <Route element={<RequireAuth role="Admin" />}>
+          <Route path="admin" element={<WorkspaceLayout role="Admin" />}>
+            <Route index element={<Navigate to="departments" replace />} />
+            <Route path="departments" element={<AdminDepartments />} />
+            <Route path="doctors" element={<AdminDoctors />} />
+            <Route
+              path="doctors/:id/working-hours"
+              element={<DoctorWorkingHours />}
+            />
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="users/:id" element={<AdminUserDetails />} />
+            <Route path="appointments" element={<AdminAppointments />} />
+            <Route
+              path="appointments/:id"
+              element={<AdminAppointmentDetails />}
+            />
+          </Route>
+        </Route>
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
-  );
+  )
 }
-
-export default AppRouter;
+export default AppRouter
