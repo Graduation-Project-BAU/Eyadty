@@ -12,6 +12,7 @@ export const doctorWorkspaceApi = baseApi.injectEndpoints({
     getDoctorPatientVisits: builder.query({ query: id => `/doctors/me/patients/${id}/visits`, providesTags: ['Visits'] }),
     getDoctorPatientPrescriptions: builder.query({ query: id => `/doctors/me/patients/${id}/prescriptions`, providesTags: ['Prescriptions'] }),
     startVisit: builder.mutation({ query: appointmentId => ({ url: '/visits/start', method: 'POST', body: { appointmentId } }), invalidatesTags: invalidatesOnSuccess(clinicalTags) }),
+    completeVisit: builder.mutation({ query: ({ id, ...details }) => ({ url: `/visits/${id}/complete`, method: 'PUT', body: details }), invalidatesTags: invalidatesOnSuccess(clinicalTags) }),
   }),
 })
-export const { useGetDoctorProfileQuery, useUpdateDoctorProfileMutation, useGetMyWorkingHoursQuery, useGetDoctorAppointmentsQuery, useGetDoctorPatientsQuery, useGetDoctorPatientQuery, useGetDoctorPatientVisitsQuery, useGetDoctorPatientPrescriptionsQuery, useStartVisitMutation } = doctorWorkspaceApi
+export const { useGetDoctorProfileQuery, useUpdateDoctorProfileMutation, useGetMyWorkingHoursQuery, useGetDoctorAppointmentsQuery, useGetDoctorPatientsQuery, useGetDoctorPatientQuery, useGetDoctorPatientVisitsQuery, useGetDoctorPatientPrescriptionsQuery, useStartVisitMutation, useCompleteVisitMutation } = doctorWorkspaceApi
