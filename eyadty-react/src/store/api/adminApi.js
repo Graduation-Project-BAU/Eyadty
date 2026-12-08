@@ -13,6 +13,7 @@ export const adminApi = baseApi.injectEndpoints({
     getAdminUsers: builder.query({ query: page => ({ url: '/admin/users', params: { page, pageSize: 20 } }), providesTags: ['AdminUsers'] }),
     getAdminUser: builder.query({ query: id => `/admin/users/${encodeURIComponent(id)}`, providesTags: ['AdminUsers'] }),
     setAccountStatus: builder.mutation({ query: ({ id, isActive }) => ({ url: `/admin/users/${encodeURIComponent(id)}/status`, method: 'PATCH', body: { isActive } }), invalidatesTags: invalidatesOnSuccess(['AdminUsers', 'Doctors', 'Availability']) }),
+    getAdminAppointments: builder.query({ query: params => ({ url: '/admin/appointments', params: { ...params, pageSize: 20 } }), providesTags: ['AdminAppointments'] }),
   }),
 })
-export const { useCreateDepartmentMutation, useUpdateDepartmentMutation, useDeleteDepartmentMutation, useCreateDoctorMutation, useUpdateDoctorMutation, useRetireDoctorMutation, useSetDoctorBookingMutation, useSetDoctorHoursMutation, useGetAdminUsersQuery, useGetAdminUserQuery, useSetAccountStatusMutation } = adminApi
+export const { useCreateDepartmentMutation, useUpdateDepartmentMutation, useDeleteDepartmentMutation, useCreateDoctorMutation, useUpdateDoctorMutation, useRetireDoctorMutation, useSetDoctorBookingMutation, useSetDoctorHoursMutation, useGetAdminUsersQuery, useGetAdminUserQuery, useSetAccountStatusMutation, useGetAdminAppointmentsQuery } = adminApi
