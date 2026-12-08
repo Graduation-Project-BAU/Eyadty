@@ -2,7 +2,7 @@ import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import { API_BASE_URL } from '../../utility/constants.js'
 import { sessionCleared } from '../authSlice.js'
 
-const anonymousEndpoints = new Set(['login', 'register', 'confirmEmail', 'requestEmailConfirmation'])
+const anonymousEndpoints = new Set(['login', 'register', 'confirmEmail', 'requestEmailConfirmation', 'forgotPassword', 'resetPassword'])
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: API_BASE_URL,
   timeout: 15000,
@@ -32,6 +32,8 @@ async function baseQuery(args, api, extraOptions) {
 export const baseApi = createApi({
   reducerPath: 'api',
   baseQuery,
-  tagTypes: ['MyProfile'],
+  tagTypes: ['MyProfile', 'Departments', 'Doctors', 'Hours', 'Availability', 'Appointments', 'Visits', 'Prescriptions', 'DoctorProfile', 'DoctorAppointments', 'DoctorPatients', 'AdminUsers', 'AdminAppointments'],
+  refetchOnFocus: true,
+  refetchOnReconnect: true,
   endpoints: () => ({}),
 })
