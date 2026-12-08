@@ -5,6 +5,9 @@ export const authApi = baseApi.injectEndpoints({
     forgotPassword: builder.mutation({
       query: details => ({ url: '/auth/forgot-password', method: 'POST', body: details }),
     }),
+    resetPassword: builder.mutation({
+      query: details => ({ url: '/auth/reset-password', method: 'POST', body: details }),
+    }),
     logoutAll: builder.mutation({
       query: () => ({ url: '/auth/logout-all', method: 'POST' }),
     }),
@@ -44,6 +47,7 @@ export const authApi = baseApi.injectEndpoints({
 
 export const {
   useForgotPasswordMutation,
+  useResetPasswordMutation,
   useLogoutAllMutation,
   useChangePasswordMutation,
   useLoginMutation,
