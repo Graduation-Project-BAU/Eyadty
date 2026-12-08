@@ -1,31 +1,44 @@
 function MedicationTable({ medications }) {
   return (
-    <table className="mt-5 block w-full text-left md:table">
-      <caption className="sr-only">Fictional medication names, doses, frequency, and duration for this sample prescription.</caption>
-      <thead className="hidden bg-primary-50 text-primary-800 md:table-header-group">
-        <tr>
-          <th scope="col" className="rounded-l-control px-5 py-3 text-sm font-semibold">Medicine</th>
-          <th scope="col" className="px-5 py-3 text-sm font-semibold">Dose</th>
-          <th scope="col" className="px-5 py-3 text-sm font-semibold">Frequency</th>
-          <th scope="col" className="rounded-r-control px-5 py-3 text-sm font-semibold">Duration</th>
-        </tr>
-      </thead>
-      <tbody className="block divide-y divide-line md:table-row-group">
-        {medications.map(medication => (
-          <tr key={medication.id} className="grid grid-cols-3 gap-x-3 gap-y-4 py-5 first:pt-0 md:table-row md:py-0">
-            <th scope="row" className="col-span-3 block text-left align-top font-normal md:table-cell md:w-1/2 md:px-5 md:py-5">
-              <span className="block font-semibold break-words">{medication.name}</span>
-              <span className="mt-1 block text-sm text-muted">{medication.form}</span>
-              <span className="mt-2 block text-sm leading-relaxed text-muted">{medication.instructions}</span>
-            </th>
-            <td className="block align-top text-sm md:table-cell md:px-5 md:py-5 md:text-base"><span className="mb-1 block text-xs font-semibold text-muted md:hidden">Dose</span>{medication.dose}</td>
-            <td className="block align-top text-sm md:table-cell md:px-5 md:py-5 md:text-base"><span className="mb-1 block text-xs font-semibold text-muted md:hidden">Frequency</span>{medication.frequency}</td>
-            <td className="block align-top text-sm md:table-cell md:px-5 md:py-5 md:text-base"><span className="mb-1 block text-xs font-semibold text-muted md:hidden">Duration</span>{medication.duration}</td>
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-left">
+        <caption className="sr-only">Prescribed medication details</caption>
+        <thead>
+          <tr className="border-b border-line">
+            <th className="p-3">Medication</th>
+            <th className="p-3">Dose</th>
+            <th className="p-3">Frequency</th>
+            <th className="p-3">Duration</th>
+            <th className="p-3">Quantity</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
-  );
+        </thead>
+        <tbody>
+          {medications.map((item, index) => (
+            <tr
+              key={item.id ?? index}
+              className="border-b border-line align-top"
+            >
+              <td className="min-w-48 p-3">
+                <strong className="break-words">{item.medicationName}</strong>
+                {item.instructions ? (
+                  <p className="mt-2 whitespace-pre-wrap break-words text-sm text-muted">
+                    {item.instructions}
+                  </p>
+                ) : null}
+              </td>
+              <td className="p-3">{item.dose}</td>
+              <td className="p-3">{item.frequency}</td>
+              <td className="p-3">{item.duration}</td>
+              <td className="p-3">
+                {item.quantity == null
+                  ? '—'
+                  : `${item.quantity} ${item.unit ?? ''}`}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
 }
-
-export default MedicationTable;
+export default MedicationTable
