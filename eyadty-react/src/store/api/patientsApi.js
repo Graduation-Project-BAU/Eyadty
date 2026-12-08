@@ -6,7 +6,11 @@ export const patientsApi = baseApi.injectEndpoints({
       query: () => '/patients/me',
       providesTags: ['MyProfile'],
     }),
+    updateMyProfile: builder.mutation({
+      query: details => ({ url: '/patients/me', method: 'PUT', body: details }),
+      invalidatesTags: (_result, error) => error ? [] : ['MyProfile'],
+    }),
   }),
 })
 
-export const { useGetMyProfileQuery } = patientsApi
+export const { useGetMyProfileQuery, useUpdateMyProfileMutation } = patientsApi
