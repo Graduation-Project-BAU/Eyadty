@@ -1,4 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
+import { useSelector } from 'react-redux'
+import SignOutButton from '../auth/SignOutButton'
 import { ROUTES } from '../../utility/constants'
 
 const navigation = [
@@ -31,6 +33,9 @@ function handleMenuKeyDown(event) {
 }
 
 function Header() {
+  const session = useSelector(state => state.auth)
+  const isAuthenticated = Boolean(session.token)
+  const visibleNavigation = navigation.filter(item => !item.to.startsWith('/my-') || (isAuthenticated && session.role === 'Patient'))
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface">
       <a
@@ -50,7 +55,7 @@ function Header() {
         </Link>
 
         <nav aria-label="Main navigation" className="hidden items-center gap-1 xl:flex">
-          {navigation.map(item => (
+          {visibleNavigation.map(item => (
             <NavLink key={item.to} to={item.to} end={item.to === ROUTES.HOME} className={navigationClass}>
               {item.label}
             </NavLink>
@@ -58,6 +63,10 @@ function Header() {
         </nav>
 
         <nav aria-label="Account navigation" className="hidden items-center gap-2 xl:flex">
+          {isAuthenticated ? <>
+            <span className="px-2 text-sm text-muted">{session.role} account</span>
+            <SignOutButton className="min-h-11 rounded-control border border-control-border px-4 py-2 text-sm font-semibold text-primary-800 hover:bg-primary-50 disabled:opacity-60" />
+          </> : <>
           <NavLink to={ROUTES.LOGIN} className={navigationClass}>Login</NavLink>
           <NavLink
             to={ROUTES.REGISTER}
@@ -65,6 +74,7 @@ function Header() {
           >
             Register
           </NavLink>
+          </>}
         </nav>
 
         <details className="xl:hidden" onKeyDown={handleMenuKeyDown}>
@@ -76,12 +86,16 @@ function Header() {
             className="absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto border-b border-line bg-surface px-5 py-4 shadow-panel"
           >
             <div className="mx-auto grid max-w-7xl gap-1">
-              {navigation.map(item => (
+              {visibleNavigation.map(item => (
                 <NavLink key={item.to} to={item.to} end={item.to === ROUTES.HOME} className={navigationClass} onClick={closeMobileMenu}>
                   {item.label}
                 </NavLink>
               ))}
               <div className="mt-3 grid gap-2 border-t border-line pt-4">
+                {isAuthenticated ? <>
+                  <span className="px-4 py-2 text-sm text-muted">{session.role} account</span>
+                  <SignOutButton onClick={closeMobileMenu} className="min-h-11 rounded-control border border-control-border px-4 py-2 text-sm font-semibold text-primary-800 hover:bg-primary-50 disabled:opacity-60" />
+                </> : <>
                 <NavLink to={ROUTES.LOGIN} className={navigationClass} onClick={closeMobileMenu}>
                   Login
                 </NavLink>
@@ -92,6 +106,7 @@ function Header() {
                 >
                   Register
                 </NavLink>
+                </>}
               </div>
             </div>
           </nav>
