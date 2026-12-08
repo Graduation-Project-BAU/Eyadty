@@ -1,16 +1,38 @@
-# React + Vite
+# Eyadty React
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React interface for the Eyadty clinic API, using Redux Toolkit Query and role-protected routes.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Start the Eyadty_API backend, then run these commands inside `eyadty-react`:
 
-## React Compiler
+```sh
+npm install
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The default API address is `https://localhost:7160/api`. To change it, set `VITE_API_BASE_URL` in a local `.env.local` file and restart Vite. This value is an API URL, never a database password or Gmail credential. Configure backend CORS for the frontend origin.
 
-## Expanding the Oxlint configuration
+## Workflows
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- Public: departments, doctor directory, doctor details, weekly hours, and date-specific available slots.
+- Patient: sign in, profile/password settings, create and cancel bookings, appointment filters, visit history, and prescription details.
+- Doctor (`/doctor`): appointments, start and complete visits, correct completed visits, manage prescription medication items, view authorized patient records, and edit personal profile details.
+- Administrator (`/admin/departments`): departments, doctor accounts and booking switches, working periods, account activation, and administrative appointment details/cancellation. Clinical records remain restricted to their authorized patients and doctors.
+- Email confirmation and password recovery use the backend email-code endpoints. A newly created doctor must confirm their email before signing in.
+
+API responses determine booking eligibility and allowed clinical actions. Times are displayed in `Asia/Amman`; appointments are submitted with an explicit clinic time-zone offset. Conflicts are shown without reporting a booking or edit as successful.
+
+Sessions are stored in `sessionStorage` for the current tab. Logout clears the session and private API cache and calls the backend logout-all endpoint. Successful password changes require signing in again. Expiry or authenticated 401 responses clear the matching session; 403 permissions errors do not sign out an otherwise valid account.
+
+## Verify changes
+
+```sh
+npm test
+npm run lint
+npm run build
+```
+
+Tests use an isolated fake HTTP transport for frontend session, API-contract, role-routing, and clinic-time checks. They do not send emails or modify a live database. End-to-end tests must use a disposable database with synthetic clinical records.
+
+The current backend must include `GET /api/doctors/{id}/working-hours`. No new migration is required for that read endpoint. Database migrations and all database/Gmail secrets belong to the backend.
