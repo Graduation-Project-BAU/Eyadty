@@ -1,7 +1,10 @@
-import { baseApi } from './baseApi'
+import { baseApi } from './baseApi.js'
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: builder => ({
+    logoutAll: builder.mutation({
+      query: () => ({ url: '/auth/logout-all', method: 'POST' }),
+    }),
     register: builder.mutation({
       query: details => ({
         url: '/auth/register',
@@ -34,6 +37,7 @@ export const authApi = baseApi.injectEndpoints({
 })
 
 export const {
+  useLogoutAllMutation,
   useLoginMutation,
   useRegisterMutation,
   useConfirmEmailMutation,
