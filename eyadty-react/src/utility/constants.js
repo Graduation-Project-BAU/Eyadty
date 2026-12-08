@@ -14,4 +14,8 @@ export const ROUTES = {
   MY_VISITS: "/my-visits",
   MY_PRESCRIPTIONS: "/my-prescriptions",
   PRESCRIPTION_DETAILS: "/my-prescriptions/:id",
+  DOCTOR_WORKSPACE: "/doctor",
+  ADMIN_WORKSPACE: "/admin/departments",
+  FORGOT_PASSWORD: "/forgot-password",
+  RESET_PASSWORD: "/reset-password",
 };
