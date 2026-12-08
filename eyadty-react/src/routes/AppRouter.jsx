@@ -15,15 +15,18 @@ import MyProfile from "../pages/patient/MyProfile";
 import MyVisits from "../pages/patient/MyVisits";
 import MyPrescriptions from "../pages/patient/MyPrescriptions";
 import PrescriptionDetails from "../pages/patient/PrescriptionDetails";
+import RequireAuth from "../components/auth/RequireAuth";
 function AppRouter() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
-        <Route path={ROUTES.MY_PRESCRIPTIONS} element={<MyPrescriptions />} />
-        <Route path={ROUTES.PRESCRIPTION_DETAILS} element={<PrescriptionDetails />} />
-        <Route path={ROUTES.MY_VISITS} element={<MyVisits />} />
-        <Route path={ROUTES.MY_PROFILE} element={<MyProfile />} />
-        <Route path={ROUTES.MY_APPOINTMENTS} element={<MyAppointments />} />
+        <Route element={<RequireAuth role="Patient" />}>
+          <Route path={ROUTES.MY_PRESCRIPTIONS} element={<MyPrescriptions />} />
+          <Route path={ROUTES.PRESCRIPTION_DETAILS} element={<PrescriptionDetails />} />
+          <Route path={ROUTES.MY_VISITS} element={<MyVisits />} />
+          <Route path={ROUTES.MY_PROFILE} element={<MyProfile />} />
+          <Route path={ROUTES.MY_APPOINTMENTS} element={<MyAppointments />} />
+        </Route>
         <Route path={ROUTES.DOCTOR_DETAILS} element={<DoctorDetails />} />
         <Route path={ROUTES.HOME} element={<Home />} />
         <Route path={ROUTES.DEPARTMENTS} element={<Departments />} />
