@@ -1,5 +1,8 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { useDispatch, useSelector } from 'react-redux'
+import { sessionEstablished } from '../../store/authSlice'
+import { createSession } from '../../utility/session'
 import { useLoginMutation } from '../../store/api/authApi'
 import { ROUTES } from '../../utility/constants'
 
@@ -24,17 +27,38 @@ function getLoginError(error) {
 
 function Login() {
   const location = useLocation()
+  const navigate = useNavigate()
+  const dispatch = useDispatch()
+  const session = useSelector(state => state.auth)
+  const [sessionError, setSessionError] = useState('')
   const [email, setEmail] = useState(location.state?.email ?? '')
   const [password, setPassword] = useState('')
-  const [login, { isLoading, isSuccess, error }] = useLoginMutation()
+  const [login, { isLoading, error }] = useLoginMutation()
+
+  function destination(role) {
+    const from = location.state?.from
+    if (role === 'Patient' && typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') && !from.includes('\\') && from !== ROUTES.LOGIN) return from
+    return role === 'Patient' ? ROUTES.MY_PROFILE : ROUTES.HOME
+  }
 
   async function handleSubmit(event) {
     event.preventDefault()
     if (isLoading) return
-
+    setSessionError('')
     const result = await login({ email: email.trim(), password })
-    if (!result.error) setPassword('')
+    if (!result.error) {
+      const nextSession = createSession(result.data)
+      setPassword('')
+      if (!nextSession) {
+        setSessionError('The server returned an invalid session. Please try signing in again.')
+        return
+      }
+      dispatch(sessionEstablished(nextSession))
+      navigate(destination(nextSession.role), { replace: true })
+    }
   }
+
+  if (session.token) return <Navigate to={destination(session.role)} replace />
 
   return (
     <section aria-labelledby="login-heading" className="mx-auto max-w-lg py-4 sm:py-8">
@@ -42,6 +66,10 @@ function Login() {
         <h1 id="login-heading">Welcome back</h1>
         <p className="mt-4 text-lg text-muted">Sign in to your Eyadty account.</p>
         {location.state?.emailConfirmed ? <p role="status" className="mt-4 text-primary-800">Your email is confirmed. You can now sign in.</p> : null}
+        {session.reason === 'expired' ? <p role="status" className="mt-4 text-primary-800">Your session has ended. Please sign in again.</p> : null}
+        {session.reason === 'password-changed' ? <p role="status" className="mt-4 text-primary-800">Your password was changed. Please sign in with your new password.</p> : null}
+        {session.reason === 'signed-out' ? <p role="status" className="mt-4 text-primary-800">You have signed out.</p> : null}
+        {location.state?.logoutWarning ? <p role="alert" className="mt-4 text-danger">You signed out on this device, but we couldn’t confirm sign-out on your other devices.</p> : null}
       </div>
 
       <form onSubmit={handleSubmit} aria-busy={isLoading} className="rounded-panel border border-line bg-surface p-6 shadow-panel sm:p-8">
@@ -84,7 +112,7 @@ function Login() {
 
         {isLoading ? <p role="status" className="mt-5 text-sm text-muted">Checking your credentials…</p> : null}
         {error ? <p role="alert" className="mt-5 rounded-control border border-danger p-4 text-sm text-danger">{getLoginError(error)}</p> : null}
-        {isSuccess ? <p role="status" className="mt-5 rounded-control bg-primary-50 p-4 text-sm font-medium text-primary-800">Sign-in successful.</p> : null}
+        {sessionError ? <p role="alert" className="mt-5 text-sm text-danger">{sessionError}</p> : null}
       </form>
       <p className="mt-6 text-center text-sm text-muted">
         {error?.data?.requiresEmailConfirmation ? 'Confirm your email to continue. ' : 'Still need to confirm your email? '}
