@@ -9,6 +9,7 @@ import Page from '../../components/common/Page'
 import QueryState from '../../components/common/QueryState'
 import FormField from '../../components/common/FormField'
 import ConfirmDialog from '../../components/common/ConfirmDialog'
+import Icon from '../../components/common/Icon'
 import { days, isId } from '../../utility/clinic'
 import { getApiError } from '../../utility/apiError'
 import { panelClass, buttonClass, secondaryClass } from '../../utility/styles'
@@ -20,6 +21,13 @@ function HoursForm({ doctorId, initialHours }) {
   const [feedback, setFeedback] = useState('')
   const [validation, setValidation] = useState('')
   const [confirmClear, setConfirmClear] = useState(false)
+  const [confirmPreset, setConfirmPreset] = useState(false)
+  function loadWeekdayPreset() {
+    setRows([0, 1, 2, 3, 4].map(dayOfWeek => ({ key: crypto.randomUUID(), dayOfWeek, startTime: '09:00:00', endTime: '17:00:00' })))
+    setValidation('')
+    setFeedback('Weekday preset loaded. Save working hours to apply it.')
+    setConfirmPreset(false)
+  }
   async function save(hours) {
     if (isLoading) return
     const result = await setHours({ id: doctorId, hours })
@@ -78,16 +86,18 @@ function HoursForm({ doctorId, initialHours }) {
     <section className={panelClass}>
       <h2>Weekly working periods</h2>
       <p className="mt-3 text-muted">
-        Times use Asia/Amman. Changes that would invalidate future bookings are
-        rejected.
+        Set the weekly periods when patients can book. Times use Asia/Amman,
+        and existing future appointments must remain covered.
       </p>
-      <form onSubmit={submit} className="mt-6 space-y-5">
+      <form onSubmit={submit} onChange={() => setFeedback('')} className="mt-6 space-y-5">
         <fieldset disabled={isLoading} className="min-w-0 space-y-5">
           <legend className="sr-only">Working periods</legend>
+          <button type="button" className={secondaryClass} onClick={() => rows.length ? setConfirmPreset(true) : loadWeekdayPreset()}><Icon name="calendar" className="size-4" />Load Sun–Thu, 09:00–17:00</button>
+          {!rows.length ? <p className="rounded-control bg-primary-50 p-4 text-sm text-primary-800">No working periods are set. Add a period or load the weekday preset, then save.</p> : null}
           {rows.map((row, index) => (
             <div
               key={row.key}
-              className="grid items-end gap-4 rounded-control border border-line p-4 md:grid-cols-4"
+              className="grid items-end gap-4 rounded-control border border-line p-4 md:grid-cols-2 xl:grid-cols-[1.1fr_1fr_1fr_auto]"
             >
               <FormField
                 as="select"
@@ -121,11 +131,12 @@ function HoursForm({ doctorId, initialHours }) {
               <button
                 type="button"
                 className={secondaryClass}
-                onClick={() =>
+                onClick={() => {
+                  setFeedback('')
                   setRows((previous) =>
                     previous.filter((period) => period.key !== row.key),
                   )
-                }
+                }}
               >
                 Remove period {index + 1}
               </button>
@@ -134,12 +145,13 @@ function HoursForm({ doctorId, initialHours }) {
           <button
             type="button"
             className={secondaryClass}
-            onClick={() =>
+            onClick={() => {
+              setFeedback('')
               setRows((previous) => [
                 ...previous,
                 { key: crypto.randomUUID(), dayOfWeek: 0 },
               ])
-            }
+            }}
           >
             Add working period
           </button>
@@ -162,6 +174,7 @@ function HoursForm({ doctorId, initialHours }) {
               : 'Clear working hours'}
         </button>
       </form>
+      {confirmPreset ? <ConfirmDialog title="Replace the working periods?" confirmLabel="Load weekday preset" onConfirm={loadWeekdayPreset} onClose={() => setConfirmPreset(false)}><p>This replaces the periods in this form with Sunday–Thursday, 09:00–17:00. The clinic schedule changes only after you save.</p></ConfirmDialog> : null}
       {confirmClear ? (
         <ConfirmDialog
           title="Clear this schedule?"
@@ -172,8 +185,8 @@ function HoursForm({ doctorId, initialHours }) {
           confirmLabel="Clear schedule"
         >
           <p>
-            All working periods will be removed. The API checks existing future
-            bookings before accepting this change.
+            All working periods will be removed. This change can be saved only
+            if it keeps existing future appointments valid.
           </p>
         </ConfirmDialog>
       ) : null}
