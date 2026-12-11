@@ -48,3 +48,9 @@ Pass the database connection string from your local environment, never put it in
 ```
 
 The department, specialty, appointment duration, and bio can be supplied as script parameters. Normal account creation and ongoing administration should use the authorized administrator API.
+
+`scripts/Set-DoctorWorkingHours.ps1` configures the existing doctor's weekly periods in clinic time. By default it uses Sunday–Thursday, 09:00–17:00. `-EnableBooking` also enables booking for the doctor and department. It uses the same doctor booking lock as the API, leaves identical schedules unchanged, and refuses to replace hours when future appointments exist.
+
+```powershell
+./scripts/Set-DoctorWorkingHours.ps1 -ConnectionString $env:EYADTY_DATABASE_CONNECTION -DoctorId 1 -EnableBooking
+```
