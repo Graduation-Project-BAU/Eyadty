@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useGetDepartmentsQuery } from '../../store/api/departmentsApi'
 import {
   useCreateDepartmentMutation,
@@ -9,11 +9,16 @@ import Page from '../../components/common/Page'
 import QueryState from '../../components/common/QueryState'
 import FormField from '../../components/common/FormField'
 import ConfirmDialog from '../../components/common/ConfirmDialog'
+import Icon from '../../components/common/Icon'
 import { getApiError } from '../../utility/apiError'
-import { panelClass, buttonClass, secondaryClass } from '../../utility/styles'
+import { panelClass, buttonClass, secondaryClass, dangerClass, inputClass } from '../../utility/styles'
 function AdminDepartments() {
   const query = useGetDepartmentsQuery()
   const [editing, setEditing] = useState(null)
+  const [formOpen, setFormOpen] = useState(false)
+  const [search, setSearch] = useState('')
+  const [bookingFilter, setBookingFilter] = useState('')
+  const editor = useRef(null)
   const [removing, setRemoving] = useState(null)
   const [feedback, setFeedback] = useState('')
   const [validation, setValidation] = useState('')
@@ -21,7 +26,17 @@ function AdminDepartments() {
   const [update, updating] = useUpdateDepartmentMutation()
   const [remove, deletion] = useDeleteDepartmentMutation()
   const pending = creation.isLoading || updating.isLoading
+  const departments = (query.currentData ?? []).filter(department =>
+    (!bookingFilter || department.isBookingEnabled === (bookingFilter === 'enabled')) &&
+    `${department.name} ${department.description ?? ''}`.toLowerCase().includes(search.trim().toLowerCase()),
+  )
+  useEffect(() => {
+    if (!formOpen) return
+    editor.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    editor.current?.querySelector('input')?.focus({ preventScroll: true })
+  }, [formOpen, editing])
   function edit(department) {
+    setFormOpen(true)
     setValidation('')
     creation.reset()
     updating.reset()
@@ -48,6 +63,7 @@ function AdminDepartments() {
       : create(details))
     if (!result.error) {
       setEditing(null)
+      setFormOpen(false)
       form.reset()
       setFeedback('Department saved.')
     }
@@ -56,7 +72,7 @@ function AdminDepartments() {
     if (deletion.isLoading) return
     const result = await remove(removing.id)
     if (!result.error) {
-      if (editing?.id === removing.id) setEditing(null)
+      if (editing?.id === removing.id) { setEditing(null); setFormOpen(false) }
       setRemoving(null)
       setFeedback('Department deleted.')
     }
@@ -66,6 +82,8 @@ function AdminDepartments() {
       title="Manage departments"
       description="Create departments and control whether they accept new bookings."
       actions={
+        <>
+        <button type="button" className={buttonClass} disabled={pending} onClick={() => edit(null)}><Icon name="plus" className="size-4" />Add department</button>
         <button
           className={secondaryClass}
           disabled={query.isFetching}
@@ -73,6 +91,7 @@ function AdminDepartments() {
         >
           Refresh
         </button>
+        </>
       }
     >
       {feedback ? (
@@ -80,7 +99,7 @@ function AdminDepartments() {
           {feedback}
         </p>
       ) : null}
-      <section className={`${panelClass} mb-8`}>
+      {formOpen ? <section ref={editor} className={`${panelClass} mb-8 scroll-mt-28`}>
         <h2>{editing ? `Edit ${editing.name}` : 'Add department'}</h2>
         <form
           key={editing?.id ?? 'new'}
@@ -121,29 +140,31 @@ function AdminDepartments() {
             <button disabled={pending} className={buttonClass}>
               {pending ? 'Saving…' : 'Save department'}
             </button>
-            {editing ? (
+            <>
               <button
                 type="button"
                 disabled={pending}
                 className={secondaryClass}
-                onClick={() => edit(null)}
+                onClick={() => { setFormOpen(false); setEditing(null); setValidation('') }}
               >
-                Cancel editing
+                Cancel
               </button>
-            ) : null}
+            </>
           </div>
         </form>
-      </section>
+      </section> : null}
+      <div className="mb-6 grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_auto]"><label><span className="mb-2 block text-sm font-semibold">Search departments</span><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Department name or description" className={inputClass} /></label><label><span className="mb-2 block text-sm font-semibold">New bookings</span><select value={bookingFilter} onChange={event => setBookingFilter(event.target.value)} className={inputClass}><option value="">All departments</option><option value="enabled">Enabled</option><option value="paused">Paused</option></select></label></div>
+      {query.currentData && !query.error ? <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-sm text-muted">{departments.length} departments found</p>{search || bookingFilter ? <button type="button" className={secondaryClass} onClick={() => { setSearch(''); setBookingFilter('') }}>Clear filters</button> : null}</div> : null}
       <QueryState
         query={query}
-        empty={!query.currentData?.length}
-        emptyMessage="No departments have been created."
+        empty={!departments.length}
+        emptyMessage={search || bookingFilter ? 'No departments match these filters.' : 'No departments have been created. Add your first department to get started.'}
       />
       <div className="grid gap-5 md:grid-cols-2">
         {!query.error &&
-          query.currentData?.map((department) => (
+          departments.map((department) => (
             <article key={department.id} className={panelClass}>
-              <h2 className="text-xl font-semibold">{department.name}</h2>
+              <div className="flex flex-wrap items-start justify-between gap-3"><h2 className="text-xl font-semibold">{department.name}</h2><span className={`clinic-tag ${department.isBookingEnabled ? '' : 'bg-slate-100 text-slate-600'}`}>{department.isBookingEnabled ? 'Bookings enabled' : 'Bookings paused'}</span></div>
               <p className="mt-3 break-words">{department.description}</p>
               <p className="mt-3 text-sm text-muted">
                 New bookings:{' '}
@@ -158,7 +179,8 @@ function AdminDepartments() {
                   Edit {department.name}
                 </button>
                 <button
-                  className={secondaryClass}
+                  className={dangerClass}
+                  disabled={pending || deletion.isLoading}
                   onClick={() => {
                     deletion.reset()
                     setRemoving(department)
