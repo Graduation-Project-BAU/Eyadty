@@ -5,13 +5,15 @@ import SessionLifecycle from './components/auth/SessionLifecycle'
 import PageErrorBoundary from './components/common/PageErrorBoundary'
 
 function App() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    if (!hash) {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      document.getElementById('main-content')?.focus({ preventScroll: true })
+    }
     const titles = { '/': 'Your care, together', '/login': 'Sign in', '/register': 'Create your account', '/confirm-email': 'Confirm your email', '/forgot-password': 'Password recovery', '/reset-password': 'Reset your password' }
     if (titles[pathname]) document.title = `${titles[pathname]} | Eyadty`
-    document.getElementById('main-content')?.focus({ preventScroll: true })
-  }, [pathname])
+  }, [pathname, hash])
   return <><SessionLifecycle /><PageErrorBoundary resetKey={pathname}><AppRouter /></PageErrorBoundary></>
 }
 
