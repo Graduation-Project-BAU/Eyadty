@@ -8,6 +8,9 @@ import { inputClass, secondaryClass } from '../../utility/styles'
 function MyVisits() {
   const query = useGetMyVisitsQuery()
   const [search, setSearch] = useState('')
+  const [doctorId, setDoctorId] = useState('')
+  const [status, setStatus] = useState('')
+  const doctors = [...new Map((query.currentData ?? []).map(visit => [String(visit.doctorId), visit.doctorName])).entries()].sort((a, b) => a[1].localeCompare(b[1]))
   const { hash } = useLocation()
   const lastOpened = useRef('')
   useEffect(() => {
@@ -20,10 +23,12 @@ function MyVisits() {
     lastOpened.current = hash
   }, [hash, query.currentData, query.isFetching, search])
   const visits = (query.currentData ?? []).filter((visit) =>
+    (!doctorId || String(visit.doctorId) === doctorId) &&
+    (!status || Boolean(visit.updatedAt) === (status === 'updated')) &&
     `${visit.doctorName} ${visit.departmentName} ${visit.diagnosis}`
       .toLowerCase()
-      .includes(search.toLowerCase()),
-  )
+      .includes(search.trim().toLowerCase()),
+  ).sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt))
   return (
     <Page
       title="My visits"
@@ -38,15 +43,21 @@ function MyVisits() {
         </button>
       }
     >
-      <label className="mb-6 block max-w-xl">
+      <div className="mb-5 grid items-end gap-4 md:grid-cols-[1.5fr_1fr_1fr]">
+      <label className="block">
         <span className="mb-2 block font-semibold">Search visits</span>
         <input
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
+          placeholder="Doctor, department, or diagnosis"
           className={inputClass}
         />
       </label>
+      <label><span className="mb-2 block font-semibold">Doctor</span><select value={doctorId} onChange={event => setDoctorId(event.target.value)} className={inputClass}><option value="">All doctors</option>{doctors.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
+      <label><span className="mb-2 block font-semibold">Record updates</span><select value={status} onChange={event => setStatus(event.target.value)} className={inputClass}><option value="">All visits</option><option value="updated">Corrected notes</option><option value="original">Original notes</option></select></label>
+      </div>
+      {query.currentData && !query.error ? <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-sm text-muted">{visits.length} visits found</p>{search || doctorId || status ? <button type="button" className={secondaryClass} onClick={() => { setSearch(''); setDoctorId(''); setStatus('') }}>Clear filters</button> : null}</div> : null}
       <QueryState
         query={query}
         empty={!visits.length}
