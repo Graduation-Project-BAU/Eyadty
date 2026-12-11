@@ -1,20 +1,30 @@
 import { Suspense } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
+import { useSelector } from 'react-redux'
 import Header from './Header'
+import Footer from './Footer'
+import PatientNavigation from './PatientNavigation'
+import QueryState from '../common/QueryState'
 function PublicLayout() {
+  const { pathname } = useLocation()
+  const role = useSelector(state => state.auth.role)
+  const workspace = pathname === '/doctor' || pathname.startsWith('/doctor/') || pathname.startsWith('/admin/')
+  const patient = role === 'Patient' && (pathname.startsWith('/my-') || pathname === '/account/security')
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <Header />
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto min-h-[calc(100vh-5rem)] max-w-7xl px-5 py-12 sm:px-8 sm:py-16"
+        className={`mx-auto w-full flex-1 px-5 py-8 sm:px-8 sm:py-10 ${workspace ? 'max-w-[1440px]' : 'max-w-7xl'}`}
       >
-        <Suspense fallback={<p role="status">Loading page…</p>}>
+        {patient && pathname !== '/my-overview' ? <PatientNavigation /> : null}
+        <Suspense fallback={<QueryState query={{ isLoading: true }} />}>
           <Outlet />
         </Suspense>
       </main>
-    </>
+      {!workspace ? <Footer /> : null}
+    </div>
   )
 }
 export default PublicLayout

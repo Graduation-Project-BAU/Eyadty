@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux'
 import SignOutButton from '../auth/SignOutButton'
 import { publicNavigation, accountNavigation } from '../../utility/navigation'
 import { ROUTES } from '../../utility/constants'
+import Icon from '../common/Icon'
 
 function navigationClass({ isActive }) {
   const base = 'flex min-h-11 items-center rounded-control px-4 py-2 text-sm font-medium transition-colors motion-reduce:transition-none'
@@ -41,7 +42,7 @@ function Header() {
     <header className="sticky top-0 z-40 border-b border-line bg-surface">
       <a href="#main-content" className="sr-only rounded-control bg-primary-800 px-4 py-3 text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50">Skip to content</a>
       <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-        <Link to={ROUTES.HOME} aria-label="Eyadty home" className="shrink-0 rounded-control text-2xl font-semibold tracking-tight text-primary-800">Eyadty<span className="text-primary-600">.</span></Link>
+        <Link to={ROUTES.HOME} aria-label="Eyadty home" className="shrink-0 rounded-control text-3xl font-bold tracking-tight text-primary-700">Eyadty.</Link>
 
         <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
           <NavigationLinks items={publicNavigation} />
@@ -51,7 +52,7 @@ function Header() {
           {isAuthenticated ? (
             <details className="group relative" onKeyDown={handleMenuKeyDown} onBlur={closeOnBlur}>
               <summary className={`flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-control border px-4 py-2 text-sm font-semibold text-primary-800 [&::-webkit-details-marker]:hidden ${accountActive ? 'border-primary-100 bg-primary-50' : 'border-control-border hover:bg-primary-50'}`}>
-                {accountLabel}
+                <Icon name="user" />{accountLabel}
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="size-4 group-open:rotate-180"><path d="m6 9 6 6 6-6" /></svg>
               </summary>
               <nav aria-label="Account navigation" className="absolute top-full right-0 mt-3 w-72 rounded-panel border border-line bg-surface p-3 shadow-panel">
@@ -62,13 +63,13 @@ function Header() {
             </details>
           ) : (
             <nav aria-label="Account navigation" className="flex items-center gap-2">
-              <NavLink to={ROUTES.LOGIN} className={navigationClass}>Login</NavLink>
+              <NavLink to={ROUTES.LOGIN} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-line px-4 py-2 text-sm font-semibold text-ink hover:border-primary-700 hover:bg-primary-50"><Icon name="user" className="size-4" />Login</NavLink>
               <NavLink to={ROUTES.REGISTER} className="inline-flex min-h-11 items-center justify-center rounded-control bg-primary-700 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-800">Register</NavLink>
             </nav>
           )}
         </div>
 
-        <details className="md:hidden" onKeyDown={handleMenuKeyDown}>
+        <details className="md:hidden" onKeyDown={handleMenuKeyDown} onBlur={closeOnBlur}>
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-control border border-control-border px-4 py-2 text-sm font-semibold text-primary-800 hover:bg-primary-50 [&::-webkit-details-marker]:hidden">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" className="size-4"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
             Menu
