@@ -1,9 +1,10 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useGetDoctorsQuery } from '../../store/api/doctorsApi'
 import QueryState from '../../components/common/QueryState'
 import Page from '../../components/common/Page'
 import Pagination from '../../components/common/Pagination'
-import { bookingEnabled, initials } from '../../utility/clinic'
+import DoctorCard from '../../components/doctor/DoctorCard'
+import { bookingEnabled } from '../../utility/clinic'
 import { panelClass, inputClass, secondaryClass } from '../../utility/styles'
 
 function Doctors() {
@@ -48,7 +49,7 @@ function Doctors() {
         </button>
       }
     >
-      <div className="grid items-end gap-4 md:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]">
+      <div className={`${panelClass} grid items-end gap-4 md:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]`}>
       <label className="block">
         <span className="mb-2 block font-semibold">
           Search doctors, specialties, or departments
@@ -91,32 +92,7 @@ function Doctors() {
       <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {!query.error &&
           doctors.slice((page - 1) * pageSize, page * pageSize).map((doctor) => (
-            <article key={doctor.id} className={panelClass}>
-              <span
-                aria-hidden="true"
-                className="flex size-16 items-center justify-center rounded-full bg-mint text-xl font-semibold text-primary-800"
-              >
-                {initials(doctor.fullName)}
-              </span>
-              <h2 className="mt-5 text-xl font-semibold">{doctor.fullName}</h2>
-              <p className="mt-2 text-muted">
-                {doctor.specialty} · {doctor.departmentName}
-              </p>
-              {doctor.bio ? (
-                <p className="mt-4 break-words text-muted">{doctor.bio}</p>
-              ) : null}
-              <p className="mt-4 text-sm font-medium">
-                {bookingEnabled(doctor)
-                  ? 'Available for booking'
-                  : 'Booking currently unavailable'}
-              </p>
-              <Link
-                to={`/doctors/${doctor.id}`}
-                className={`${secondaryClass} mt-6`}
-              >
-                View doctor
-              </Link>
-            </article>
+            <DoctorCard key={doctor.id} doctor={doctor} />
           ))}
       </div>
       {!query.error && doctors.length > pageSize ? <Pagination page={page} pageSize={pageSize} totalCount={doctors.length} onChange={value => change('page', String(value))} disabled={query.isFetching} /> : null}
