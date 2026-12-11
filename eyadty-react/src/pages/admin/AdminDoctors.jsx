@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useGetDoctorsQuery } from '../../store/api/doctorsApi'
 import { useGetDepartmentsQuery } from '../../store/api/departmentsApi'
@@ -11,18 +11,27 @@ import Page from '../../components/common/Page'
 import QueryState from '../../components/common/QueryState'
 import ConfirmDialog from '../../components/common/ConfirmDialog'
 import DoctorForm from '../../components/admin/DoctorForm'
+import Pagination from '../../components/common/Pagination'
+import Icon from '../../components/common/Icon'
+import { bookingEnabled } from '../../utility/clinic'
 import { getApiError } from '../../utility/apiError'
 import {
   panelClass,
   inputClass,
   buttonClass,
   secondaryClass,
+  dangerClass,
 } from '../../utility/styles'
 function AdminDoctors() {
   const query = useGetDoctorsQuery()
   const departments = useGetDepartmentsQuery()
   const [editing, setEditing] = useState(undefined)
   const [search, setSearch] = useState('')
+  const [departmentId, setDepartmentId] = useState('')
+  const [accountStatus, setAccountStatus] = useState('')
+  const [availability, setAvailability] = useState('')
+  const [page, setPage] = useState(1)
+  const editor = useRef(null)
   const [retiring, setRetiring] = useState(null)
   const [feedback, setFeedback] = useState('')
   const [createdEmail, setCreatedEmail] = useState('')
@@ -30,10 +39,20 @@ function AdminDoctors() {
   const [retire, retirement] = useRetireDoctorMutation()
   const [sendConfirmation, confirmation] = useRequestEmailConfirmationMutation()
   const doctors = (query.currentData ?? []).filter((doctor) =>
+    (!departmentId || String(doctor.departmentId) === departmentId) &&
+    (!accountStatus || doctor.isActive === (accountStatus === 'active')) &&
+    (!availability || bookingEnabled(doctor) === (availability === 'available')) &&
     `${doctor.fullName} ${doctor.specialty} ${doctor.departmentName}`
       .toLowerCase()
-      .includes(search.toLowerCase()),
-  )
+      .includes(search.trim().toLowerCase()),
+  ).sort((a, b) => a.fullName.localeCompare(b.fullName))
+  const pageSize = 8
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(doctors.length / pageSize)))
+  useEffect(() => {
+    if (editing === undefined) return
+    editor.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    editor.current?.querySelector('input')?.focus({ preventScroll: true })
+  }, [editing, departments.currentData])
   async function setBooking(doctor) {
     if (toggling.isLoading) return
     setFeedback('')
@@ -65,7 +84,7 @@ function AdminDoctors() {
             setFeedback('')
           }}
         >
-          Add doctor
+          <Icon name="plus" className="size-4" />Add doctor
         </button>
       }
     >
@@ -97,7 +116,7 @@ function AdminDoctors() {
         </div>
       ) : null}
       {editing !== undefined ? (
-        <div className="mb-8">
+        <div ref={editor} className="mb-8 scroll-mt-28">
           <QueryState
             query={departments}
             empty={!departments.currentData?.length}
@@ -129,7 +148,7 @@ function AdminDoctors() {
           <input
             type="search"
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event) => { setSearch(event.target.value); setPage(1) }}
             className={inputClass}
           />
         </label>
@@ -141,6 +160,12 @@ function AdminDoctors() {
           Refresh
         </button>
       </div>
+      <div className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <label><span className="mb-2 block text-sm font-semibold">Department</span><select value={departmentId} onChange={event => { setDepartmentId(event.target.value); setPage(1) }} className={inputClass}><option value="">All departments</option>{departments.currentData?.map(department => <option key={department.id} value={department.id}>{department.name}</option>)}</select></label>
+        <label><span className="mb-2 block text-sm font-semibold">Account status</span><select value={accountStatus} onChange={event => { setAccountStatus(event.target.value); setPage(1) }} className={inputClass}><option value="">All accounts</option><option value="active">Active</option><option value="disabled">Disabled</option></select></label>
+        <label><span className="mb-2 block text-sm font-semibold">Booking availability</span><select value={availability} onChange={event => { setAvailability(event.target.value); setPage(1) }} className={inputClass}><option value="">All availability</option><option value="available">Available</option><option value="paused">Unavailable</option></select></label>
+      </div>
+      {query.currentData && !query.error ? <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-sm text-muted">{doctors.length} doctors found</p>{search || departmentId || accountStatus || availability ? <button type="button" className={secondaryClass} onClick={() => { setSearch(''); setDepartmentId(''); setAccountStatus(''); setAvailability(''); setPage(1) }}>Clear filters</button> : null}</div> : null}
       {toggling.error ? (
         <p role="alert" className="mb-5 text-danger">
           {getApiError(toggling.error)}
@@ -153,9 +178,9 @@ function AdminDoctors() {
       />
       <div className="space-y-5">
         {!query.error &&
-          doctors.map((doctor) => (
+          doctors.slice((currentPage - 1) * pageSize, currentPage * pageSize).map((doctor) => (
             <article key={doctor.id} className={panelClass}>
-              <h2 className="text-xl font-semibold">{doctor.fullName}</h2>
+              <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">{doctor.fullName}</h2><span className={`clinic-tag ${doctor.isActive ? '' : 'bg-slate-100 text-slate-600'}`}>{doctor.isActive ? 'Active account' : 'Disabled account'}</span></div>
               <p className="mt-2">
                 {doctor.specialty} · {doctor.departmentName}
               </p>
@@ -190,8 +215,8 @@ function AdminDoctors() {
                     : 'Enable bookings'}
                 </button>
                 <button
-                  className={secondaryClass}
-                  disabled={!doctor.isActive}
+                  className={dangerClass}
+                  disabled={!doctor.isActive || retirement.isLoading || toggling.isLoading || query.isFetching}
                   onClick={() => {
                     retirement.reset()
                     setRetiring(doctor)
@@ -200,9 +225,11 @@ function AdminDoctors() {
                   Disable doctor
                 </button>
               </div>
+              {!doctor.isActive ? <p className="mt-4 text-sm text-muted">To reactivate this doctor’s account, open <Link to="/admin/users" className="font-semibold text-primary-700 underline">Accounts</Link>.</p> : null}
             </article>
           ))}
       </div>
+      {!query.error && doctors.length > pageSize ? <Pagination page={currentPage} pageSize={pageSize} totalCount={doctors.length} onChange={setPage} disabled={query.isFetching} /> : null}
       {retiring ? (
         <ConfirmDialog
           title="Disable this doctor?"
