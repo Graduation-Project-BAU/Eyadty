@@ -6,7 +6,7 @@ import Page from '../../components/common/Page'
 import QueryState from '../../components/common/QueryState'
 import Pagination from '../../components/common/Pagination'
 import StatusBadge from '../../components/common/StatusBadge'
-import { formatDateTime } from '../../utility/clinic'
+import { clinicToday, formatDateTime } from '../../utility/clinic'
 import { panelClass, inputClass, secondaryClass } from '../../utility/styles'
 function AdminAppointments() {
   const [filters, setFilters] = useState({
@@ -84,6 +84,12 @@ function AdminAppointments() {
           </select>
         </label>
       </div>
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <button type="button" className={secondaryClass} onClick={() => setFilters(previous => ({ ...previous, date: clinicToday(), filter: '', page: 1 }))}>Today’s appointments</button>
+        {filters.date || filters.doctorId || filters.filter ? <button type="button" className={secondaryClass} onClick={() => setFilters({ page: 1, date: '', doctorId: '', filter: '' })}>Clear filters</button> : null}
+        <p className="text-sm text-muted">All dates use clinic time (Asia/Amman).</p>
+      </div>
+      {query.currentData && !query.error ? <p role="status" className="mb-5 text-sm text-muted">{query.currentData.totalCount} appointments match these filters.</p> : null}
       {doctors.error ? <QueryState query={doctors} /> : null}
       <QueryState
         query={query}
