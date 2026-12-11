@@ -9,6 +9,7 @@ import Page from '../../components/common/Page'
 import QueryState from '../../components/common/QueryState'
 import ConfirmDialog from '../../components/common/ConfirmDialog'
 import Icon from '../../components/common/Icon'
+import useNow from '../../hooks/useNow'
 import { formatDateTime, initials } from '../../utility/clinic'
 import { panelClass, buttonClass, dangerClass, secondaryClass } from '../../utility/styles'
 
@@ -25,6 +26,7 @@ function AdminUserDetails() {
   const [confirming, setConfirming] = useState(null)
   const [feedback, setFeedback] = useState(null)
   const token = useSelector(state => state.auth.token)
+  const now = useNow()
   const user = query.currentData
   const ownAccount = Boolean(user && accountIdFromToken(token) === user.id)
   async function confirm() {
@@ -60,7 +62,7 @@ function AdminUserDetails() {
                 'Email confirmation',
                 user.emailConfirmed ? 'Confirmed' : 'Not confirmed',
               ],
-              ['Sign-in lockout', user.lockoutEnd && new Date(user.lockoutEnd).getTime() > Date.now() ? `Until ${formatDateTime(user.lockoutEnd)}` : 'Not locked'],
+              ['Sign-in lockout', user.lockoutEnd && new Date(user.lockoutEnd).getTime() > now ? `Until ${formatDateTime(user.lockoutEnd)}` : 'Not locked'],
             ].map(([name, value]) => (
               <div
                 key={name}
