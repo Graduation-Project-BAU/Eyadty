@@ -16,9 +16,7 @@ function VisitForm({ visit, onSaved, onDirtyChange }) {
   const pending = completion.isLoading || correction.isLoading
   const error = completion.error || correction.error
   const serverChanged = JSON.stringify(visit) !== JSON.stringify(sourceVisit)
-  useEffect(() => {
-    if (!dirty && !pending && serverChanged) setSourceVisit(visit)
-  }, [dirty, pending, serverChanged, visit])
+  if (!dirty && !pending && serverChanged) setSourceVisit(visit)
   useEffect(() => { onDirtyChange?.(dirty || pending) }, [dirty, pending, onDirtyChange])
   useEffect(() => () => onDirtyChange?.(false), [onDirtyChange])
   function discard() {

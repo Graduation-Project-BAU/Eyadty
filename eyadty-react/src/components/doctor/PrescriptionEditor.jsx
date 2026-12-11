@@ -6,29 +6,22 @@ import {
 import FormField from '../common/FormField'
 import { getApiError } from '../../utility/apiError'
 import { panelClass, buttonClass, secondaryClass } from '../../utility/styles'
-const medicationRows = prescription => (prescription?.items ?? [{}]).map(item => ({ ...item, key: crypto.randomUUID() }))
+const medicationRows = prescription => (prescription?.items ?? [{}]).map((item, index) => ({ ...item, key: item.id != null ? `medication-${item.id}` : `new-${index}` }))
 function PrescriptionEditor({ visitId, prescription, onSaved, onDirtyChange }) {
   const [sourcePrescription, setSourcePrescription] = useState(prescription)
   const [dirty, setDirty] = useState(false)
   const [revision, setRevision] = useState(0)
-  const [rows, setRows] = useState(() =>
-    (prescription?.items ?? [{}]).map((item) => ({
-      ...item,
-      key: crypto.randomUUID(),
-    })),
-  )
+  const [rows, setRows] = useState(() => medicationRows(prescription))
   const [create, creation] = useCreatePrescriptionMutation()
   const [update, correction] = useUpdatePrescriptionMutation()
   const [validation, setValidation] = useState('')
   const pending = creation.isLoading || correction.isLoading
   const error = creation.error || correction.error
   const serverChanged = JSON.stringify(prescription) !== JSON.stringify(sourcePrescription)
-  useEffect(() => {
-    if (!dirty && !pending && serverChanged) {
-      setSourcePrescription(prescription)
-      setRows(medicationRows(prescription))
-    }
-  }, [dirty, pending, serverChanged, prescription])
+  if (!dirty && !pending && serverChanged) {
+    setSourcePrescription(prescription)
+    setRows(medicationRows(prescription))
+  }
   useEffect(() => { onDirtyChange?.(dirty || pending) }, [dirty, pending, onDirtyChange])
   useEffect(() => () => onDirtyChange?.(false), [onDirtyChange])
   function discard() {
