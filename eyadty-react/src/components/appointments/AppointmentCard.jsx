@@ -1,6 +1,7 @@
 import StatusBadge from '../common/StatusBadge'
 import { canCancel, formatDateTime, initials } from '../../utility/clinic'
 import { panelClass, secondaryClass } from '../../utility/styles'
+import { downloadAppointmentCalendar } from '../../utility/appointmentCalendar'
 function AppointmentCard({ appointment, onCancel }) {
   return (
     <article className={panelClass}>
@@ -32,14 +33,21 @@ function AppointmentCard({ appointment, onCancel }) {
           Cancelled {formatDateTime(appointment.cancelledAt)}
         </p>
       ) : null}
+      <div className="mt-5 flex flex-wrap gap-3">
+      {!appointment.cancelledAt && new Date(appointment.endsAt).getTime() > Date.now() ? (
+        <button type="button" className={secondaryClass} onClick={() => downloadAppointmentCalendar(appointment)}>
+          Add to calendar
+        </button>
+      ) : null}
       {canCancel(appointment) ? (
         <button
-          className={`${secondaryClass} mt-5`}
+          className={secondaryClass}
           onClick={() => onCancel(appointment)}
         >
           Cancel appointment
         </button>
       ) : null}
+      </div>
     </article>
   )
 }
