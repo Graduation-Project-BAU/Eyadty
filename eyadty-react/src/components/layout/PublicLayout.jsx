@@ -8,7 +8,7 @@ import QueryState from '../common/QueryState'
 function PublicLayout() {
   const { pathname } = useLocation()
   const role = useSelector(state => state.auth.role)
-  const workspace = pathname === '/doctor' || pathname.startsWith('/doctor/') || pathname.startsWith('/admin/')
+  const workspace = pathname === '/doctor' || pathname.startsWith('/doctor/') || pathname.startsWith('/admin/') || (pathname === '/account/security' && (role === 'Doctor' || role === 'Admin'))
   const patient = role === 'Patient' && (pathname.startsWith('/my-') || pathname === '/account/security')
   return (
     <div className="flex min-h-dvh flex-col">

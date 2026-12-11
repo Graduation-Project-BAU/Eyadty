@@ -4,7 +4,7 @@ import Icon from '../common/Icon'
 
 const icons = { Overview: 'home', Departments: 'grid', Doctors: 'user', Accounts: 'users', Appointments: 'calendar', Patients: 'users', 'My profile and hours': 'user', 'Account security': 'shield' }
 
-function WorkspaceLayout({ role }) {
+function WorkspaceLayout({ role, children }) {
   return (
     <div className="grid items-start gap-7 lg:grid-cols-[216px_minmax(0,1fr)] lg:gap-9">
       <aside className="min-w-0 rounded-panel border border-line bg-surface p-3 lg:sticky lg:top-28 lg:flex lg:min-h-[calc(100dvh-9rem)] lg:flex-col">
@@ -16,7 +16,7 @@ function WorkspaceLayout({ role }) {
       </nav>
       <Link to="/" className="mt-auto hidden min-h-11 items-center justify-center gap-2 rounded-control border border-line px-3 py-2 text-sm font-medium text-primary-800 hover:bg-primary-50 lg:flex"><Icon name="external" className="size-4" />View public site</Link>
       </aside>
-      <div className="min-w-0 lg:pt-3"><Outlet /></div>
+      <div className="min-w-0 lg:pt-3">{children ?? <Outlet />}</div>
     </div>
   )
 }

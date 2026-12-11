@@ -10,6 +10,7 @@ const inputClass = 'min-h-12 w-full min-w-0 rounded-control border border-contro
 
 function ChangePasswordForm() {
   const [clientError, setClientError] = useState('')
+  const [showPasswords, setShowPasswords] = useState(false)
   const confirmationRef = useRef(null)
   const [changePassword, { isLoading, error, reset }] = useChangePasswordMutation()
   const dispatch = useDispatch()
@@ -51,18 +52,19 @@ function ChangePasswordForm() {
           <legend className="sr-only">Change your account password</legend>
           <div>
             <label htmlFor="profile-current-password" className="mb-2 block text-sm font-semibold">Current password</label>
-            <input id="profile-current-password" name="currentPassword" type="password" autoComplete="current-password" required className={inputClass} />
+            <input id="profile-current-password" name="currentPassword" type={showPasswords ? 'text' : 'password'} autoComplete="current-password" required className={inputClass} />
           </div>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             <div className="min-w-0">
               <label htmlFor="profile-new-password" className="mb-2 block text-sm font-semibold">New password</label>
-              <input id="profile-new-password" name="newPassword" type="password" autoComplete="new-password" required minLength={6} pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9]).{6,}" title="Use at least 6 characters, including uppercase and lowercase letters, a number, and a symbol." aria-describedby="profile-password-help" className={inputClass} />
+              <input id="profile-new-password" name="newPassword" type={showPasswords ? 'text' : 'password'} autoComplete="new-password" required minLength={6} pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9]).{6,}" title="Use at least 6 characters, including uppercase and lowercase letters, a number, and a symbol." aria-describedby="profile-password-help" className={inputClass} />
             </div>
             <div className="min-w-0">
               <label htmlFor="profile-confirm-password" className="mb-2 block text-sm font-semibold">Confirm new password</label>
-              <input ref={confirmationRef} id="profile-confirm-password" name="confirmPassword" type="password" autoComplete="new-password" required minLength={6} aria-invalid={Boolean(clientError)} aria-describedby={clientError ? 'profile-password-error' : undefined} className={inputClass} />
+              <input ref={confirmationRef} id="profile-confirm-password" name="confirmPassword" type={showPasswords ? 'text' : 'password'} autoComplete="new-password" required minLength={6} aria-invalid={Boolean(clientError)} aria-describedby={clientError ? 'profile-password-error' : undefined} className={inputClass} />
             </div>
           </div>
+          <label className="mt-4 flex min-h-11 items-center gap-3 text-sm font-medium"><input type="checkbox" checked={showPasswords} onChange={event => setShowPasswords(event.target.checked)} aria-controls="profile-current-password profile-new-password profile-confirm-password" className="size-4" />Show passwords</label>
         </fieldset>
         <p id="profile-password-help" className="mt-3 text-sm text-muted">At least 6 characters, including uppercase and lowercase letters, a number, and a symbol.</p>
         {clientError || error ? <p id="profile-password-error" role="alert" className="mt-4 text-sm text-danger">{clientError || getApiError(error, 'We couldn’t change your password. Please try again.')}</p> : null}
