@@ -34,6 +34,7 @@ function Login() {
   const [sessionError, setSessionError] = useState('')
   const [email, setEmail] = useState(location.state?.email ?? '')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [login, { isLoading, error }] = useLoginMutation()
 
   function destination(role) {
@@ -135,16 +136,17 @@ function Login() {
             >
               Password
             </label>
-            <input
+            <div className="relative"><input
               id="login-password"
               name="password"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="min-h-12 w-full min-w-0 rounded-control border border-control-border bg-surface px-4 py-3 text-ink disabled:opacity-60"
+              className="min-h-12 w-full min-w-0 rounded-control border border-control-border bg-surface px-4 py-3 pr-20 text-ink disabled:opacity-60"
             />
+            <button type="button" aria-controls="login-password" aria-pressed={showPassword} aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(value => !value)} className="absolute inset-y-1 right-1 min-w-16 rounded-lg px-3 text-sm font-semibold text-primary-700 hover:bg-primary-50">{showPassword ? 'Hide' : 'Show'}</button></div>
           </div>
           <button
             type="submit"
