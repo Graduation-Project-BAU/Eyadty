@@ -47,7 +47,7 @@ function MyAppointments() {
           <span className="mb-2 block font-semibold">Filter appointments</span>
           <select
             value={filter}
-            onChange={(event) => { setFilter(event.target.value); setPage(1) }}
+            onChange={(event) => { setFilter(event.target.value); setSort(event.target.value === 'upcoming' ? 'oldest' : 'newest'); setPage(1) }}
             className={inputClass}
           >
             <option value="">All appointments</option>
@@ -76,6 +76,7 @@ function MyAppointments() {
         </button>
       </div>
       {query.currentData && !query.error ? <p role="status" className="mb-5 text-sm text-muted">{appointments.length} appointments found</p> : null}
+      <p className="mb-5 text-sm leading-relaxed text-muted">Calendar downloads are a copy of your appointment. Check Eyadty for changes or cancellations.</p>
       {search || filter ? <button type="button" className={`${secondaryClass} mb-5`} onClick={() => { setSearch(''); setFilter(''); setPage(1) }}>Clear filters</button> : null}
       {feedback ? (
         <p role="status" className="mb-6 text-primary-800">
