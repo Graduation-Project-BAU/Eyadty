@@ -25,6 +25,7 @@ function Register() {
   const navigate = useNavigate()
   const [details, setDetails] = useState({ fullName: '', email: '', dateOfBirth: '', password: '', confirmPassword: '' })
   const [clientError, setClientError] = useState('')
+  const [showPasswords, setShowPasswords] = useState(false)
   const confirmPasswordRef = useRef(null)
   const [register, { isLoading, error }] = useRegisterMutation()
   const [maxDateOfBirth] = useState(() => {
@@ -84,13 +85,14 @@ function Register() {
             </div>
             <div>
               <label htmlFor="register-password" className="mb-2 block text-sm font-semibold">Password</label>
-              <input id="register-password" name="password" type="password" autoComplete="new-password" required minLength={6} aria-describedby="register-password-help" value={details.password} onChange={handleChange} className={inputClass} />
+              <input id="register-password" name="password" type={showPasswords ? 'text' : 'password'} autoComplete="new-password" required minLength={6} aria-describedby="register-password-help" value={details.password} onChange={handleChange} className={inputClass} />
               <p id="register-password-help" className="mt-2 text-sm text-muted">Use at least 6 characters, with uppercase and lowercase letters, a number, and a symbol.</p>
             </div>
             <div>
               <label htmlFor="register-confirm-password" className="mb-2 block text-sm font-semibold">Confirm password</label>
-              <input ref={confirmPasswordRef} id="register-confirm-password" name="confirmPassword" type="password" autoComplete="new-password" required aria-invalid={Boolean(clientError)} aria-describedby={clientError ? 'register-client-error' : undefined} value={details.confirmPassword} onChange={handleChange} className={inputClass} />
+              <input ref={confirmPasswordRef} id="register-confirm-password" name="confirmPassword" type={showPasswords ? 'text' : 'password'} autoComplete="new-password" required aria-invalid={Boolean(clientError)} aria-describedby={clientError ? 'register-client-error' : undefined} value={details.confirmPassword} onChange={handleChange} className={inputClass} />
             </div>
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium"><input type="checkbox" checked={showPasswords} onChange={event => setShowPasswords(event.target.checked)} aria-controls="register-password register-confirm-password" className="size-4" />Show passwords</label>
             <button type="submit" className="min-h-12 w-full rounded-control bg-primary-700 px-6 py-3 font-semibold text-white transition-colors hover:bg-primary-800 disabled:cursor-wait disabled:opacity-60">
               {isLoading ? 'Creating account…' : 'Create account'}
             </button>
