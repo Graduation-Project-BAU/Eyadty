@@ -34,7 +34,11 @@ function DoctorDetailsContent() {
   const hoursQuery = useGetDoctorHoursQuery(id, { skip: !valid })
   const [params] = useSearchParams()
   const [today, setToday] = useState(clinicToday)
-  const [date, setDate] = useState(() => /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') && params.get('date') >= today ? params.get('date') : today)
+  const [date, setDate] = useState(() => {
+    const value = params.get('date') ?? ''
+    const parsed = new Date(`${value}T12:00:00Z`)
+    return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value && value >= today ? value : today
+  })
   const [time, setTime] = useState(() => params.get('time') ?? '')
   useEffect(() => {
     const refreshDate = () => setToday(clinicToday())
