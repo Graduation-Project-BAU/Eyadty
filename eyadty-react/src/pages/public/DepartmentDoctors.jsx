@@ -1,6 +1,9 @@
 import { Link, useParams } from 'react-router-dom'
 import { useGetDepartmentQuery, useGetDepartmentDoctorsQuery } from '../../store/api/departmentsApi'
 import { ROUTES } from '../../utility/constants'
+import DoctorCard from '../../components/doctor/DoctorCard'
+import { bookingEnabled } from '../../utility/clinic'
+import { inputClass } from '../../utility/styles'
 
 function DepartmentDoctors() {
   const { id } = useParams()
@@ -9,7 +12,13 @@ function DepartmentDoctors() {
   const departmentQuery = useGetDepartmentQuery(departmentId, { skip: !isValidId })
   const doctorsQuery = useGetDepartmentDoctorsQuery(departmentId, { skip: !isValidId })
   const department = departmentQuery.currentData
-  const doctors = doctorsQuery.currentData ?? []
+  const [search, setSearch] = useState('')
+  const [availableOnly, setAvailableOnly] = useState(false)
+  const doctors = (doctorsQuery.currentData ?? []).filter(doctor =>
+    (!availableOnly || (department?.isBookingEnabled && bookingEnabled(doctor))) &&
+    `${doctor.fullName} ${doctor.specialty}`.toLowerCase().includes(search.trim().toLowerCase()),
+  )
+  useEffect(() => { document.title = `${department ? `${department.name} doctors` : 'Department doctors'} | Eyadty` }, [department])
   const notFound = !isValidId || departmentQuery.error?.status === 404 || doctorsQuery.error?.status === 404
   const hasError = departmentQuery.isError || doctorsQuery.isError
   const isFetching = departmentQuery.isFetching || doctorsQuery.isFetching
@@ -44,36 +53,19 @@ function DepartmentDoctors() {
         ) : (
           <>
             {department.description ? <p className="max-w-2xl break-words text-lg text-muted">{department.description}</p> : null}
+            <div className="mt-6 flex flex-wrap items-end gap-4"><label className="block min-w-0 flex-1 sm:max-w-xl"><span className="mb-2 block text-sm font-semibold">Search doctors in this department</span><input type="search" value={search} onChange={event => setSearch(event.target.value)} className={inputClass} placeholder="Doctor name or specialty" /></label><label className="flex min-h-12 items-center gap-3"><input type="checkbox" checked={availableOnly} onChange={event => setAvailableOnly(event.target.checked)} className="size-4" />Available for booking only</label></div>
             {!department.isBookingEnabled ? (
               <p className="mt-5 rounded-control border border-line bg-mint p-4 font-medium">New bookings in this department are currently paused.</p>
             ) : null}
             {doctors.length === 0 ? (
-              <p role="status" className="mt-8 rounded-panel border border-line bg-surface p-8 text-muted">No doctors are listed in this department yet.</p>
+              <p role="status" className="mt-8 rounded-panel border border-line bg-surface p-8 text-muted">{search || availableOnly ? 'No doctors match these filters. Try another name or show all doctors.' : 'No doctors are listed in this department yet.'}</p>
             ) : (
               <ul className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {doctors.map(doctor => {
-                  const bookingEnabled = department.isBookingEnabled && doctor.departmentBookingEnabled && doctor.isBookingEnabled && doctor.isActive
-                  return (
+                {doctors.map(doctor => (
                     <li key={doctor.id} className="min-w-0">
-                      <article className="flex h-full flex-col rounded-panel border border-line bg-surface p-6 shadow-panel sm:p-8">
-                        <div aria-hidden="true" className="mb-6 flex size-14 items-center justify-center rounded-full bg-primary-50 text-primary-700">
-                          <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                            <circle cx="12" cy="8" r="4" />
-                            <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
-                          </svg>
-                        </div>
-                        <h2 className="text-xl break-words">{doctor.fullName}</h2>
-                        <p className="mt-2 font-medium break-words text-primary-800">{doctor.specialty}</p>
-                        {doctor.bio ? <p className="mt-4 break-words text-muted">{doctor.bio}</p> : null}
-                        <div className="mt-auto pt-6">
-                          <p className="border-t border-line pt-4 text-sm font-medium text-muted">
-                            {bookingEnabled ? 'Booking enabled · Check available times when booking.' : 'Currently unavailable for new bookings.'}
-                          </p>
-                        </div>
-                      </article>
+                      <DoctorCard doctor={{ ...doctor, departmentBookingEnabled: department.isBookingEnabled && doctor.departmentBookingEnabled }} />
                     </li>
-                  )
-                })}
+                  ))}
               </ul>
             )}
           </>
@@ -84,3 +76,4 @@ function DepartmentDoctors() {
 }
 
 export default DepartmentDoctors
+import { useEffect, useState } from 'react'
