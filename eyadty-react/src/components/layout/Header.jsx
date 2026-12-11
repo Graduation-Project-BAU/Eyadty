@@ -1,161 +1,90 @@
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import SignOutButton from '../auth/SignOutButton'
-import { roleHome } from '../../utility/roleRoutes'
+import { publicNavigation, accountNavigation } from '../../utility/navigation'
 import { ROUTES } from '../../utility/constants'
 
-const navigation = [
-  { label: 'Home', to: ROUTES.HOME },
-  { label: 'Departments', to: ROUTES.DEPARTMENTS },
-  { label: 'Doctors', to: ROUTES.DOCTORS },
-  { label: 'My appointments', to: ROUTES.MY_APPOINTMENTS },
-  { label: 'My visits', to: ROUTES.MY_VISITS },
-  { label: 'My prescriptions', to: ROUTES.MY_PRESCRIPTIONS },
-  { label: 'My profile', to: ROUTES.MY_PROFILE },
-]
-
 function navigationClass({ isActive }) {
-  const base =
-    'flex min-h-11 items-center rounded-control px-4 py-2 text-sm font-medium transition-colors motion-reduce:transition-none'
-  return isActive
-    ? base + ' bg-primary-50 text-primary-800'
-    : base + ' text-muted hover:bg-primary-50 hover:text-primary-800'
+  const base = 'flex min-h-11 items-center rounded-control px-4 py-2 text-sm font-medium transition-colors motion-reduce:transition-none'
+  return base + (isActive ? ' bg-primary-50 text-primary-800' : ' text-muted hover:bg-primary-50 hover:text-primary-800')
 }
 
-function closeMobileMenu(event) {
+function closeMenu(event) {
   const menu = event.currentTarget.closest('details')
   if (menu) menu.open = false
 }
 
 function handleMenuKeyDown(event) {
-  if (event.key === 'Escape') {
-    event.currentTarget.open = false
-    event.currentTarget.querySelector('summary').focus()
-  }
+  if (event.key !== 'Escape') return
+  event.preventDefault()
+  event.currentTarget.open = false
+  event.currentTarget.querySelector('summary')?.focus()
+}
+
+function closeOnBlur(event) {
+  if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
+}
+
+function NavigationLinks({ items, onClick }) {
+  return items.map(item => <NavLink key={item.to} to={item.to} end={item.end} className={navigationClass} onClick={onClick}>{item.label}</NavLink>)
 }
 
 function Header() {
-  const session = useSelector((state) => state.auth)
+  const session = useSelector(state => state.auth)
+  const location = useLocation()
   const isAuthenticated = Boolean(session.token)
-  const visibleNavigation = navigation.filter(
-    (item) =>
-      !item.to.startsWith('/my-') ||
-      (isAuthenticated && session.role === 'Patient'),
-  )
-  if (isAuthenticated && session.role !== 'Patient')
-    visibleNavigation.push({
-      label: `${session.role} workspace`,
-      to: roleHome(session.role),
-    })
+  const accountLinks = accountNavigation[session.role] ?? []
+  const accountLabel = session.role === 'Patient' ? 'My account' : `${session.role} account`
+  const accountActive = accountLinks.some(item => item.end ? location.pathname === item.to : location.pathname.startsWith(item.to))
+
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface">
-      <a
-        href="#main-content"
-        className="sr-only rounded-control bg-primary-800 px-4 py-3 text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50"
-      >
-        Skip to content
-      </a>
+      <a href="#main-content" className="sr-only rounded-control bg-primary-800 px-4 py-3 text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50">Skip to content</a>
+      <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+        <Link to={ROUTES.HOME} aria-label="Eyadty home" className="shrink-0 rounded-control text-2xl font-semibold tracking-tight text-primary-800">Eyadty<span className="text-primary-600">.</span></Link>
 
-      <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
-        <Link
-          to={ROUTES.HOME}
-          aria-label="Eyadty home"
-          className="rounded-control text-2xl font-semibold tracking-tight text-primary-800"
-        >
-          Eyadty<span className="text-primary-600">.</span>
-        </Link>
-
-        <nav
-          aria-label="Main navigation"
-          className="hidden items-center gap-1 xl:flex"
-        >
-          {visibleNavigation.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === ROUTES.HOME}
-              className={navigationClass}
-            >
-              {item.label}
-            </NavLink>
-          ))}
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
+          <NavigationLinks items={publicNavigation} />
         </nav>
 
-        <nav
-          aria-label="Account navigation"
-          className="hidden items-center gap-2 xl:flex"
-        >
+        <div className="hidden items-center gap-2 md:flex">
           {isAuthenticated ? (
-            <>
-              <span className="px-2 text-sm text-muted">
-                {session.role} account
-              </span>
-              <SignOutButton className="min-h-11 rounded-control border border-control-border px-4 py-2 text-sm font-semibold text-primary-800 hover:bg-primary-50 disabled:opacity-60" />
-            </>
+            <details className="group relative" onKeyDown={handleMenuKeyDown} onBlur={closeOnBlur}>
+              <summary className={`flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-control border px-4 py-2 text-sm font-semibold text-primary-800 [&::-webkit-details-marker]:hidden ${accountActive ? 'border-primary-100 bg-primary-50' : 'border-control-border hover:bg-primary-50'}`}>
+                {accountLabel}
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="size-4 group-open:rotate-180"><path d="m6 9 6 6 6-6" /></svg>
+              </summary>
+              <nav aria-label="Account navigation" className="absolute top-full right-0 mt-3 w-72 rounded-panel border border-line bg-surface p-3 shadow-panel">
+                <p className="px-4 py-3 text-xs font-semibold tracking-wide text-muted">{session.role} account</p>
+                <NavigationLinks items={accountLinks} onClick={closeMenu} />
+                <div className="mt-3 border-t border-line pt-3"><SignOutButton onClick={closeMenu} className="flex min-h-11 w-full items-center rounded-control px-4 py-2 text-sm font-semibold text-muted hover:bg-primary-50 hover:text-primary-800 disabled:opacity-60" /></div>
+              </nav>
+            </details>
           ) : (
-            <>
-              <NavLink to={ROUTES.LOGIN} className={navigationClass}>
-                Login
-              </NavLink>
-              <NavLink
-                to={ROUTES.REGISTER}
-                className="flex min-h-11 items-center rounded-control bg-primary-700 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-800 motion-reduce:transition-none"
-              >
-                Register
-              </NavLink>
-            </>
+            <nav aria-label="Account navigation" className="flex items-center gap-2">
+              <NavLink to={ROUTES.LOGIN} className={navigationClass}>Login</NavLink>
+              <NavLink to={ROUTES.REGISTER} className="inline-flex min-h-11 items-center justify-center rounded-control bg-primary-700 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-800">Register</NavLink>
+            </nav>
           )}
-        </nav>
+        </div>
 
-        <details className="xl:hidden" onKeyDown={handleMenuKeyDown}>
-          <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-control border border-control-border px-4 py-2 text-sm font-semibold text-primary-800 hover:bg-primary-50 [&::-webkit-details-marker]:hidden">
+        <details className="md:hidden" onKeyDown={handleMenuKeyDown}>
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-control border border-control-border px-4 py-2 text-sm font-semibold text-primary-800 hover:bg-primary-50 [&::-webkit-details-marker]:hidden">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" className="size-4"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
             Menu
           </summary>
-          <nav
-            aria-label="Mobile navigation"
-            className="absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto border-b border-line bg-surface px-5 py-4 shadow-panel"
-          >
+          <nav aria-label="Mobile navigation" className="absolute inset-x-0 top-full max-h-[calc(100dvh_-_5rem)] overflow-y-auto border-b border-line bg-surface px-5 py-4 shadow-panel">
             <div className="mx-auto grid max-w-7xl gap-1">
-              {visibleNavigation.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.to === ROUTES.HOME}
-                  className={navigationClass}
-                  onClick={closeMobileMenu}
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-              <div className="mt-3 grid gap-2 border-t border-line pt-4">
-                {isAuthenticated ? (
-                  <>
-                    <span className="px-4 py-2 text-sm text-muted">
-                      {session.role} account
-                    </span>
-                    <SignOutButton
-                      onClick={closeMobileMenu}
-                      className="min-h-11 rounded-control border border-control-border px-4 py-2 text-sm font-semibold text-primary-800 hover:bg-primary-50 disabled:opacity-60"
-                    />
-                  </>
-                ) : (
-                  <>
-                    <NavLink
-                      to={ROUTES.LOGIN}
-                      className={navigationClass}
-                      onClick={closeMobileMenu}
-                    >
-                      Login
-                    </NavLink>
-                    <NavLink
-                      to={ROUTES.REGISTER}
-                      onClick={closeMobileMenu}
-                      className="flex min-h-11 items-center justify-center rounded-control bg-primary-700 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-800"
-                    >
-                      Register
-                    </NavLink>
-                  </>
-                )}
+              <NavigationLinks items={publicNavigation} onClick={closeMenu} />
+              <div className="mt-3 grid gap-1 border-t border-line pt-3">
+                {isAuthenticated ? <>
+                  <p className="px-4 py-3 text-xs font-semibold tracking-wide text-muted">{session.role} account</p>
+                  <NavigationLinks items={accountLinks} onClick={closeMenu} />
+                  <div className="mt-3 border-t border-line pt-3"><SignOutButton onClick={closeMenu} className="flex min-h-11 w-full items-center rounded-control px-4 py-2 text-sm font-semibold text-muted hover:bg-primary-50 disabled:opacity-60" /></div>
+                </> : <>
+                  <NavLink to={ROUTES.LOGIN} className={navigationClass} onClick={closeMenu}>Login</NavLink>
+                  <NavLink to={ROUTES.REGISTER} onClick={closeMenu} className="mt-2 flex min-h-11 items-center justify-center rounded-control bg-primary-700 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-800">Register</NavLink>
+                </>}
               </div>
             </div>
           </nav>
