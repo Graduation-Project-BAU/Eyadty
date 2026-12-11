@@ -36,3 +36,15 @@ npm run build
 Tests use an isolated fake HTTP transport for frontend session, API-contract, role-routing, and clinic-time checks. They do not send emails or modify a live database. End-to-end tests must use a disposable database with synthetic clinical records.
 
 The current backend must include `GET /api/doctors/{id}/working-hours`. No new migration is required for that read endpoint. Database migrations and all database/Gmail secrets belong to the backend.
+
+## Local account setup
+
+An account with the Doctor role also needs a record in `Doctors`. For an existing account in a local development database, `scripts/Initialize-DoctorProfile.ps1` creates the missing profile and its department in a transaction. It requires an active Doctor account with a confirmed email. It does not change roles, passwords, or existing profiles, and booking stays disabled until working hours are configured.
+
+Pass the database connection string from your local environment, never put it in this repository:
+
+```powershell
+./scripts/Initialize-DoctorProfile.ps1 -ConnectionString $env:EYADTY_DATABASE_CONNECTION -DoctorEmail 'doctor@example.test'
+```
+
+The department, specialty, appointment duration, and bio can be supplied as script parameters. Normal account creation and ongoing administration should use the authorized administrator API.
