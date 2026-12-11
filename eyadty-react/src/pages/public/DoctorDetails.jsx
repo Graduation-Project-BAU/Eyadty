@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSelector } from 'react-redux'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   useGetDoctorQuery,
   useGetDoctorHoursQuery,
@@ -25,15 +25,23 @@ import {
   secondaryClass,
 } from '../../utility/styles'
 import { getApiError } from '../../utility/apiError'
+import Icon from '../../components/common/Icon'
 
-function DoctorDetails() {
+function DoctorDetailsContent() {
   const { id } = useParams()
   const valid = isId(id)
   const doctorQuery = useGetDoctorQuery(id, { skip: !valid })
   const hoursQuery = useGetDoctorHoursQuery(id, { skip: !valid })
-  const [today] = useState(clinicToday)
-  const [date, setDate] = useState(today)
-  const [time, setTime] = useState('')
+  const [params] = useSearchParams()
+  const [today, setToday] = useState(clinicToday)
+  const [date, setDate] = useState(() => /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') && params.get('date') >= today ? params.get('date') : today)
+  const [time, setTime] = useState(() => params.get('time') ?? '')
+  useEffect(() => {
+    const refreshDate = () => setToday(clinicToday())
+    const timer = setInterval(refreshDate, 60_000)
+    window.addEventListener('focus', refreshDate)
+    return () => { clearInterval(timer); window.removeEventListener('focus', refreshDate) }
+  }, [])
   const [booking, setBooking] = useState(null)
   const [created, setCreated] = useState(null)
   const [feedback, setFeedback] = useState('')
@@ -42,7 +50,7 @@ function DoctorDetails() {
   const doctor = doctorQuery.currentData
   const availability = useGetAvailabilityQuery(
     { id, date },
-    { skip: !valid || !date || !bookingEnabled(doctor) },
+    { skip: !valid || !date || date < today || !bookingEnabled(doctor) },
   )
   const [createAppointment, { isLoading, error, reset }] =
     useCreateAppointmentMutation()
@@ -55,10 +63,11 @@ function DoctorDetails() {
   }
   function reviewBooking() {
     if (!session.token) {
-      navigate('/login', { state: { from: `/doctors/${id}` } })
+      const selection = new URLSearchParams({ date, time })
+      navigate('/login', { state: { from: `/doctors/${id}?${selection}` } })
       return
     }
-    if (!selected || session.role !== 'Patient') return
+    if (!selected || session.role !== 'Patient' || availability.error || availability.isFetching || date < today) return
     reset()
     setFeedback('')
     setCreated(null)
@@ -72,7 +81,7 @@ function DoctorDetails() {
     })
   }
   async function confirmBooking() {
-    if (isLoading || !booking || booking.sessionId !== session.sessionId) return
+    if (isLoading || created || !booking || booking.sessionId !== session.sessionId) return
     const result = await createAppointment({
       doctorId: booking.doctorId,
       startsAt: booking.startsAt,
@@ -146,8 +155,9 @@ function DoctorDetails() {
             </ul>
           </section>
         </div>
-        <section className={panelClass}>
-          <h2>Book an appointment</h2>
+        <section className={`${panelClass} lg:sticky lg:top-28`}>
+          <h2 className="flex items-center gap-3"><Icon name="calendar" className="text-primary-700" />Book an appointment</h2>
+          <p className="mt-3 text-sm text-muted">Choose a date, pick an available time, then review your booking.</p>
           {bookingEnabled(doctor) ? (
             <>
               <label className="mt-6 block">
@@ -164,7 +174,8 @@ function DoctorDetails() {
                   className={inputClass}
                 />
               </label>
-              {date ? (
+              <div className="mt-3 flex flex-wrap gap-3"><button type="button" className="min-h-11 rounded-control px-3 py-2 text-sm font-semibold text-primary-700 hover:bg-primary-50" onClick={() => changeDate({ target: { value: clinicToday() } })}>Today</button><button type="button" className="min-h-11 rounded-control px-3 py-2 text-sm font-semibold text-primary-700 hover:bg-primary-50 disabled:opacity-50" disabled={!date || date < today || date >= '9999-12-31'} onClick={() => { const next = new Date(`${date}T12:00:00Z`); next.setUTCDate(next.getUTCDate() + 1); changeDate({ target: { value: next.toISOString().slice(0, 10) } }) }}>Next day<Icon name="arrow" className="ml-2 inline size-4" /></button></div>
+              {date && date < today ? <p role="alert" className="mt-4 text-danger">Choose today or a later date.</p> : date ? (
                 <QueryState
                   query={availability}
                   empty={!slots.length}
@@ -183,6 +194,7 @@ function DoctorDetails() {
                     <button
                       key={slot.startTime}
                       aria-pressed={slot.startTime === time}
+                      disabled={availability.isFetching || isLoading}
                       onClick={() => setTime(slot.startTime)}
                       className={
                         slot.startTime === time ? buttonClass : secondaryClass
@@ -192,6 +204,7 @@ function DoctorDetails() {
                     </button>
                   ))}
               </div>
+              {selected && !availability.error && !availability.isFetching && date >= today ? <p role="status" className="mt-5 flex items-center gap-2 rounded-control bg-primary-50 p-4 text-sm font-semibold text-primary-800"><Icon name="check" className="size-4" />Selected: {date} · {slotTime(selected.startTime)}–{slotTime(selected.endTime)}</p> : null}
               {feedback ? (
                 <p role="alert" className="mt-4 text-danger">
                   {feedback}
@@ -206,7 +219,7 @@ function DoctorDetails() {
                   onClick={reviewBooking}
                   disabled={
                     (!selected && Boolean(session.token)) ||
-                    availability.isFetching
+                    availability.isFetching || Boolean(availability.error) || !date || date < today
                   }
                   className={`${buttonClass} mt-6 w-full`}
                 >
@@ -236,5 +249,9 @@ function DoctorDetails() {
       ) : null}
     </Page>
   )
+}
+function DoctorDetails() {
+  const { id } = useParams()
+  return <DoctorDetailsContent key={id} />
 }
 export default DoctorDetails
