@@ -5,10 +5,12 @@ import ChangePasswordForm from '../../components/profile/ChangePasswordForm'
 import SignOutButton from '../../components/auth/SignOutButton'
 import { getApiError } from '../../utility/apiError'
 import { ROUTES } from '../../utility/constants'
+import Page from '../../components/common/Page'
+import QueryState from '../../components/common/QueryState'
 
 function MyProfile() {
   const { currentData: profile, isLoading, isFetching, error, refetch } = useGetMyProfileQuery()
-  if (isLoading || (!profile && !error)) return <p role="status">Loading your profile…</p>
+  if (isLoading || (!profile && !error)) return <Page title="My profile"><QueryState query={{ isLoading: true }} /></Page>
   if (!profile) {
     return (
       <section aria-labelledby="profile-heading">
@@ -22,9 +24,7 @@ function MyProfile() {
   const initials = profile.fullName.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase()
 
   return (
-    <section aria-labelledby="profile-heading">
-      <h1 id="profile-heading">My profile</h1>
-      <p className="mt-4 text-lg text-muted">Manage your personal details and account settings.</p>
+    <Page title="My profile" description="Manage your personal details and account settings.">
       {error ? <p role="alert" className="mt-4 text-danger">Your profile could not be refreshed. {getApiError(error)}</p> : null}
       <div className="mt-8 grid items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
         <aside aria-label="Account summary" className="min-w-0 rounded-panel border border-line bg-surface p-6 shadow-panel sm:p-8">
@@ -43,7 +43,7 @@ function MyProfile() {
           <ChangePasswordForm />
         </div>
       </div>
-    </section>
+    </Page>
   )
 }
 
