@@ -4,10 +4,10 @@ import { buttonClass, secondaryClass } from '../../utility/styles'
 import Icon from './Icon'
 
 export default class PageErrorBoundary extends Component {
-  state = { failed: false }
+  state = { failed: false, resetKey: this.props.resetKey }
   static getDerivedStateFromError() { return { failed: true } }
-  componentDidUpdate(previous) {
-    if (previous.resetKey !== this.props.resetKey && this.state.failed) this.setState({ failed: false })
+  static getDerivedStateFromProps(props, state) {
+    return props.resetKey !== state.resetKey ? { failed: false, resetKey: props.resetKey } : null
   }
   render() {
     if (!this.state.failed) return this.props.children

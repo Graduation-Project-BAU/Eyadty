@@ -4,22 +4,22 @@ import PublicLayout from '../components/layout/PublicLayout'
 import WorkspaceLayout from '../components/layout/WorkspaceLayout'
 import RequireAuth from '../components/auth/RequireAuth'
 import Home from '../pages/public/Home'
-import Departments from '../pages/public/Departments'
-import DepartmentDoctors from '../pages/public/DepartmentDoctors'
-import Doctors from '../pages/public/Doctors'
-import DoctorDetails from '../pages/public/DoctorDetails'
 import NotFound from '../pages/public/NotFound'
-import Login from '../pages/auth/Login'
-import Register from '../pages/auth/Register'
-import ConfirmEmail from '../pages/auth/ConfirmEmail'
-import PasswordRecovery from '../pages/auth/PasswordRecovery'
-import AccountSecurity from '../pages/auth/AccountSecurity'
-import MyAppointments from '../pages/patient/MyAppointments'
-import MyProfile from '../pages/patient/MyProfile'
+const Departments = lazy(() => import('../pages/public/Departments'))
+const DepartmentDoctors = lazy(() => import('../pages/public/DepartmentDoctors'))
+const Doctors = lazy(() => import('../pages/public/Doctors'))
+const DoctorDetails = lazy(() => import('../pages/public/DoctorDetails'))
+const Login = lazy(() => import('../pages/auth/Login'))
+const Register = lazy(() => import('../pages/auth/Register'))
+const ConfirmEmail = lazy(() => import('../pages/auth/ConfirmEmail'))
+const PasswordRecovery = lazy(() => import('../pages/auth/PasswordRecovery'))
+const AccountSecurity = lazy(() => import('../pages/auth/AccountSecurity'))
+const MyAppointments = lazy(() => import('../pages/patient/MyAppointments'))
+const MyProfile = lazy(() => import('../pages/patient/MyProfile'))
 const PatientOverview = lazy(() => import('../pages/patient/PatientOverview'))
-import MyVisits from '../pages/patient/MyVisits'
-import MyPrescriptions from '../pages/patient/MyPrescriptions'
-import PrescriptionDetails from '../pages/patient/PrescriptionDetails'
+const MyVisits = lazy(() => import('../pages/patient/MyVisits'))
+const MyPrescriptions = lazy(() => import('../pages/patient/MyPrescriptions'))
+const PrescriptionDetails = lazy(() => import('../pages/patient/PrescriptionDetails'))
 const DoctorAppointments = lazy(
   () => import('../pages/doctor/DoctorAppointments'),
 )
