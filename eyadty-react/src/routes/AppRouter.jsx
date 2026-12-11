@@ -16,6 +16,7 @@ import PasswordRecovery from '../pages/auth/PasswordRecovery'
 import AccountSecurity from '../pages/auth/AccountSecurity'
 import MyAppointments from '../pages/patient/MyAppointments'
 import MyProfile from '../pages/patient/MyProfile'
+const PatientOverview = lazy(() => import('../pages/patient/PatientOverview'))
 import MyVisits from '../pages/patient/MyVisits'
 import MyPrescriptions from '../pages/patient/MyPrescriptions'
 import PrescriptionDetails from '../pages/patient/PrescriptionDetails'
@@ -61,6 +62,7 @@ function AppRouter() {
           <Route path="account/security" element={<AccountSecurity />} />
         </Route>
         <Route element={<RequireAuth role="Patient" />}>
+          <Route path="my-overview" element={<PatientOverview />} />
           <Route path="my-profile" element={<MyProfile />} />
           <Route path="my-appointments" element={<MyAppointments />} />
           <Route path="my-visits" element={<MyVisits />} />

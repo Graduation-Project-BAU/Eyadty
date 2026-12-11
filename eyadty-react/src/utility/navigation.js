@@ -24,6 +24,7 @@ export const workspaceNavigation = {
 
 export const accountNavigation = {
   Patient: [
+    { label: 'Overview', to: '/my-overview' },
     { label: 'My appointments', to: ROUTES.MY_APPOINTMENTS },
     { label: 'My visits', to: ROUTES.MY_VISITS },
     { label: 'My prescriptions', to: ROUTES.MY_PRESCRIPTIONS },
