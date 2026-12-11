@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useGetDepartmentQuery, useGetDepartmentDoctorsQuery } from '../../store/api/departmentsApi'
 import { ROUTES } from '../../utility/constants'
@@ -76,4 +77,3 @@ function DepartmentDoctors() {
 }
 
 export default DepartmentDoctors
-import { useEffect, useState } from 'react'
