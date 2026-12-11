@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useCallback, useState } from 'react'
+import { useSelector } from 'react-redux'
+import { Link, useBeforeUnload, useBlocker, useParams } from 'react-router-dom'
 import {
   useGetDoctorPatientQuery,
   useGetDoctorPatientVisitsQuery,
@@ -10,9 +11,10 @@ import QueryState from '../../components/common/QueryState'
 import StatusBadge from '../../components/common/StatusBadge'
 import VisitForm from '../../components/doctor/VisitForm'
 import PrescriptionEditor from '../../components/doctor/PrescriptionEditor'
+import ConfirmDialog from '../../components/common/ConfirmDialog'
 import { formatDateTime, isId } from '../../utility/clinic'
 import { secondaryClass } from '../../utility/styles'
-function DoctorVisit() {
+function DoctorVisitContent({ onVisitDirtyChange, onPrescriptionDirtyChange }) {
   const { patientId, visitId } = useParams()
   const valid = isId(patientId) && isId(visitId)
   const patientQuery = useGetDoctorPatientQuery(patientId, { skip: !valid })
@@ -71,21 +73,47 @@ function DoctorVisit() {
       ) : null}
       <div className="mt-6 space-y-6">
         <VisitForm
-          key={`${visit.id}:${visit.completedAt}:${visit.updatedAt}`}
+          key={visit.id}
           visit={visit}
           onSaved={setFeedback}
+          onDirtyChange={onVisitDirtyChange}
         />
         <QueryState query={prescriptionsQuery} />
         {prescriptionsQuery.currentData && !prescriptionsQuery.error ? (
           <PrescriptionEditor
-            key={prescription?.id ?? `new-${visit.id}`}
+            key={visit.id}
             visitId={visit.id}
             prescription={prescription}
             onSaved={setFeedback}
+            onDirtyChange={onPrescriptionDirtyChange}
           />
         ) : null}
       </div>
     </Page>
   )
+}
+
+function VisitWorkspace() {
+  const [visitDirty, setVisitDirty] = useState(false)
+  const [prescriptionDirty, setPrescriptionDirty] = useState(false)
+  const authenticated = useSelector(state => Boolean(state.auth.token))
+  const dirty = authenticated && (visitDirty || prescriptionDirty)
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname)
+  useBeforeUnload(useCallback(event => {
+    if (!dirty) return
+    event.preventDefault()
+    event.returnValue = ''
+  }, [dirty]))
+  return <>
+    <DoctorVisitContent onVisitDirtyChange={setVisitDirty} onPrescriptionDirtyChange={setPrescriptionDirty} />
+    {blocker.state === 'blocked' ? <ConfirmDialog title="Leave without saving?" confirmLabel="Leave page" onConfirm={() => blocker.proceed()} onClose={() => blocker.reset()}>
+      <p>Your visit or prescription has changes that have not been saved. Stay on this page to finish saving them.</p>
+    </ConfirmDialog> : null}
+  </>
+}
+
+function DoctorVisit() {
+  const { patientId, visitId } = useParams()
+  return <VisitWorkspace key={`${patientId}:${visitId}`} />
 }
 export default DoctorVisit

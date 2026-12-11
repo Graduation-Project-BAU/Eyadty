@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   useCreatePrescriptionMutation,
   useUpdatePrescriptionMutation,
@@ -6,7 +6,11 @@ import {
 import FormField from '../common/FormField'
 import { getApiError } from '../../utility/apiError'
 import { panelClass, buttonClass, secondaryClass } from '../../utility/styles'
-function PrescriptionEditor({ visitId, prescription, onSaved }) {
+const medicationRows = prescription => (prescription?.items ?? [{}]).map(item => ({ ...item, key: crypto.randomUUID() }))
+function PrescriptionEditor({ visitId, prescription, onSaved, onDirtyChange }) {
+  const [sourcePrescription, setSourcePrescription] = useState(prescription)
+  const [dirty, setDirty] = useState(false)
+  const [revision, setRevision] = useState(0)
   const [rows, setRows] = useState(() =>
     (prescription?.items ?? [{}]).map((item) => ({
       ...item,
@@ -18,9 +22,27 @@ function PrescriptionEditor({ visitId, prescription, onSaved }) {
   const [validation, setValidation] = useState('')
   const pending = creation.isLoading || correction.isLoading
   const error = creation.error || correction.error
+  const serverChanged = JSON.stringify(prescription) !== JSON.stringify(sourcePrescription)
+  useEffect(() => {
+    if (!dirty && !pending && serverChanged) {
+      setSourcePrescription(prescription)
+      setRows(medicationRows(prescription))
+    }
+  }, [dirty, pending, serverChanged, prescription])
+  useEffect(() => { onDirtyChange?.(dirty || pending) }, [dirty, pending, onDirtyChange])
+  useEffect(() => () => onDirtyChange?.(false), [onDirtyChange])
+  function discard() {
+    setSourcePrescription(prescription)
+    setRows(medicationRows(prescription))
+    setRevision(previous => previous + 1)
+    setDirty(false)
+    setValidation('')
+    creation.reset()
+    correction.reset()
+  }
   async function submit(event) {
     event.preventDefault()
-    if (pending) return
+    if (pending || serverChanged) return
     const fields = new FormData(event.currentTarget)
     const items = rows.map((row) => {
       const field = (name) =>
@@ -52,19 +74,23 @@ function PrescriptionEditor({ visitId, prescription, onSaved }) {
       return
     }
     setValidation('')
-    const result = await (prescription
-      ? update({ id: prescription.id, items })
+    const result = await (sourcePrescription
+      ? update({ id: sourcePrescription.id, items })
       : create({ visitId, items }))
-    if (!result.error) onSaved('Prescription saved.')
+    if (!result.error) {
+      setDirty(false)
+      onSaved('Prescription saved.')
+    }
   }
   return (
     <section className={panelClass}>
       <h2>
-        {prescription
-          ? `Edit prescription #${prescription.id}`
+        {sourcePrescription
+          ? `Edit prescription #${sourcePrescription.id}`
           : 'Create prescription'}
       </h2>
-      <form onSubmit={submit} className="mt-6 space-y-6">
+      {dirty && serverChanged ? <p role="alert" className="mt-4 text-danger">This prescription was updated while you were editing. Load the latest version before saving.</p> : null}
+      <form key={`${revision}:${JSON.stringify(sourcePrescription)}`} onSubmit={submit} onChange={() => setDirty(true)} className="mt-6 space-y-6">
         <fieldset disabled={pending} className="min-w-0 space-y-6">
           <legend className="sr-only">Medication items</legend>
           {rows.map((row, index) => (
@@ -118,11 +144,12 @@ function PrescriptionEditor({ visitId, prescription, onSaved }) {
                 type="button"
                 disabled={rows.length === 1}
                 className={`${secondaryClass} mt-4`}
-                onClick={() =>
+                onClick={() => {
+                  setDirty(true)
                   setRows((previous) =>
                     previous.filter((item) => item.key !== row.key),
                   )
-                }
+                }}
               >
                 Remove medication {index + 1}
               </button>
@@ -131,9 +158,10 @@ function PrescriptionEditor({ visitId, prescription, onSaved }) {
           <button
             type="button"
             className={secondaryClass}
-            onClick={() =>
+            onClick={() => {
+              setDirty(true)
               setRows((previous) => [...previous, { key: crypto.randomUUID() }])
-            }
+            }}
           >
             Add medication
           </button>
@@ -143,9 +171,13 @@ function PrescriptionEditor({ visitId, prescription, onSaved }) {
             {validation || getApiError(error)}
           </p>
         ) : null}
-        <button disabled={pending} className={buttonClass}>
+        {dirty ? <p role="status" className="text-sm text-muted">You have unsaved prescription changes.</p> : null}
+        <div className="flex flex-wrap gap-3">
+        <button disabled={pending || serverChanged} className={buttonClass}>
           {pending ? 'Saving…' : 'Save prescription'}
         </button>
+        {dirty ? <button type="button" disabled={pending} onClick={discard} className={secondaryClass}>{serverChanged ? 'Discard changes and load latest' : 'Discard changes'}</button> : null}
+        </div>
       </form>
     </section>
   )
