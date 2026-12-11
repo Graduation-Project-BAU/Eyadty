@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   useGetDoctorPatientQuery,
@@ -115,6 +116,7 @@ function DoctorPatientContent({ patientId }) {
               <MedicationTable medications={prescription.items} />
               <Link
                 to={`/doctor/prescriptions/${prescription.id}`}
+                state={{ from: `/doctor/patients/${patientId}` }}
                 className={`${secondaryClass} mt-5`}
               >
                 View prescription #{prescription.id}
@@ -132,4 +134,3 @@ function DoctorPatient() {
   return <DoctorPatientContent key={patientId} patientId={patientId} />
 }
 export default DoctorPatient
-import { useState } from 'react'
