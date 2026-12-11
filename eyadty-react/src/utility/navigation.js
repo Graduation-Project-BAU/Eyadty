@@ -14,6 +14,7 @@ export const workspaceNavigation = {
     { label: 'Account security', to: '/account/security' },
   ],
   Admin: [
+    { label: 'Overview', to: '/admin/overview' },
     { label: 'Departments', to: '/admin/departments' },
     { label: 'Doctors', to: '/admin/doctors' },
     { label: 'Accounts', to: '/admin/users' },
