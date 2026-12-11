@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useGetMyVisitsQuery } from '../../store/api/recordsApi'
 import Page from '../../components/common/Page'
 import QueryState from '../../components/common/QueryState'
@@ -7,6 +8,17 @@ import { inputClass, secondaryClass } from '../../utility/styles'
 function MyVisits() {
   const query = useGetMyVisitsQuery()
   const [search, setSearch] = useState('')
+  const { hash } = useLocation()
+  const lastOpened = useRef('')
+  useEffect(() => {
+    if (!/^#visit-[1-9]\d*$/.test(hash) || lastOpened.current === hash || query.isFetching) return
+    const target = document.getElementById(hash.slice(1))
+    if (!target) return
+    target.querySelector('details')?.setAttribute('open', '')
+    target.scrollIntoView({ block: 'start', behavior: 'instant' })
+    target.focus({ preventScroll: true })
+    lastOpened.current = hash
+  }, [hash, query.currentData, query.isFetching, search])
   const visits = (query.currentData ?? []).filter((visit) =>
     `${visit.doctorName} ${visit.departmentName} ${visit.diagnosis}`
       .toLowerCase()
