@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useUpdateMyProfileMutation } from '../../store/api/patientsApi'
 import { getApiError } from '../../utility/apiError'
 import UnsavedChangesGuard from '../common/UnsavedChangesGuard'
@@ -16,13 +16,12 @@ function PersonalInformationForm({ profile }) {
   const [updateProfile, { isLoading, error, reset }] = useUpdateMyProfileMutation()
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved)
   const serverChanged = serverSignature !== sourceSignature
-  useEffect(() => {
-    if (dirty || isLoading || !serverChanged) return
+  if (!dirty && !isLoading && serverChanged) {
     const latest = JSON.parse(serverSignature)
     setDraft(latest)
     setSaved(latest)
     setSourceSignature(serverSignature)
-  }, [dirty, isLoading, serverChanged, serverSignature])
+  }
   const [maxDateOfBirth] = useState(() => {
     const today = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Asia/Amman', year: 'numeric', month: '2-digit', day: '2-digit',
