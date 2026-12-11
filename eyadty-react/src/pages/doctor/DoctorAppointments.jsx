@@ -7,7 +7,8 @@ import {
 import Page from '../../components/common/Page'
 import QueryState from '../../components/common/QueryState'
 import StatusBadge from '../../components/common/StatusBadge'
-import { formatDateTime } from '../../utility/clinic'
+import Pagination from '../../components/common/Pagination'
+import { clinicDateKey, clinicToday, formatDateTime } from '../../utility/clinic'
 import { getApiError } from '../../utility/apiError'
 import {
   panelClass,
@@ -17,6 +18,10 @@ import {
 } from '../../utility/styles'
 function DoctorAppointments() {
   const [filter, setFilter] = useState('')
+  const [search, setSearch] = useState('')
+  const [date, setDate] = useState('')
+  const [status, setStatus] = useState('')
+  const [page, setPage] = useState(1)
   const query = useGetDoctorAppointmentsQuery(filter)
   const [startVisit, { isLoading, error }] = useStartVisitMutation()
   const navigate = useNavigate()
@@ -28,7 +33,17 @@ function DoctorAppointments() {
         `/doctor/patients/${appointment.patientId}/visits/${result.data.id}`,
       )
   }
-  const appointments = query.currentData ?? []
+  const appointments = (query.currentData ?? []).filter(appointment =>
+    (!date || clinicDateKey(appointment.startsAt) === date) &&
+    (!status || appointment.status === status) &&
+    `${appointment.patientName} ${appointment.id}`.toLowerCase().includes(search.trim().toLowerCase()),
+  )
+  const pageSize = 10
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(appointments.length / pageSize)))
+  const filtered = Boolean(filter || search || date || status)
+  function clearFilters() {
+    setFilter(''); setSearch(''); setDate(''); setStatus(''); setPage(1)
+  }
   return (
     <Page
       title="My clinic appointments"
@@ -43,11 +58,12 @@ function DoctorAppointments() {
         </button>
       }
     >
-      <label className="mb-6 block max-w-sm">
+      <div className="mb-5 grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <label className="block">
         <span className="mb-2 block font-semibold">Filter appointments</span>
         <select
           value={filter}
-          onChange={(event) => setFilter(event.target.value)}
+          onChange={(event) => { setFilter(event.target.value); setPage(1) }}
           className={inputClass}
         >
           <option value="">All appointments</option>
@@ -56,6 +72,30 @@ function DoctorAppointments() {
           <option value="cancelled">Cancelled</option>
         </select>
       </label>
+      <label>
+        <span className="mb-2 block font-semibold">Search patient</span>
+        <input type="search" value={search} onChange={event => { setSearch(event.target.value); setPage(1) }} placeholder="Patient name or appointment number" className={inputClass} />
+      </label>
+      <label>
+        <span className="mb-2 block font-semibold">Appointment date</span>
+        <input type="date" value={date} onChange={event => { setDate(event.target.value); setPage(1) }} className={inputClass} />
+      </label>
+      <label>
+        <span className="mb-2 block font-semibold">Visit status</span>
+        <select value={status} onChange={event => { setStatus(event.target.value); setPage(1) }} className={inputClass}>
+          <option value="">All statuses</option>
+          <option value="Booked">Booked</option>
+          <option value="InProgress">In progress</option>
+          <option value="Completed">Completed</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </label>
+      </div>
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <button type="button" className={secondaryClass} onClick={() => { clearFilters(); setDate(clinicToday()) }}>Today’s appointments</button>
+        {filtered ? <button type="button" className={secondaryClass} onClick={clearFilters}>Clear filters</button> : null}
+        {query.currentData && !query.error ? <p role="status" className="text-sm text-muted">{appointments.length} appointments found · Clinic time (Asia/Amman)</p> : null}
+      </div>
       {error ? (
         <p role="alert" className="mb-5 text-danger">
           {getApiError(error)}
@@ -68,7 +108,7 @@ function DoctorAppointments() {
       />
       <div className="space-y-5">
         {!query.error &&
-          appointments.map((appointment) => (
+          appointments.slice((currentPage - 1) * pageSize, currentPage * pageSize).map((appointment) => (
             <article key={appointment.id} className={panelClass}>
               <div className="flex flex-wrap justify-between gap-4">
                 <h2 className="text-xl font-semibold">
@@ -90,7 +130,7 @@ function DoctorAppointments() {
                   to={`/doctor/patients/${appointment.patientId}`}
                   className={secondaryClass}
                 >
-                  Open patient record
+                  {appointment.status === 'InProgress' ? 'Continue visit in patient record' : 'Open patient record'}
                 </Link>
                 {appointment.status === 'Booked' ? (
                   <button
@@ -105,6 +145,7 @@ function DoctorAppointments() {
             </article>
           ))}
       </div>
+      {!query.error && appointments.length > pageSize ? <Pagination page={currentPage} pageSize={pageSize} totalCount={appointments.length} onChange={setPage} disabled={query.isFetching} /> : null}
     </Page>
   )
 }

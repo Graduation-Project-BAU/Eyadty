@@ -6,10 +6,13 @@ export const formatDate = value => value ? new Intl.DateTimeFormat('en-GB', { ti
 export const formatTime = value => value ? new Intl.DateTimeFormat('en-GB', { timeZone: zone, timeStyle: 'short' }).format(new Date(value)) : '—'
 export const formatDateTime = value => value ? `${formatDate(value)} · ${formatTime(value)}` : '—'
 export const slotTime = value => value?.slice(0, 5) ?? ''
-export function clinicToday() {
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date())
+export function clinicDateKey(value) {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(value))
   const part = type => parts.find(item => item.type === type).value
   return `${part('year')}-${part('month')}-${part('day')}`
+}
+export function clinicToday() {
+  return clinicDateKey(new Date())
 }
 export function slotTimestamp(date, time) {
   const offset = new Intl.DateTimeFormat('en', { timeZone: zone, timeZoneName: 'longOffset' })
