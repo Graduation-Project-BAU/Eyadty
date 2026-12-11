@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { useSelector } from 'react-redux'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { useGetPrescriptionQuery } from '../../store/api/recordsApi'
 import Page from '../../components/common/Page'
 import QueryState from '../../components/common/QueryState'
@@ -10,6 +11,9 @@ import { printPrescription } from '../../utility/printPrescription'
 function PrescriptionDetails() {
   const { id } = useParams()
   const role = useSelector((state) => state.auth.role)
+  const location = useLocation()
+  const from = typeof location.state?.from === 'string' ? location.state.from : ''
+  const backTarget = role === 'Doctor' ? (/^\/doctor\/patients\/[1-9]\d*$/.test(from) ? from : '/doctor/patients') : '/my-prescriptions'
   const query = useGetPrescriptionQuery(id, { skip: !isId(id) })
   const [printing, setPrinting] = useState(false)
   const [printError, setPrintError] = useState('')
@@ -34,10 +38,10 @@ function PrescriptionDetails() {
         <div className="flex flex-wrap gap-3">
         {query.currentData && !query.error ? <button type="button" onClick={print} disabled={printing || query.isFetching} className={secondaryClass}>{printing ? 'Preparing…' : 'Print / Save PDF'}</button> : null}
         <Link
-          to={role === 'Doctor' ? '/doctor/patients' : '/my-prescriptions'}
+          to={backTarget}
           className={secondaryClass}
         >
-          Back to records
+          {backTarget.startsWith('/doctor/patients/') ? 'Back to patient record' : 'Back to records'}
         </Link>
         </div>
       }
@@ -67,4 +71,3 @@ function PrescriptionDetails() {
   )
 }
 export default PrescriptionDetails
-import { useState } from 'react'
