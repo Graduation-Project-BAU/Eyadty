@@ -6,6 +6,7 @@ import QueryState from '../../components/common/QueryState'
 import Icon from '../../components/common/Icon'
 import StatusBadge from '../../components/common/StatusBadge'
 import PatientNavigation from '../../components/layout/PatientNavigation'
+import useNow from '../../hooks/useNow'
 import { formatDate, formatTime } from '../../utility/clinic'
 import { buttonClass, panelClass, secondaryClass } from '../../utility/styles'
 
@@ -13,7 +14,8 @@ export default function PatientOverview() {
   const appointments = useGetMyAppointmentsQuery('upcoming')
   const visits = useGetMyVisitsQuery()
   const prescriptions = useGetMyPrescriptionsQuery()
-  const upcoming = (appointments.currentData ?? []).filter(item => !item.cancelledAt && new Date(item.startsAt).getTime() > Date.now()).sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt))
+  const now = useNow()
+  const upcoming = (appointments.currentData ?? []).filter(item => !item.cancelledAt && new Date(item.startsAt).getTime() > now).sort((a, b) => new Date(a.startsAt) - new Date(b.startsAt))
   const next = upcoming[0]
   const recent = [...(visits.currentData ?? [])].sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt)).slice(0, 3)
   const metrics = [
