@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSelector } from 'react-redux'
 import { Link, useParams } from 'react-router-dom'
 import {
   useGetAdminUserQuery,
@@ -7,26 +8,37 @@ import {
 import Page from '../../components/common/Page'
 import QueryState from '../../components/common/QueryState'
 import ConfirmDialog from '../../components/common/ConfirmDialog'
-import { formatDateTime } from '../../utility/clinic'
-import { panelClass, buttonClass, secondaryClass } from '../../utility/styles'
+import Icon from '../../components/common/Icon'
+import { formatDateTime, initials } from '../../utility/clinic'
+import { panelClass, buttonClass, dangerClass, secondaryClass } from '../../utility/styles'
+
+function accountIdFromToken(token) {
+  try {
+    const claims = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
+    return claims['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] ?? claims.nameid ?? claims.sub
+  } catch { return null }
+}
 function AdminUserDetails() {
   const { id } = useParams()
   const query = useGetAdminUserQuery(id)
   const [setStatus, { isLoading, error, reset }] = useSetAccountStatusMutation()
-  const [confirming, setConfirming] = useState(false)
-  const [feedback, setFeedback] = useState('')
+  const [confirming, setConfirming] = useState(null)
+  const [feedback, setFeedback] = useState(null)
+  const token = useSelector(state => state.auth.token)
   const user = query.currentData
+  const ownAccount = Boolean(user && accountIdFromToken(token) === user.id)
   async function confirm() {
-    if (isLoading) return
-    const result = await setStatus({ id, isActive: !user.isActive })
+    if (isLoading || !confirming || confirming.id !== id) return
+    const result = await setStatus({ id: confirming.id, isActive: confirming.isActive })
     if (!result.error) {
-      setConfirming(false)
-      setFeedback('Account status updated.')
+      setConfirming(null)
+      setFeedback({ id, message: confirming.isActive ? 'Account activated.' : 'Account disabled. Existing sessions have been revoked.' })
     }
   }
   return (
     <Page
       title="Account details"
+      description="Review account identity and manage sign-in access."
       actions={
         <Link className={secondaryClass} to="/admin/users">
           All accounts
@@ -35,8 +47,9 @@ function AdminUserDetails() {
     >
       <QueryState query={query} />
       {user && !query.error ? (
+        <div className="grid items-start gap-6 xl:grid-cols-[1.4fr_1fr]">
         <section className={panelClass}>
-          <h2>{user.fullName}</h2>
+          <div className="flex items-center gap-4"><span aria-hidden="true" className="clinic-avatar size-16 text-xl">{initials(user.fullName)}</span><div className="min-w-0"><h2 className="break-words">{user.fullName}</h2><div className="mt-2 flex flex-wrap gap-1.5">{user.roles.map(role => <span key={role} className="clinic-tag">{role}</span>)}{ownAccount ? <span className="clinic-tag">Your account</span> : null}</div></div></div>
           <dl className="mt-6 space-y-3">
             {[
               ['Email', user.email],
@@ -47,7 +60,7 @@ function AdminUserDetails() {
                 'Email confirmation',
                 user.emailConfirmed ? 'Confirmed' : 'Not confirmed',
               ],
-              ['Lockout end', formatDateTime(user.lockoutEnd)],
+              ['Sign-in lockout', user.lockoutEnd && new Date(user.lockoutEnd).getTime() > Date.now() ? `Until ${formatDateTime(user.lockoutEnd)}` : 'Not locked'],
             ].map(([name, value]) => (
               <div
                 key={name}
@@ -58,36 +71,42 @@ function AdminUserDetails() {
               </div>
             ))}
           </dl>
-          {feedback ? (
+        </section>
+        <section className={panelClass}>
+          <h2 className="flex items-center gap-3 text-xl"><Icon name="shield" className="text-primary-700" />Account access</h2>
+          <p className="mt-4 text-sm leading-relaxed text-muted">{user.isActive ? 'This account is active. Disabling it prevents sign-in and ends its existing sessions.' : 'This account is disabled. Activating it allows sign-in again, subject to email confirmation and any temporary lockout.'}</p>
+          {ownAccount && user.isActive ? <p role="note" className="mt-4 rounded-control bg-primary-50 p-4 text-sm text-primary-800">You’re viewing your own administrator account. You can’t disable it.</p> : null}
+          {feedback?.id === id ? (
             <p role="status" className="mt-5 text-primary-800">
-              {feedback}
+              {feedback.message}
             </p>
           ) : null}
           <button
-            className={`${buttonClass} mt-6`}
-            disabled={query.isFetching}
+            className={`${user.isActive ? dangerClass : buttonClass} mt-6 w-full`}
+            disabled={query.isFetching || isLoading || (ownAccount && user.isActive)}
             onClick={() => {
               reset()
-              setConfirming(true)
+              setConfirming({ id, isActive: !user.isActive, fullName: user.fullName, email: user.email })
             }}
           >
             {user.isActive ? 'Disable account' : 'Activate account'}
           </button>
         </section>
+        </div>
       ) : null}
-      {confirming && user ? (
+      {confirming?.id === id && user ? (
         <ConfirmDialog
           title={
-            user.isActive ? 'Disable this account?' : 'Activate this account?'
+            confirming.isActive ? 'Activate this account?' : 'Disable this account?'
           }
           pending={isLoading}
           error={error}
-          onClose={() => setConfirming(false)}
+          onClose={() => { if (!isLoading) setConfirming(null) }}
           onConfirm={confirm}
-          confirmLabel={user.isActive ? 'Disable account' : 'Activate account'}
+          confirmLabel={confirming.isActive ? 'Activate account' : 'Disable account'}
         >
           <p>
-            {user.fullName} · {user.email}
+            {confirming.fullName} · {confirming.email}
           </p>
           <p>
             Changing account status invalidates existing sessions. An
