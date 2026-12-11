@@ -4,7 +4,7 @@ import Icon from '../common/Icon'
 import { canCancel, formatDateTime, formatDate, formatTime, initials } from '../../utility/clinic'
 import { panelClass, secondaryClass, dangerClass } from '../../utility/styles'
 import { downloadAppointmentCalendar } from '../../utility/appointmentCalendar'
-function AppointmentCard({ appointment, onCancel }) {
+function AppointmentCard({ appointment, onCancel, now }) {
   return (
     <article className={panelClass}>
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -34,12 +34,12 @@ function AppointmentCard({ appointment, onCancel }) {
       ) : null}
       <div className="mt-5 flex flex-wrap gap-3">
       <Link to={`/doctors/${appointment.doctorId}`} className={secondaryClass}>Doctor profile<Icon name="arrow" className="size-4" /></Link>
-      {!appointment.cancelledAt && new Date(appointment.endsAt).getTime() > Date.now() ? (
+      {!appointment.cancelledAt && new Date(appointment.endsAt).getTime() > now ? (
         <button type="button" className={secondaryClass} onClick={() => downloadAppointmentCalendar(appointment)}>
           Add to calendar
         </button>
       ) : null}
-      {canCancel(appointment) ? (
+      {canCancel(appointment, now) ? (
         <button
           className={dangerClass}
           onClick={() => onCancel(appointment)}

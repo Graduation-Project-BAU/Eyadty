@@ -10,7 +10,9 @@ import AppointmentCard from '../../components/appointments/AppointmentCard'
 import CancelAppointmentModal from '../../components/appointments/CancelAppointmentModal'
 import { secondaryClass, inputClass } from '../../utility/styles'
 import Pagination from '../../components/common/Pagination'
+import useNow from '../../hooks/useNow'
 function MyAppointments() {
+  const now = useNow()
   const [filter, setFilter] = useState('')
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState('newest')
@@ -94,6 +96,7 @@ function MyAppointments() {
             <AppointmentCard
               key={appointment.id}
               appointment={appointment}
+              now={now}
               onCancel={(value) => {
                 reset()
                 setSelected(value)
