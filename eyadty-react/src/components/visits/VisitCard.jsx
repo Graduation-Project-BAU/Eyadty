@@ -4,7 +4,7 @@ import { formatDateTime } from '../../utility/clinic'
 import { panelClass, secondaryClass } from '../../utility/styles'
 function VisitCard({ visit }) {
   return (
-    <article id={`visit-${visit.id}`} className={panelClass}>
+    <article id={`visit-${visit.id}`} tabIndex={-1} className={`${panelClass} scroll-mt-28`}>
       <div className="flex flex-wrap justify-between gap-4">
         <div>
           <h2 className="text-xl font-semibold">{visit.doctorName}</h2>
