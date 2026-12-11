@@ -3,12 +3,14 @@ import { Link, useNavigate } from 'react-router-dom'
 import {
   useGetDoctorAppointmentsQuery,
   useStartVisitMutation,
+  useLazyGetDoctorPatientVisitsQuery,
 } from '../../store/api/doctorWorkspaceApi'
 import Page from '../../components/common/Page'
 import QueryState from '../../components/common/QueryState'
 import StatusBadge from '../../components/common/StatusBadge'
 import Pagination from '../../components/common/Pagination'
-import { clinicDateKey, clinicToday, formatDateTime } from '../../utility/clinic'
+import { clinicDateKey, clinicToday, formatDate, formatTime, formatDateTime } from '../../utility/clinic'
+import Icon from '../../components/common/Icon'
 import { getApiError } from '../../utility/apiError'
 import {
   panelClass,
@@ -24,14 +26,30 @@ function DoctorAppointments() {
   const [page, setPage] = useState(1)
   const query = useGetDoctorAppointmentsQuery(filter)
   const [startVisit, { isLoading, error }] = useStartVisitMutation()
+  const [loadVisits, { isFetching: opening }] = useLazyGetDoctorPatientVisitsQuery()
+  const [openingId, setOpeningId] = useState(null)
+  const [openError, setOpenError] = useState('')
+  const pending = isLoading || opening
   const navigate = useNavigate()
   async function start(appointment) {
-    if (isLoading) return
+    if (pending) return
+    setOpeningId(appointment.id)
+    setOpenError('')
     const result = await startVisit(appointment.id)
     if (!result.error)
       navigate(
         `/doctor/patients/${appointment.patientId}/visits/${result.data.id}`,
       )
+  }
+  async function openVisit(appointment) {
+    if (pending) return
+    setOpeningId(appointment.id)
+    setOpenError('')
+    const result = await loadVisits(appointment.patientId, false)
+    if (result.error) { setOpenError(getApiError(result.error)); return }
+    const visit = result.data?.find(item => item.appointmentId === appointment.id)
+    if (!visit) { setOpenError('The visit could not be found. Refresh the appointments and try again.'); return }
+    navigate(`/doctor/patients/${appointment.patientId}/visits/${visit.id}`)
   }
   const appointments = (query.currentData ?? []).filter(appointment =>
     (!date || clinicDateKey(appointment.startsAt) === date) &&
@@ -58,7 +76,7 @@ function DoctorAppointments() {
         </button>
       }
     >
-      <div className="mb-5 grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-5 grid items-end gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <label className="block">
         <span className="mb-2 block font-semibold">Filter appointments</span>
         <select
@@ -96,9 +114,9 @@ function DoctorAppointments() {
         {filtered ? <button type="button" className={secondaryClass} onClick={clearFilters}>Clear filters</button> : null}
         {query.currentData && !query.error ? <p role="status" className="text-sm text-muted">{appointments.length} appointments found · Clinic time (Asia/Amman)</p> : null}
       </div>
-      {error ? (
+      {error || openError ? (
         <p role="alert" className="mb-5 text-danger">
-          {getApiError(error)}
+          {openError || getApiError(error)}
         </p>
       ) : null}
       <QueryState
@@ -116,10 +134,7 @@ function DoctorAppointments() {
                 </h2>
                 <StatusBadge status={appointment.status} />
               </div>
-              <p className="mt-4">
-                {formatDateTime(appointment.startsAt)}–
-                {formatDateTime(appointment.endsAt)}
-              </p>
+              <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm"><p className="flex items-center gap-2"><Icon name="calendar" className="size-4 text-primary-700" />{formatDate(appointment.startsAt)}</p><p className="flex items-center gap-2"><Icon name="clock" className="size-4 text-primary-700" />{formatTime(appointment.startsAt)}–{formatTime(appointment.endsAt)}</p><p className="text-muted">Appointment #{appointment.id}</p></div>
               {appointment.cancelledAt ? (
                 <p className="mt-2 text-muted">
                   Cancelled {formatDateTime(appointment.cancelledAt)}
@@ -130,17 +145,18 @@ function DoctorAppointments() {
                   to={`/doctor/patients/${appointment.patientId}`}
                   className={secondaryClass}
                 >
-                  {appointment.status === 'InProgress' ? 'Continue visit in patient record' : 'Open patient record'}
+                  Patient record
                 </Link>
                 {appointment.status === 'Booked' ? (
                   <button
-                    disabled={isLoading}
+                    disabled={pending}
                     className={buttonClass}
                     onClick={() => start(appointment)}
                   >
-                    {isLoading ? 'Starting…' : 'Start visit'}
+                    {isLoading && openingId === appointment.id ? 'Starting…' : 'Start visit'}
                   </button>
                 ) : null}
+                {appointment.status === 'InProgress' || appointment.status === 'Completed' ? <button type="button" disabled={pending} className={appointment.status === 'InProgress' ? buttonClass : secondaryClass} onClick={() => openVisit(appointment)}>{opening && openingId === appointment.id ? 'Opening…' : appointment.status === 'InProgress' ? 'Continue visit' : 'View visit'}<Icon name="arrow" className="size-4" /></button> : null}
               </div>
             </article>
           ))}

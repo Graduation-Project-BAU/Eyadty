@@ -19,3 +19,4 @@ export const doctorWorkspaceApi = baseApi.injectEndpoints({
   }),
 })
 export const { useGetDoctorProfileQuery, useUpdateDoctorProfileMutation, useGetMyWorkingHoursQuery, useGetDoctorAppointmentsQuery, useGetDoctorPatientsQuery, useGetDoctorPatientQuery, useGetDoctorPatientVisitsQuery, useGetDoctorPatientPrescriptionsQuery, useStartVisitMutation, useCompleteVisitMutation, useUpdateVisitMutation, useCreatePrescriptionMutation, useUpdatePrescriptionMutation } = doctorWorkspaceApi
+export const useLazyGetDoctorPatientVisitsQuery = doctorWorkspaceApi.useLazyGetDoctorPatientVisitsQuery
