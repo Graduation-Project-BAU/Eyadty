@@ -17,7 +17,7 @@ function HomeDepartments() {
           to={ROUTES.DEPARTMENTS}
           className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-control border border-control-border bg-surface px-5 py-2 font-semibold text-primary-800 transition-colors hover:bg-primary-50"
         >
-          View All Departments
+          View all departments
         </Link>
       </div>
 
