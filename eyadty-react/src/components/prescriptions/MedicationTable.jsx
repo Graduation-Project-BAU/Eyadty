@@ -1,6 +1,32 @@
+function quantityLabel(item) {
+  return item.quantity == null ? '—' : `${item.quantity} ${item.unit ?? ''}`.trim()
+}
+
 function MedicationTable({ medications }) {
   return (
-    <div className="overflow-x-auto">
+    <>
+      <ul aria-label="Prescribed medications" className="divide-y divide-line md:hidden">
+        {medications.map((item, index) => (
+          <li key={item.id ?? index} className="min-w-0 py-5 first:pt-0 last:pb-0">
+            <h3 className="font-semibold break-words">{item.medicationName}</h3>
+            {item.instructions ? <p className="mt-3 whitespace-pre-wrap break-words text-sm text-muted">{item.instructions}</p> : null}
+            <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5 text-sm">
+              {[
+                ['Dose', item.dose],
+                ['Frequency', item.frequency],
+                ['Duration', item.duration],
+                ['Quantity', quantityLabel(item)],
+              ].map(([label, value]) => (
+                <div key={label} className="min-w-0">
+                  <dt className="text-muted">{label}</dt>
+                  <dd className="mt-1 font-medium break-words">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto md:block">
       <table className="w-full border-collapse text-left">
         <caption className="sr-only">Prescribed medication details</caption>
         <thead>
@@ -30,15 +56,14 @@ function MedicationTable({ medications }) {
               <td className="p-3">{item.frequency}</td>
               <td className="p-3">{item.duration}</td>
               <td className="p-3">
-                {item.quantity == null
-                  ? '—'
-                  : `${item.quantity} ${item.unit ?? ''}`}
+                {quantityLabel(item)}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
+      </div>
+    </>
   )
 }
 export default MedicationTable
