@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   useGetAdminUserQuery,
   useSetAccountStatusMutation,
+  useDeleteAccountMutation,
 } from '../../store/api/adminApi'
 import Page from '../../components/common/Page'
 import QueryState from '../../components/common/QueryState'
 import ConfirmDialog from '../../components/common/ConfirmDialog'
+import DeleteAccountControl from '../../components/admin/DeleteAccountControl'
 import Icon from '../../components/common/Icon'
 import useNow from '../../hooks/useNow'
 import { formatDateTime, initials } from '../../utility/clinic'
@@ -21,14 +23,21 @@ function accountIdFromToken(token) {
 }
 function AdminUserDetails() {
   const { id } = useParams()
+  const navigate = useNavigate()
   const query = useGetAdminUserQuery(id)
   const [setStatus, { isLoading, error, reset }] = useSetAccountStatusMutation()
   const [confirming, setConfirming] = useState(null)
+  const [deleteAccount, deletion] = useDeleteAccountMutation()
   const [feedback, setFeedback] = useState(null)
   const token = useSelector(state => state.auth.token)
   const now = useNow()
   const user = query.currentData
   const ownAccount = Boolean(user && accountIdFromToken(token) === user.id)
+  async function removeAccount() {
+    if (ownAccount || deletion.isLoading || isLoading) return
+    const result = await deleteAccount(id)
+    if (!result.error) navigate('/admin/users', { replace: true, state: { deletedAccount: 'Account permanently deleted.' } })
+  }
   async function confirm() {
     if (isLoading || !confirming || confirming.id !== id) return
     const result = await setStatus({ id: confirming.id, isActive: confirming.isActive })
@@ -85,7 +94,7 @@ function AdminUserDetails() {
           ) : null}
           <button
             className={`${user.isActive ? dangerClass : buttonClass} mt-6 w-full`}
-            disabled={query.isFetching || isLoading || (ownAccount && user.isActive)}
+            disabled={query.isFetching || isLoading || deletion.isLoading || (ownAccount && user.isActive)}
             onClick={() => {
               reset()
               setConfirming({ id, isActive: !user.isActive, fullName: user.fullName, email: user.email })
@@ -93,6 +102,7 @@ function AdminUserDetails() {
           >
             {user.isActive ? 'Disable account' : 'Activate account'}
           </button>
+          <DeleteAccountControl key={id} user={user} ownAccount={ownAccount} disabled={query.isFetching || isLoading || Boolean(confirming)} pending={deletion.isLoading} error={deletion.error} onReset={deletion.reset} onDelete={removeAccount} />
         </section>
         </div>
       ) : null}

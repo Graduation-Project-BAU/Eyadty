@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useGetAdminUsersQuery } from '../../store/api/adminApi'
 import Page from '../../components/common/Page'
 import QueryState from '../../components/common/QueryState'
@@ -8,6 +8,7 @@ import Icon from '../../components/common/Icon'
 import { initials } from '../../utility/clinic'
 import { panelClass, inputClass, secondaryClass } from '../../utility/styles'
 function AdminUsers() {
+  const location = useLocation()
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const [role, setRole] = useState('')
@@ -33,6 +34,7 @@ function AdminUsers() {
         </button>
       }
     >
+      {location.state?.deletedAccount ? <p role="status" className="mb-5 text-primary-800">{location.state.deletedAccount}</p> : null}
       <div className={`${panelClass} grid items-end gap-4 md:grid-cols-[1.5fr_1fr_1fr]`}>
         <label><span className="mb-2 block text-sm font-semibold">Search this page</span><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Name, email, or phone" className={inputClass} /></label>
         <label><span className="mb-2 block text-sm font-semibold">Role</span><select value={role} onChange={event => setRole(event.target.value)} className={inputClass}><option value="">All roles</option>{['Patient', 'Doctor', 'Admin'].map(item => <option key={item} value={item}>{item}</option>)}</select></label>
