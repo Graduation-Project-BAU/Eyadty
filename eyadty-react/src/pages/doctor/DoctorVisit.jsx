@@ -73,7 +73,7 @@ function DoctorVisitContent({ onVisitDirtyChange, onPrescriptionDirtyChange }) {
       ) : null}
       <div className="mt-6 space-y-6">
         <VisitForm
-          key={visit.id}
+          key={`visit-${visit.id}`}
           visit={visit}
           onSaved={setFeedback}
           onDirtyChange={onVisitDirtyChange}
@@ -81,7 +81,7 @@ function DoctorVisitContent({ onVisitDirtyChange, onPrescriptionDirtyChange }) {
         <QueryState query={prescriptionsQuery} />
         {prescriptionsQuery.currentData && !prescriptionsQuery.error ? (
           <PrescriptionEditor
-            key={visit.id}
+            key={`prescription-${visit.id}`}
             visitId={visit.id}
             prescription={prescription}
             onSaved={setFeedback}
