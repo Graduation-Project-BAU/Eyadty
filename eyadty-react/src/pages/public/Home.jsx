@@ -1,67 +1,108 @@
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { ROUTES } from '../../utility/constants'
+import consultationLarge from '../../assets/home/consultation-1440.webp'
+import consultationSmall from '../../assets/home/consultation-720.webp'
 import HomeDepartments from '../../components/home/HomeDepartments'
+import HomeArticles from '../../components/home/HomeArticles'
+import HomeFaq from '../../components/home/HomeFaq'
+import HomeStats from '../../components/home/HomeStats'
+import HomeVisit from '../../components/home/HomeVisit'
 import Icon from '../../components/common/Icon'
+import { ROUTES } from '../../utility/constants'
+import './Home.css'
 
 function Home() {
-  return (
-    <>
-    <section
-      aria-labelledby="home-heading"
-      className="grid items-center gap-10 py-6 sm:py-10 lg:min-h-[30rem] lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-12"
-    >
-      <div>
-        <h1
-          id="home-heading"
-          className="max-w-2xl text-[clamp(2.75rem,4.7vw,4.25rem)] leading-[1.08] tracking-[-0.045em]"
-        >
-          Your health.<br />
-          <span className="text-primary-700">A simpler journey.</span>
-        </h1>
-        <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted">
-          Find the right doctor, book your appointment, and keep your visits
-          and prescriptions together. Your care starts with Eyadty.
-        </p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <Link
-            to={ROUTES.DOCTORS}
-            className="inline-flex min-h-12 items-center justify-center gap-3 rounded-control bg-action px-6 py-3 font-semibold text-on-action transition-colors hover:bg-action-hover"
-          >
-            <Icon name="search" />Find a doctor
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.75">
-              <path d="M5 12h14m-6-6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </Link>
-          <Link
-            to={ROUTES.DEPARTMENTS}
-            className="inline-flex min-h-12 items-center justify-center rounded-control border border-control-border bg-surface px-6 py-3 font-semibold text-ink transition-colors hover:bg-primary-50"
-          >
-            <Icon name="grid" className="mr-2 size-5" />Explore departments
-          </Link>
-        </div>
-      </div>
+  const home = useRef(null)
 
-      <div aria-hidden="true" className="mx-auto w-full max-w-md lg:max-w-none">
-        <svg viewBox="0 0 480 440" fill="none" className="mx-auto h-auto w-full max-w-[28rem]">
-          <circle cx="240" cy="220" r="190" className="fill-mint" />
-          <ellipse cx="240" cy="230" rx="218" ry="65" transform="rotate(-24 240 230)" className="stroke-primary-200" strokeWidth="13" />
-          <path d="M210 105h60a18 18 0 0 1 18 18v49h49a18 18 0 0 1 18 18v60a18 18 0 0 1-18 18h-49v49a18 18 0 0 1-18 18h-60a18 18 0 0 1-18-18v-49h-49a18 18 0 0 1-18-18v-60a18 18 0 0 1 18-18h49v-49a18 18 0 0 1 18-18Z" className="fill-primary-50 stroke-primary-700" strokeWidth="3" strokeLinejoin="round" />
-          <path d="M43 306c71 34 263-13 374-115" className="stroke-primary-200" strokeWidth="10" strokeLinecap="round" />
-        </svg>
-      </div>
-    </section>
-    <HomeDepartments />
-    <section aria-labelledby="care-steps-title" className="mt-16 border-t border-line py-12 sm:mt-20 sm:py-16">
-      <h2 id="care-steps-title" className="text-3xl tracking-tight sm:text-4xl">From booking to follow-up</h2>
-      <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-0">
-        {[
-          ['Find your doctor', 'Search by department to see available doctors and choose the right one for you.'],
-          ['Choose your time', 'Pick a convenient appointment time from the available slots and book in a few steps.'],
-          ['Keep your care together', 'Access your appointments, visits, and prescriptions in one place, any time.'],
-        ].map(([title, description], index) => <li key={title} className="min-w-0 border-line md:px-8 md:first:pl-0 md:last:pr-0 md:not-first:border-l"><span className="mb-5 flex size-12 items-center justify-center rounded-control bg-mint text-2xl font-bold text-primary-700">{index + 1}</span><h3 className="text-xl font-semibold">{title}</h3><p className="mt-3 max-w-sm leading-relaxed text-muted">{description}</p></li>)}
-      </ol>
-    </section>
-    </>
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return
+    const root = home.current
+    const selector = '[data-home-reveal]:not(.home-section-revealed)'
+
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        entry.target.classList.add('home-section-revealed')
+        observer.unobserve(entry.target)
+      }
+    }, { threshold: 0.08 })
+
+    function observeWithin(element) {
+      if (element.matches(selector)) observer.observe(element)
+      element.querySelectorAll(selector).forEach(target => observer.observe(target))
+    }
+
+    observeWithin(root)
+    const changes = new MutationObserver(records => {
+      for (const { addedNodes, removedNodes } of records) {
+        for (const node of removedNodes) {
+          if (!(node instanceof HTMLElement)) continue
+          observer.unobserve(node)
+          node.querySelectorAll(selector).forEach(target => observer.unobserve(target))
+        }
+        for (const node of addedNodes) {
+          if (node instanceof HTMLElement && root.contains(node)) observeWithin(node)
+        }
+      }
+    })
+    changes.observe(root, { childList: true, subtree: true })
+    return () => {
+      changes.disconnect()
+      observer.disconnect()
+    }
+  }, [])
+
+  return (
+    <div ref={home} className="clinic-home space-y-9 sm:space-y-11">
+      <section aria-labelledby="home-heading" className="grid items-center gap-5 md:grid-cols-2 md:gap-7 lg:gap-12">
+        <div>
+          <h1 data-home-reveal id="home-heading" className="text-[clamp(2.5rem,4.8vw,4.25rem)] leading-[1.08] tracking-[-0.045em]">
+            Your health.<br />
+            <span className="text-primary-700">A simpler journey.</span>
+          </h1>
+          <p data-home-reveal="1" className="mt-4 max-w-md text-base leading-relaxed text-muted lg:text-lg">
+            Find a doctor, choose an appointment time, and keep your visits and prescriptions together.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Link data-home-reveal="2" to={ROUTES.DOCTORS} className="home-interactive inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-action px-4 py-2 text-sm font-semibold text-on-action hover:bg-action-hover sm:px-5">
+              <Icon name="calendar" className="size-4" />
+              Book an appointment
+              <Icon name="arrow" className="size-4" />
+            </Link>
+            <Link data-home-reveal="3" to={ROUTES.DEPARTMENTS} className="home-interactive inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-control-border bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-primary-50 sm:px-5">
+              <Icon name="grid" className="size-4" />
+              Explore departments
+            </Link>
+          </div>
+        </div>
+        <img
+          data-home-reveal="1"
+          src={consultationSmall}
+          srcSet={`${consultationSmall} 720w, ${consultationLarge} 1440w`}
+          sizes="(min-width: 1280px) 590px, (min-width: 768px) 47vw, calc(100vw - 40px)"
+          width="1440"
+          height="960"
+          alt="A doctor checking a patient with a pulse oximeter in an examination room"
+          className="aspect-video w-full rounded-panel border border-line object-cover object-[50%_48%] md:aspect-[5/3] lg:aspect-video"
+          fetchPriority="high"
+        />
+      </section>
+
+      <HomeStats />
+      <HomeDepartments />
+      <HomeVisit />
+      <HomeArticles />
+      <HomeFaq />
+      <section aria-labelledby="home-booking-heading" className="flex flex-wrap items-center justify-between gap-4 rounded-panel border border-line bg-mint px-5 py-6 sm:px-8 sm:py-8">
+        <div>
+          <h2 data-home-reveal id="home-booking-heading" className="text-2xl sm:text-3xl">Ready to book a visit?</h2>
+          <p data-home-reveal="1" className="mt-2 text-muted">Find a doctor and choose an available appointment time.</p>
+        </div>
+        <Link data-home-reveal="2" to={ROUTES.DOCTORS} className="home-interactive inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-action px-5 py-2.5 text-sm font-semibold text-on-action hover:bg-action-hover">
+          <Icon name="calendar" className="size-4" /> Book an appointment <Icon name="arrow" className="size-4" />
+        </Link>
+      </section>
+    </div>
   )
 }
 

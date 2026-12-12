@@ -7,47 +7,49 @@ function HomeDepartments() {
   const { data: departments = [], isLoading, isError, isFetching, refetch } = useGetDepartmentsQuery()
 
   return (
-    <section aria-labelledby="home-departments-heading" className="mt-16 border-t border-line pt-12 sm:mt-20 sm:pt-16">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+    <section aria-labelledby="home-departments-heading" className="border-t border-line pt-7 sm:pt-9">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="home-departments-heading" className="text-3xl sm:text-4xl">Care across our departments</h2>
-          <p className="mt-3 max-w-xl text-muted">Explore our departments and take the next step in your care.</p>
+          <h2 data-home-reveal id="home-departments-heading" className="text-3xl sm:text-4xl">Care across our departments</h2>
+          <p data-home-reveal="1" className="mt-2 max-w-xl text-muted">Browse specialties and find doctors in each department.</p>
         </div>
         <Link
+          data-home-reveal="2"
           to={ROUTES.DEPARTMENTS}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-control border border-control-border bg-surface px-5 py-2 font-semibold text-primary-800 transition-colors hover:bg-primary-50"
+          className="home-interactive inline-flex min-h-11 items-center justify-center rounded-control border border-control-border bg-surface px-4 py-2 text-sm font-semibold text-primary-800 hover:bg-primary-50"
         >
           View all departments
         </Link>
       </div>
 
-      <div className="mt-8" aria-busy={isFetching}>
+      <div className="mt-5" aria-busy={isFetching}>
         {isLoading ? (
-          <div role="status" className="rounded-panel border border-line bg-surface p-8 text-muted">
+          <div data-home-reveal role="status" className="rounded-panel border border-line bg-surface p-8 text-muted">
             Loading departments…
           </div>
         ) : isError ? (
           <div role="alert" className="rounded-panel border border-line bg-surface p-8">
-            <h3 className="font-semibold">Departments are temporarily unavailable</h3>
-            <p className="mt-2 text-muted">We couldn’t load our departments. Please try again.</p>
+            <h3 data-home-reveal className="font-semibold">Departments are temporarily unavailable</h3>
+            <p data-home-reveal="1" className="mt-2 text-muted">We couldn’t load our departments. Please try again.</p>
             <button
+              data-home-reveal="2"
               type="button"
               onClick={() => refetch()}
               disabled={isFetching}
-              className="mt-5 inline-flex min-h-11 items-center justify-center rounded-control bg-action px-5 py-2 font-semibold text-on-action transition-colors hover:bg-action-hover disabled:cursor-wait disabled:opacity-60"
+              className="home-interactive mt-5 inline-flex min-h-11 items-center justify-center rounded-control bg-action px-5 py-2 font-semibold text-on-action hover:bg-action-hover disabled:cursor-wait disabled:opacity-60"
             >
               {isFetching ? 'Trying again…' : 'Try Again'}
             </button>
           </div>
         ) : departments.length === 0 ? (
-          <p role="status" className="rounded-panel border border-line bg-surface p-8 text-muted">
+          <p data-home-reveal role="status" className="rounded-panel border border-line bg-surface p-8 text-muted">
             No departments to display yet. Please check back later.
           </p>
         ) : (
-          <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {departments.slice(0, 3).map(department => (
-              <li key={department.id} className="min-w-0">
-                <DepartmentCard department={department} headingAs="h3" />
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {departments.slice(0, 3).map((department, index) => (
+              <li key={department.id} data-home-reveal={index} className="min-w-0">
+                <DepartmentCard department={department} headingAs="h3" compact />
               </li>
             ))}
           </ul>

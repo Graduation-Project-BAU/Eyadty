@@ -1,0 +1,24 @@
+.home-interactive {
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-section-revealed { animation: home-reveal 340ms ease-out var(--home-delay, 0ms) backwards; }
+  [data-home-reveal="1"] { --home-delay: 45ms; }
+  [data-home-reveal="2"] { --home-delay: 90ms; }
+  [data-home-reveal="3"] { --home-delay: 135ms; }
+
+  .home-interactive:focus-visible,
+  .home-card:focus-within { transform: translateY(-2px); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .home-interactive:hover { transform: translateY(-2px); }
+  }
+
+  .home-interactive:active { transform: translateY(1px); }
+}
+
+@keyframes home-reveal {
+  from { opacity: 0.3; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
