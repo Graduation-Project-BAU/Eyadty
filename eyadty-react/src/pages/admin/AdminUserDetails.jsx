@@ -49,9 +49,9 @@ function AdminUserDetails() {
     >
       <QueryState query={query} />
       {user && !query.error ? (
-        <div className="grid items-start gap-6 xl:grid-cols-[1.4fr_1fr]">
+        <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <section className={panelClass}>
-          <div className="flex items-center gap-4"><span aria-hidden="true" className="clinic-avatar size-16 text-xl">{initials(user.fullName)}</span><div className="min-w-0"><h2 className="break-words">{user.fullName}</h2><div className="mt-2 flex flex-wrap gap-1.5">{user.roles.map(role => <span key={role} className="clinic-tag">{role}</span>)}{ownAccount ? <span className="clinic-tag">Your account</span> : null}</div></div></div>
+          <div className="flex items-center gap-4"><span aria-hidden="true" className="clinic-avatar size-16 text-xl">{initials(user.fullName)}</span><div className="min-w-0 flex-1"><h2 className="[overflow-wrap:anywhere]">{user.fullName}</h2><div className="mt-2 flex flex-wrap gap-1.5">{user.roles.map(role => <span key={role} className="clinic-tag">{role}</span>)}{ownAccount ? <span className="clinic-tag">Your account</span> : null}</div></div></div>
           <dl className="mt-6 space-y-3">
             {[
               ['Email', user.email],
@@ -66,16 +66,16 @@ function AdminUserDetails() {
             ].map(([name, value]) => (
               <div
                 key={name}
-                className="flex flex-wrap justify-between gap-3 border-b border-line py-3"
+                className="grid min-w-0 gap-1 border-b border-line py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] sm:gap-3"
               >
                 <dt className="font-semibold">{name}</dt>
-                <dd className="break-all">{value}</dd>
+                <dd className="min-w-0 [overflow-wrap:anywhere] sm:text-right">{value}</dd>
               </div>
             ))}
           </dl>
         </section>
         <section className={panelClass}>
-          <h2 className="flex items-center gap-3 text-xl"><Icon name="shield" className="text-primary-700" />Account access</h2>
+          <h2 className="flex items-center gap-3 text-xl"><Icon name="shield" className="text-primary-700" /><span className="min-w-0 [overflow-wrap:anywhere]">Account access</span></h2>
           <p className="mt-4 text-sm leading-relaxed text-muted">{user.isActive ? 'This account is active. Disabling it prevents sign-in and ends its existing sessions.' : 'This account is disabled. Activating it allows sign-in again, subject to email confirmation and any temporary lockout.'}</p>
           {ownAccount && user.isActive ? <p role="note" className="mt-4 rounded-control bg-primary-50 p-4 text-sm text-primary-800">You’re viewing your own administrator account. You can’t disable it.</p> : null}
           {feedback?.id === id ? (
