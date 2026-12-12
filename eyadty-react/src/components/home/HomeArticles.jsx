@@ -9,7 +9,7 @@ const articles = [
     description: 'A guide to preparing questions, describing symptoms, and taking notes during your visit.',
     href: 'https://medlineplus.gov/ency/patientinstructions/000860.htm',
     image: visit,
-    position: '50% 35%',
+    position: '50% 50%',
   },
   {
     title: 'Measuring blood pressure',

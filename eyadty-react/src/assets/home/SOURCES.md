@@ -9,7 +9,7 @@ The [Pexels-licensed](https://www.pexels.com/license/) photographs and video ill
 | `examination-720.webp` | [A Doctor Checking a Man](https://www.pexels.com/photo/a-doctor-checking-a-man-8460100/) by Los Muertos Crew |
 | `facilities-720.webp` | [Hospital Beds in the Hallway](https://www.pexels.com/photo/hospital-beds-in-the-hallway-11660582/) |
 | `clinic-visit.mp4`, `clinic-visit-poster.webp` | [A Doctor Interviewing A Patient Before Testing](https://www.pexels.com/video/a-doctor-interviewing-a-patient-before-testing-7088940/) by MART PRODUCTION |
-| `article-visit.webp` | [A Doctor Talking to a Patient while Holding a Tablet](https://www.pexels.com/photo/a-doctor-talking-to-a-patient-while-holding-a-tablet-4266936/) |
+| `article-visit.webp` | [A Patient at a Doctor's Office](https://www.pexels.com/photo/a-patient-at-a-doctor-s-office-8460095/) by Los Muertos Crew |
 | `article-pressure.webp` | [A Person Checking the Blood Pressure of the Patient](https://www.pexels.com/photo/a-person-checking-the-blood-pressure-of-the-patient-5327862/) |
 | `article-exercise.webp` | [A Man Jogging at a Park](https://www.pexels.com/photo/a-man-jogging-at-a-park-7879947/) |
 
