@@ -25,7 +25,7 @@ function Home() {
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Link
             to={ROUTES.DOCTORS}
-            className="inline-flex min-h-12 items-center justify-center gap-3 rounded-control bg-primary-700 px-6 py-3 font-semibold text-white transition-colors hover:bg-primary-800"
+            className="inline-flex min-h-12 items-center justify-center gap-3 rounded-control bg-action px-6 py-3 font-semibold text-on-action transition-colors hover:bg-action-hover"
           >
             <Icon name="search" />Find a doctor
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.75">

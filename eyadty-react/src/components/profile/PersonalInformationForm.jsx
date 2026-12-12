@@ -100,7 +100,7 @@ function PersonalInformationForm({ profile }) {
         <div role="status" aria-atomic="true">{feedback ? <p className="mt-5 rounded-control bg-primary-50 p-4 text-sm text-primary-800">{feedback}</p> : null}</div>
         <div className="mt-6 flex flex-col-reverse justify-end gap-3 border-t border-line pt-5 sm:flex-row">
           <button type="reset" disabled={isLoading || (!dirty && !serverChanged)} className="min-h-12 rounded-control border border-control-border px-5 py-3 font-semibold text-primary-800 hover:bg-primary-50 disabled:opacity-60">Reset</button>
-          <button type="submit" disabled={isLoading || !dirty || serverChanged} className="min-h-12 rounded-control bg-primary-700 px-5 py-3 font-semibold text-white hover:bg-primary-800 disabled:cursor-wait disabled:opacity-60">{isLoading ? 'Saving…' : 'Save changes'}</button>
+          <button type="submit" disabled={isLoading || !dirty || serverChanged} className="min-h-12 rounded-control bg-action px-5 py-3 font-semibold text-on-action hover:bg-action-hover disabled:cursor-wait disabled:opacity-60">{isLoading ? 'Saving…' : 'Save changes'}</button>
         </div>
       </form>
     </section>

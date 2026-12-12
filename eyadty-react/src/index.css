@@ -17,6 +17,15 @@
   --color-line: #d8e5df;
   --color-control-border: #7b948d;
   --color-danger: #b42318;
+  --color-action: #0f766e;
+  --color-action-hover: #115e59;
+  --color-on-action: #ffffff;
+  --color-neutral-surface: #f1f5f9;
+  --color-neutral-ink: #475569;
+  --color-warning-surface: #fffbeb;
+  --color-warning-ink: #92400e;
+  --color-dialog-scrim: rgb(23 61 59 / 0.5);
+  --color-row-hover: #f9fcfb;
 
   --radius-control: 0.75rem;
   --radius-panel: 1.25rem;
@@ -31,6 +40,34 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-primary-50: #193436;
+    --color-primary-100: #284c4c;
+    --color-primary-200: #49807b;
+    --color-primary-600: #63d5c4;
+    --color-primary-700: #81e0ce;
+    --color-primary-800: #a4ecdf;
+    --color-mint: #1b3b39;
+    --color-canvas: #0c191c;
+    --color-surface: #14272a;
+    --color-ink: #e6f5f1;
+    --color-muted: #a8c4bf;
+    --color-line: #30494d;
+    --color-control-border: #61827f;
+    --color-danger: #ffaaa0;
+    --color-action: #80dec9;
+    --color-action-hover: #a6ebdc;
+    --color-on-action: #102521;
+    --color-neutral-surface: #28393d;
+    --color-neutral-ink: #c3d3d4;
+    --color-warning-surface: #3d301e;
+    --color-warning-ink: #ffd290;
+    --color-dialog-scrim: rgb(2 8 10 / 0.72);
+    --color-row-hover: #1a3134;
+    --shadow-panel: 0 12px 28px -18px rgb(0 0 0 / 0.65);
   }
 
   body {
@@ -91,7 +128,7 @@
   .clinic-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .875rem; }
   .clinic-table th { background: var(--color-primary-50); padding: 1rem 1.25rem; font-weight: 600; white-space: nowrap; }
   .clinic-table td { border-top: 1px solid var(--color-line); padding: 1.25rem; vertical-align: middle; }
-  .clinic-table tbody tr:hover { background: #f9fcfb; }
+  .clinic-table tbody tr:hover { background: var(--color-row-hover); }
   .clinic-avatar { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: .875rem; background: var(--color-mint); color: var(--color-primary-800); font-weight: 650; }
   .clinic-tag { display: inline-flex; align-items: center; gap: .375rem; border-radius: .5rem; padding: .25rem .625rem; font-size: .75rem; line-height: 1.5; font-weight: 600; background: var(--color-primary-50); color: var(--color-primary-800); }
 }

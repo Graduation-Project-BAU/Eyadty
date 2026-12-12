@@ -93,7 +93,7 @@ function Register() {
               <input ref={confirmPasswordRef} id="register-confirm-password" name="confirmPassword" type={showPasswords ? 'text' : 'password'} autoComplete="new-password" required aria-invalid={Boolean(clientError)} aria-describedby={clientError ? 'register-client-error' : undefined} value={details.confirmPassword} onChange={handleChange} className={inputClass} />
             </div>
             <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium"><input type="checkbox" checked={showPasswords} onChange={event => setShowPasswords(event.target.checked)} aria-controls="register-password register-confirm-password" className="size-4" />Show passwords</label>
-            <button type="submit" className="min-h-12 w-full rounded-control bg-primary-700 px-6 py-3 font-semibold text-white transition-colors hover:bg-primary-800 disabled:cursor-wait disabled:opacity-60">
+            <button type="submit" className="min-h-12 w-full rounded-control bg-action px-6 py-3 font-semibold text-on-action transition-colors hover:bg-action-hover disabled:cursor-wait disabled:opacity-60">
               {isLoading ? 'Creating account…' : 'Create account'}
             </button>
           </fieldset>

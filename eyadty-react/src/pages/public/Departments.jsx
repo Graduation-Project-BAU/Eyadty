@@ -51,7 +51,7 @@ function Departments() {
               type="button"
               onClick={() => refetch()}
               disabled={isFetching}
-              className="mt-5 min-h-11 rounded-control bg-primary-700 px-5 py-2 font-semibold text-white transition-colors hover:bg-primary-800 disabled:cursor-wait disabled:opacity-60"
+              className="mt-5 min-h-11 rounded-control bg-action px-5 py-2 font-semibold text-on-action transition-colors hover:bg-action-hover disabled:cursor-wait disabled:opacity-60"
             >
               {isFetching ? 'Trying again…' : 'Try Again'}
             </button>

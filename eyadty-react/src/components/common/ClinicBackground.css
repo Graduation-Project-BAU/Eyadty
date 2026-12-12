@@ -6,6 +6,17 @@
   pointer-events: none;
   --clinic-offset-x: 0px;
   --clinic-offset-y: 0px;
+  --clinic-grid-color: rgb(15 118 110 / 0.07);
+  --clinic-glow-left: rgb(94 217 187 / 0.28);
+  --clinic-glow-right: rgb(67 203 214 / 0.24);
+  --clinic-glow-bottom: rgb(160 223 172 / 0.25);
+}
+
+:root[data-theme="dark"] .clinic-background {
+  --clinic-grid-color: rgb(120 209 196 / 0.10);
+  --clinic-glow-left: rgb(39 139 124 / 0.32);
+  --clinic-glow-right: rgb(37 117 148 / 0.30);
+  --clinic-glow-bottom: rgb(41 117 100 / 0.28);
 }
 
 .clinic-background::before {
@@ -13,8 +24,8 @@
   inset: 0;
   content: "";
   background-image:
-    linear-gradient(rgb(15 118 110 / 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(15 118 110 / 0.07) 1px, transparent 1px);
+    linear-gradient(var(--clinic-grid-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--clinic-grid-color) 1px, transparent 1px);
   background-size: 40px 40px;
   mask-image: radial-gradient(ellipse at 50% 32%, #000 16%, transparent 83%);
 }
@@ -31,9 +42,9 @@
   inset: 0;
   content: "";
   background:
-    radial-gradient(ellipse at 13% 28%, rgb(94 217 187 / 0.28), transparent 36%),
-    radial-gradient(ellipse at 83% 34%, rgb(67 203 214 / 0.24), transparent 35%),
-    radial-gradient(ellipse at 55% 83%, rgb(160 223 172 / 0.25), transparent 36%);
+    radial-gradient(ellipse at 13% 28%, var(--clinic-glow-left), transparent 36%),
+    radial-gradient(ellipse at 83% 34%, var(--clinic-glow-right), transparent 35%),
+    radial-gradient(ellipse at 55% 83%, var(--clinic-glow-bottom), transparent 36%);
   animation: clinic-background-breathe 4.6s ease-in-out;
 }
 

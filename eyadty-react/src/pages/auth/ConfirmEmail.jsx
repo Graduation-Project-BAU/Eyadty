@@ -85,7 +85,7 @@ function ConfirmEmail() {
         <div role="status" className="mt-8 rounded-panel border border-line bg-surface p-6 shadow-panel sm:p-8">
           <h2 className="text-xl">Email confirmed</h2>
           <p className="mt-3 break-words text-muted">Your email address {confirmedEmail} is confirmed. You can now sign in.</p>
-          <Link to={ROUTES.LOGIN} replace state={{ email: confirmedEmail, emailConfirmed: true }} className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-control bg-primary-700 px-6 py-3 font-semibold text-white hover:bg-primary-800">Continue to sign in</Link>
+          <Link to={ROUTES.LOGIN} replace state={{ email: confirmedEmail, emailConfirmed: true }} className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-control bg-action px-6 py-3 font-semibold text-on-action hover:bg-action-hover">Continue to sign in</Link>
         </div>
       ) : (
         <>
@@ -103,7 +103,7 @@ function ConfirmEmail() {
                   <input id="confirmation-code" name="code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} required value={code} onChange={event => { setCode(event.target.value); setFeedback(null) }} aria-describedby="confirmation-code-help" className={`${inputClass} tracking-widest`} />
                   <p id="confirmation-code-help" className="mt-2 text-sm text-muted">Use the latest six-digit code. Codes expire after 10 minutes. Check your spam folder if it hasn’t arrived.</p>
                 </div>
-                <button type="submit" disabled={!email.trim()} className="min-h-12 w-full rounded-control bg-primary-700 px-6 py-3 font-semibold text-white transition-colors hover:bg-primary-800 disabled:opacity-60">{isConfirming ? 'Confirming…' : 'Confirm email'}</button>
+                <button type="submit" disabled={!email.trim()} className="min-h-12 w-full rounded-control bg-action px-6 py-3 font-semibold text-on-action transition-colors hover:bg-action-hover disabled:opacity-60">{isConfirming ? 'Confirming…' : 'Confirm email'}</button>
               </fieldset>
             </form>
             <button form="request-confirmation-code" type="submit" disabled={isBusy || cooldown > 0} className="mt-4 min-h-12 w-full rounded-control border border-control-border px-4 py-3 font-semibold text-primary-800 hover:bg-primary-50 disabled:opacity-60">

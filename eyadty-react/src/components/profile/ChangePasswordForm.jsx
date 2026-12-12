@@ -70,7 +70,7 @@ function ChangePasswordForm() {
         {clientError || error ? <p id="profile-password-error" role="alert" className="mt-4 text-sm text-danger">{clientError || getApiError(error, 'We couldn’t change your password. Please try again.')}</p> : null}
         <div className="mt-6 flex flex-col items-start justify-between gap-4 border-t border-line pt-5 sm:flex-row sm:items-center">
           <p className="text-sm text-muted">After changing your password, sign in again on all devices.</p>
-          <button type="submit" disabled={isLoading} className="min-h-12 w-full shrink-0 rounded-control bg-primary-700 px-5 py-3 font-semibold text-white hover:bg-primary-800 disabled:cursor-wait disabled:opacity-60 sm:w-auto">{isLoading ? 'Updating…' : 'Update password'}</button>
+          <button type="submit" disabled={isLoading} className="min-h-12 w-full shrink-0 rounded-control bg-action px-5 py-3 font-semibold text-on-action hover:bg-action-hover disabled:cursor-wait disabled:opacity-60 sm:w-auto">{isLoading ? 'Updating…' : 'Update password'}</button>
         </div>
       </form>
     </section>

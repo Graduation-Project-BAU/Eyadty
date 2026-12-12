@@ -69,8 +69,8 @@ function AdminUsers() {
           {users.map(user => <tr key={user.id}>
             <td><div className="flex items-center gap-3"><span aria-hidden="true" className="clinic-avatar">{initials(user.fullName)}</span><div className="min-w-0"><p className="font-semibold">{user.fullName}</p><p className="mt-1 max-w-64 break-words text-xs text-muted">{user.email || 'No email'}</p></div></div></td>
             <td><div className="flex flex-wrap gap-1">{user.roles.map(item => <span key={item} className="clinic-tag">{item}</span>)}</div></td>
-            <td><span className={`clinic-tag ${user.isActive ? 'bg-mint text-primary-800' : 'bg-slate-100 text-slate-600'}`}>{user.isActive ? 'Active' : 'Disabled'}</span></td>
-            <td><span className={`clinic-tag ${user.emailConfirmed ? '' : 'bg-amber-50 text-amber-800'}`}>{user.emailConfirmed ? 'Confirmed' : 'Pending'}</span></td>
+            <td><span className={`clinic-tag ${user.isActive ? 'bg-mint text-primary-800' : 'bg-neutral-surface text-neutral-ink'}`}>{user.isActive ? 'Active' : 'Disabled'}</span></td>
+            <td><span className={`clinic-tag ${user.emailConfirmed ? '' : 'bg-warning-surface text-warning-ink'}`}>{user.emailConfirmed ? 'Confirmed' : 'Pending'}</span></td>
             <td><Link to={`/admin/users/${encodeURIComponent(user.id)}`} aria-label={`View account for ${user.fullName}`} className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap font-semibold text-primary-700 hover:underline">View account<Icon name="arrow" className="size-4" /></Link></td>
           </tr>)}
         </tbody></table>

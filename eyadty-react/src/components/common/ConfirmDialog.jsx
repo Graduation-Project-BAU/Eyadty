@@ -29,7 +29,7 @@ function ConfirmDialog({
         if (!pending) onClose()
       }}
       aria-labelledby="confirmation-title"
-      className="m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-panel border border-line bg-surface p-6 text-ink shadow-2xl backdrop:bg-ink/50 sm:p-8"
+      className="m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-panel border border-line bg-surface p-6 text-ink shadow-2xl backdrop:bg-dialog-scrim sm:p-8"
     >
       <h2 id="confirmation-title" className="text-2xl font-semibold">
         {title}

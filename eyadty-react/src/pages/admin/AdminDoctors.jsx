@@ -180,7 +180,7 @@ function AdminDoctors() {
         {!query.error &&
           doctors.slice((currentPage - 1) * pageSize, currentPage * pageSize).map((doctor) => (
             <article key={doctor.id} className={panelClass}>
-              <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">{doctor.fullName}</h2><span className={`clinic-tag ${doctor.isActive ? '' : 'bg-slate-100 text-slate-600'}`}>{doctor.isActive ? 'Active account' : 'Disabled account'}</span></div>
+              <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">{doctor.fullName}</h2><span className={`clinic-tag ${doctor.isActive ? '' : 'bg-neutral-surface text-neutral-ink'}`}>{doctor.isActive ? 'Active account' : 'Disabled account'}</span></div>
               <p className="mt-2">
                 {doctor.specialty} · {doctor.departmentName}
               </p>

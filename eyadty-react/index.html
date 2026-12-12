@@ -7,6 +7,21 @@
     <meta name="theme-color" content="#f6faf8" />
     <meta name="description" content="Find a doctor, book your appointment, and keep your visits and prescriptions together with Eyadty." />
     <title>Eyadty</title>
+    <script>
+      (() => {
+        let savedTheme
+        try {
+          savedTheme = localStorage.getItem('eyadty.theme')
+        } catch {}
+        const root = document.documentElement
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          root.dataset.theme = savedTheme
+          root.dataset.themePreference = 'manual'
+        } else {
+          root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -45,7 +45,7 @@ function DepartmentDoctors() {
           <div role="alert" className="rounded-panel border border-line bg-surface p-8">
             <h2 className="text-xl">Doctors are temporarily unavailable</h2>
             <p className="mt-2 text-muted">We couldn’t load this department’s doctors. Please try again.</p>
-            <button type="button" onClick={retry} disabled={isFetching} className="mt-5 min-h-11 rounded-control bg-primary-700 px-5 py-2 font-semibold text-white hover:bg-primary-800 disabled:cursor-wait disabled:opacity-60">
+            <button type="button" onClick={retry} disabled={isFetching} className="mt-5 min-h-11 rounded-control bg-action px-5 py-2 font-semibold text-on-action hover:bg-action-hover disabled:cursor-wait disabled:opacity-60">
               {isFetching ? 'Trying again…' : 'Try Again'}
             </button>
           </div>

@@ -150,7 +150,7 @@ function Login() {
           </div>
           <button
             type="submit"
-            className="min-h-12 w-full rounded-control bg-primary-700 px-6 py-3 font-semibold text-white transition-colors hover:bg-primary-800 disabled:cursor-wait disabled:opacity-60"
+            className="min-h-12 w-full rounded-control bg-action px-6 py-3 font-semibold text-on-action transition-colors hover:bg-action-hover disabled:cursor-wait disabled:opacity-60"
           >
             {isLoading ? 'Signing in…' : 'Sign in'}
           </button>

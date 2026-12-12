@@ -164,7 +164,7 @@ function AdminDepartments() {
         {!query.error &&
           departments.map((department) => (
             <article key={department.id} className={panelClass}>
-              <div className="flex flex-wrap items-start justify-between gap-3"><h2 className="text-xl font-semibold">{department.name}</h2><span className={`clinic-tag ${department.isBookingEnabled ? '' : 'bg-slate-100 text-slate-600'}`}>{department.isBookingEnabled ? 'Bookings enabled' : 'Bookings paused'}</span></div>
+              <div className="flex flex-wrap items-start justify-between gap-3"><h2 className="text-xl font-semibold">{department.name}</h2><span className={`clinic-tag ${department.isBookingEnabled ? '' : 'bg-neutral-surface text-neutral-ink'}`}>{department.isBookingEnabled ? 'Bookings enabled' : 'Bookings paused'}</span></div>
               <p className="mt-3 break-words">{department.description}</p>
               <p className="mt-3 text-sm text-muted">
                 New bookings:{' '}

@@ -6,7 +6,7 @@ import { buttonClass, panelClass, secondaryClass } from '../../utility/styles'
 export default function DoctorCard({ doctor }) {
   const available = bookingEnabled(doctor)
   return <article className={`${panelClass} flex h-full flex-col items-start transition-colors hover:border-primary-700/40`}>
-    <div className="flex w-full flex-wrap items-center justify-between gap-3"><span aria-hidden="true" className="flex size-16 items-center justify-center rounded-panel bg-mint text-xl font-bold text-primary-800">{initials(doctor.fullName)}</span><span className={`clinic-tag ${available ? 'bg-primary-50' : 'bg-slate-100 text-slate-600'}`}><span aria-hidden="true" className="size-1.5 rounded-full bg-current" />{available ? 'Booking available' : 'Booking paused'}</span></div>
+    <div className="flex w-full flex-wrap items-center justify-between gap-3"><span aria-hidden="true" className="flex size-16 items-center justify-center rounded-panel bg-mint text-xl font-bold text-primary-800">{initials(doctor.fullName)}</span><span className={`clinic-tag ${available ? 'bg-primary-50' : 'bg-neutral-surface text-neutral-ink'}`}><span aria-hidden="true" className="size-1.5 rounded-full bg-current" />{available ? 'Booking available' : 'Booking paused'}</span></div>
     <h2 className="mt-5 break-words text-xl font-semibold">{doctor.fullName}</h2>
     <p className="mt-2 font-medium text-primary-700">{doctor.specialty}</p>
     <p className="mt-1 text-sm text-muted">{doctor.departmentName}</p>
