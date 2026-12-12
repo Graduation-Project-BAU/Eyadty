@@ -1,0 +1,30 @@
+@media (prefers-reduced-motion: no-preference) {
+  .login-enter {
+    animation: login-enter 260ms ease-out var(--login-delay, 0ms) backwards;
+  }
+
+  [data-login-step="1"] { --login-delay: 40ms; }
+  [data-login-step="2"] { --login-delay: 80ms; }
+  [data-login-step="3"] { --login-delay: 120ms; }
+
+  .login-photo { animation: login-photo 320ms ease-out 60ms backwards; }
+
+  .login-submit { transition: background-color 160ms ease, transform 160ms ease; }
+  .login-submit:not(:disabled):focus-visible { transform: translateY(-1px); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .login-submit:not(:disabled):hover { transform: translateY(-1px); }
+  }
+
+  .login-submit:not(:disabled):active { transform: translateY(1px); }
+}
+
+@keyframes login-enter {
+  from { opacity: 0.38; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes login-photo {
+  from { opacity: 0.55; scale: 1.035; }
+  to { opacity: 1; scale: 1; }
+}
