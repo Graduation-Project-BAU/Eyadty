@@ -46,6 +46,7 @@
 
   #root {
     min-height: 100vh;
+    isolation: isolate;
   }
   #main-content:focus { outline: none; }
 

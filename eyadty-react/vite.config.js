@@ -12,5 +12,8 @@ export default defineConfig(({ command, mode }) => {
       throw new Error('Set VITE_API_BASE_URL to the deployed HTTPS backend URL ending in /api before building on Render.');
     }
   }
-  return { plugins: [react(), tailwindcss()] };
+  return {
+    plugins: [react(), tailwindcss()],
+    server: { host: '127.0.0.1' },
+  };
 });

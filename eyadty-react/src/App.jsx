@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import AppRouter from './routes/AppRouter'
 import SessionLifecycle from './components/auth/SessionLifecycle'
 import PageErrorBoundary from './components/common/PageErrorBoundary'
-import MedicineParticles from './components/common/MedicineParticles'
+import ClinicBackground from './components/common/ClinicBackground'
 
 function App() {
   const { pathname, hash } = useLocation()
@@ -15,7 +15,7 @@ function App() {
     const titles = { '/': 'Your care, together', '/login': 'Sign in', '/register': 'Create your account', '/confirm-email': 'Confirm your email', '/forgot-password': 'Password recovery', '/reset-password': 'Reset your password' }
     if (titles[pathname]) document.title = `${titles[pathname]} | Eyadty`
   }, [pathname, hash])
-  return <><SessionLifecycle /><MedicineParticles /><PageErrorBoundary resetKey={pathname}><AppRouter /></PageErrorBoundary></>
+  return <><SessionLifecycle /><ClinicBackground /><PageErrorBoundary resetKey={pathname}><AppRouter /></PageErrorBoundary></>
 }
 
 export default App

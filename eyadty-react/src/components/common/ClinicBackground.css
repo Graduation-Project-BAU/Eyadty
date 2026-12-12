@@ -1,0 +1,113 @@
+.clinic-background {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  --clinic-offset-x: 0px;
+  --clinic-offset-y: 0px;
+}
+
+.clinic-background::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background-image:
+    linear-gradient(rgb(15 118 110 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(15 118 110 / 0.07) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse at 50% 32%, #000 16%, transparent 83%);
+}
+
+.clinic-background__glows {
+  position: absolute;
+  inset: -3rem;
+  transform: translate3d(var(--clinic-offset-x), var(--clinic-offset-y), 0);
+  transition: transform 450ms ease-out;
+}
+
+.clinic-background__glows::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background:
+    radial-gradient(ellipse at 13% 28%, rgb(94 217 187 / 0.28), transparent 36%),
+    radial-gradient(ellipse at 83% 34%, rgb(67 203 214 / 0.24), transparent 35%),
+    radial-gradient(ellipse at 55% 83%, rgb(160 223 172 / 0.25), transparent 36%);
+  animation: clinic-background-breathe 4.6s ease-in-out;
+}
+
+.clinic-background__symbol {
+  position: absolute;
+  width: var(--clinic-symbol-size, 6rem);
+  color: var(--color-primary-700);
+  opacity: 0.14;
+  animation: clinic-background-float var(--clinic-float-duration, 6.5s) ease-in-out var(--clinic-float-delay, 0s) infinite;
+}
+
+.clinic-background__symbol svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.clinic-background__symbol--cross {
+  top: 15%;
+  left: 3%;
+  --clinic-symbol-size: clamp(3rem, 8vw, 7.5rem);
+}
+
+.clinic-background__symbol--shield {
+  top: 14%;
+  right: 6%;
+  --clinic-symbol-size: clamp(3.5rem, 9vw, 8rem);
+  --clinic-float-duration: 7.5s;
+  --clinic-float-delay: -2s;
+}
+
+.clinic-background__symbol--calendar {
+  bottom: 12%;
+  left: 8%;
+  --clinic-symbol-size: clamp(3rem, 7vw, 6.5rem);
+  --clinic-float-duration: 8.5s;
+  --clinic-float-delay: -4s;
+}
+
+.clinic-background__symbol--pulse {
+  bottom: 20%;
+  right: 3%;
+  --clinic-symbol-size: clamp(5rem, 13vw, 11rem);
+  --clinic-float-duration: 7s;
+  --clinic-float-delay: -6s;
+}
+
+@keyframes clinic-background-breathe {
+  0%,
+  100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.12); opacity: 0.68; }
+}
+
+@keyframes clinic-background-float {
+  0%,
+  100% { transform: translateY(0); }
+  50% { transform: translateY(-0.625rem); }
+}
+
+@media (max-width: 40rem) {
+  .clinic-background__symbol--cross { left: -0.75rem; }
+  .clinic-background__symbol--shield { right: 1%; }
+  .clinic-background__symbol--calendar { display: none; }
+  .clinic-background__symbol--pulse { right: -1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clinic-background__glows {
+    transform: none;
+    transition: none !important;
+  }
+
+  .clinic-background__glows::before,
+  .clinic-background__symbol {
+    animation: none !important;
+  }
+}
