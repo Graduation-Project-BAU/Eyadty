@@ -1,5 +1,5 @@
 export function roleHome(role) {
-  return role === 'Admin' ? '/admin/departments' : role === 'Doctor' ? '/doctor' : '/my-profile'
+  return role === 'Admin' ? '/admin/departments' : role === 'Doctor' ? '/doctor' : '/my-overview'
 }
 export function loginDestination(role, from) {
   if (typeof from !== 'string' || !from.startsWith('/') || from.startsWith('//') || from.includes('\\')) return roleHome(role)
