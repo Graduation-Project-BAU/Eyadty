@@ -66,9 +66,10 @@ function AdminDoctors() {
     if (!retiring || retirement.isLoading) return
     const result = await retire(retiring.id)
     if (!result.error) {
+      if (editing?.id === retiring.id) setEditing(undefined)
       setRetiring(null)
       setFeedback(
-        'Doctor account deactivated and new bookings disabled. Existing records were preserved.',
+        'Doctor account and profile permanently deleted.',
       )
     }
   }
@@ -217,7 +218,7 @@ function AdminDoctors() {
                 <button
                   type="button"
                   className={dangerClass}
-                  disabled={!doctor.isActive || retirement.isLoading || toggling.isLoading || query.isFetching}
+                  disabled={retirement.isLoading || toggling.isLoading || query.isFetching}
                   onClick={() => {
                     retirement.reset()
                     setFeedback('')
@@ -239,7 +240,7 @@ function AdminDoctors() {
           error={retirement.error}
           errorFallback={retirement.error?.status === 403
             ? 'You do not have permission to delete this doctor account.'
-            : 'The doctor account could not be deactivated. Please try again.'}
+            : 'The doctor account could not be deleted. Please try again.'}
           onConfirm={confirmRetirement}
           onClose={() => setRetiring(null)}
           confirmLabel="Delete doctor account"
@@ -247,9 +248,9 @@ function AdminDoctors() {
         >
           <p className="font-semibold">{retiring.fullName}</p>
           <p>
-            This deactivates the account, signs the doctor out, and stops new
-            bookings. Existing appointments and clinical history are preserved.
-            Administrators can reactivate the account from Accounts.
+            This permanently deletes the doctor’s sign-in account, profile, and
+            working hours. This cannot be undone. Accounts with appointments or
+            clinical records cannot be deleted; disable them from Accounts instead.
           </p>
         </ConfirmDialog>
       ) : null}
