@@ -23,7 +23,8 @@ async function baseQuery(args, api, extraOptions) {
     return { error: { status: 401, data: { message: 'Your session has expired.' } } }
   }
   const result = await rawBaseQuery(args, api, extraOptions)
-  if (authenticated && result.error?.status === 401) {
+  const status = result.error?.status === 'PARSING_ERROR' ? result.error.originalStatus : result.error?.status
+  if (authenticated && status === 401) {
     api.dispatch(sessionCleared({ sessionId: session.sessionId, reason: 'expired' }))
   }
   return result

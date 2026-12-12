@@ -13,6 +13,7 @@ const { default: store } = await import('./store.js')
 const { baseApi } = await import('./api/baseApi.js')
 const { patientsApi } = await import('./api/patientsApi.js')
 const { authApi } = await import('./api/authApi.js')
+const { adminApi } = await import('./api/adminApi.js')
 const { getApiError } = await import('../utility/apiError.js')
 
 function credentials(role = 'Patient', expiry = Math.floor(Date.now() / 1000) + 3600) {
@@ -153,6 +154,62 @@ test('authentication and patient profile integration', async t => {
       assert.equal(getApiError({ status: 400, data: { errors: { PhoneNumber: ['Invalid phone number.'] } } }), 'Invalid phone number.')
       assert.match(getApiError({ status: 'FETCH_ERROR' }), /connect/)
       assert.equal(getApiError({ status: 500, data: 'internal details' }, 'Try again.'), 'Try again.')
+    })
+
+    await t.test('database availability failures preserve the administrator session', async () => {
+      const session = signIn('Admin')
+      globalThis.fetch = async () => json({ status: 503, detail: 'PRIVATE SQL details' }, 503)
+      const query = store.dispatch(adminApi.endpoints.getAdminUsers.initiate(1, { forceRefetch: true }))
+      const result = await query
+      assert.equal(result.error.status, 503)
+      assert.equal(store.getState().auth.sessionId, session.sessionId)
+      assert.equal(loadSession().token, session.token)
+      assert.match(getApiError(result.error), /temporarily unavailable/)
+      assert.doesNotMatch(getApiError(result.error), /PRIVATE|SQL/)
+      query.unsubscribe()
+    })
+
+    await t.test('HTML service failures and permission errors do not sign out the account or expose server details', async () => {
+      for (const status of [500, 502, 503, 403]) {
+        const session = signIn('Admin')
+        globalThis.fetch = async () => new Response('<html>Microsoft.Data.SqlClient.SqlException PRIVATE StackTrace</html>', { status, headers: { 'Content-Type': 'text/html' } })
+        const query = store.dispatch(adminApi.endpoints.getAdminUsers.initiate(1, { forceRefetch: true }))
+        const result = await query
+        assert.equal(store.getState().auth.sessionId, session.sessionId)
+        assert.doesNotMatch(getApiError(result.error), /Microsoft|SqlException|PRIVATE|StackTrace|<html>/)
+        query.unsubscribe()
+      }
+    })
+
+    await t.test('a genuine unauthorized HTML response still clears the matching session', async () => {
+      signIn('Admin')
+      globalThis.fetch = async () => new Response('<html>Unauthorized</html>', { status: 401, headers: { 'Content-Type': 'text/html' } })
+      const query = store.dispatch(adminApi.endpoints.getAdminUsers.initiate(1, { forceRefetch: true }))
+      await query
+      assert.equal(store.getState().auth.token, null)
+      assert.equal(store.getState().auth.reason, 'expired')
+      query.unsubscribe()
+    })
+
+    await t.test('cancelled administrator requests do not revoke the session', async () => {
+      const session = signIn('Admin')
+      globalThis.fetch = async request => new Promise((_resolve, reject) => {
+        if (request.signal.aborted) { reject(new DOMException('Aborted', 'AbortError')); return }
+        request.signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true })
+      })
+      const query = store.dispatch(adminApi.endpoints.getAdminUsers.initiate(1, { forceRefetch: true }))
+      await new Promise(resolve => setTimeout(resolve, 0))
+      query.abort()
+      await query
+      assert.equal(store.getState().auth.sessionId, session.sessionId)
+      assert.equal(loadSession().token, session.token)
+      query.unsubscribe()
+    })
+
+    await t.test('malformed API responses never render raw technical error pages', () => {
+      for (const status of [200, 400, 500]) {
+        assert.equal(getApiError({ status: 'PARSING_ERROR', originalStatus: status, data: 'PRIVATE StackTrace' }, 'Try again.'), 'Try again.')
+      }
     })
   } finally {
     store.dispatch(sessionCleared())
