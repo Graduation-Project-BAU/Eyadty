@@ -9,7 +9,9 @@ function ConfirmDialog({
   onConfirm,
   pending = false,
   error,
+  errorFallback,
   confirmLabel = 'Confirm',
+  confirmClassName = buttonClass,
 }) {
   const dialog = useRef(null)
   useEffect(() => {
@@ -37,7 +39,7 @@ function ConfirmDialog({
       <div className="my-6 space-y-3">{children}</div>
       {error ? (
         <p role="alert" className="my-4 text-danger">
-          {getApiError(error)}
+          {getApiError(error, errorFallback)}
         </p>
       ) : null}
       <div className="flex flex-wrap justify-end gap-3">
@@ -53,7 +55,7 @@ function ConfirmDialog({
           type="button"
           disabled={pending}
           onClick={onConfirm}
-          className={buttonClass}
+          className={confirmClassName}
         >
           {pending ? 'Saving…' : confirmLabel}
         </button>

@@ -63,12 +63,12 @@ function AdminDoctors() {
     if (!result.error) setFeedback('Doctor booking status updated.')
   }
   async function confirmRetirement() {
-    if (retirement.isLoading) return
+    if (!retiring || retirement.isLoading) return
     const result = await retire(retiring.id)
     if (!result.error) {
       setRetiring(null)
       setFeedback(
-        'Doctor account and new bookings disabled. Existing records were preserved.',
+        'Doctor account deactivated and new bookings disabled. Existing records were preserved.',
       )
     }
   }
@@ -215,14 +215,16 @@ function AdminDoctors() {
                     : 'Enable bookings'}
                 </button>
                 <button
+                  type="button"
                   className={dangerClass}
                   disabled={!doctor.isActive || retirement.isLoading || toggling.isLoading || query.isFetching}
                   onClick={() => {
                     retirement.reset()
+                    setFeedback('')
                     setRetiring(doctor)
                   }}
                 >
-                  Disable doctor
+                  Delete doctor account
                 </button>
               </div>
               {!doctor.isActive ? <p className="mt-4 text-sm text-muted">To reactivate this doctor’s account, open <Link to="/admin/users" className="font-semibold text-primary-700 underline">Accounts</Link>.</p> : null}
@@ -232,17 +234,22 @@ function AdminDoctors() {
       {!query.error && doctors.length > pageSize ? <Pagination page={currentPage} pageSize={pageSize} totalCount={doctors.length} onChange={setPage} disabled={query.isFetching} /> : null}
       {retiring ? (
         <ConfirmDialog
-          title="Disable this doctor?"
+          title="Delete this doctor account?"
           pending={retirement.isLoading}
           error={retirement.error}
+          errorFallback={retirement.error?.status === 403
+            ? 'You do not have permission to delete this doctor account.'
+            : 'The doctor account could not be deactivated. Please try again.'}
           onConfirm={confirmRetirement}
           onClose={() => setRetiring(null)}
-          confirmLabel="Disable doctor"
+          confirmLabel="Delete doctor account"
+          confirmClassName={dangerClass}
         >
-          <p>{retiring.fullName}</p>
+          <p className="font-semibold">{retiring.fullName}</p>
           <p>
-            This disables the doctor account and new bookings. Existing
-            appointments and clinical history remain saved.
+            This deactivates the account, signs the doctor out, and stops new
+            bookings. Existing appointments and clinical history are preserved.
+            Administrators can reactivate the account from Accounts.
           </p>
         </ConfirmDialog>
       ) : null}
