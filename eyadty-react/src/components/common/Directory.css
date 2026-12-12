@@ -1,0 +1,62 @@
+.directory-card {
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+
+.directory-filter-control {
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.directory-filter-control[data-selected="true"] {
+  border-color: var(--color-primary-700);
+  background-color: var(--color-primary-50);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .directory-intro,
+  .directory-result-entered {
+    animation: directory-enter 260ms ease-out var(--directory-delay, 0ms) backwards;
+  }
+
+  .directory-intro[data-step="1"] { --directory-delay: 40ms; }
+  .directory-intro[data-step="2"] { --directory-delay: 80ms; }
+  .directory-hero-photo { animation: directory-photo 300ms ease-out 80ms backwards; }
+
+  @media (768px <= width < 1024px) {
+    .directory-grid > li:nth-child(2n) { --directory-delay: 45ms; }
+  }
+
+  @media (width >= 1024px) {
+    .directory-grid > li:nth-child(3n + 2) { --directory-delay: 45ms; }
+    .directory-grid > li:nth-child(3n) { --directory-delay: 90ms; }
+  }
+
+  .directory-icon,
+  .directory-arrow,
+  .directory-portrait {
+    transition: transform 200ms ease;
+  }
+
+  .directory-card:focus-within { transform: translateY(-2px); }
+  .directory-card:focus-within .directory-icon { transform: translateY(-2px) rotate(-5deg); }
+  .directory-card:focus-within .directory-arrow { transform: translateX(3px); }
+  .directory-card:focus-within .directory-portrait { transform: scale(1.06); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .directory-card:hover { transform: translateY(-2px); }
+    .directory-card:hover .directory-icon { transform: translateY(-2px) rotate(-5deg); }
+    .directory-card:hover .directory-arrow { transform: translateX(3px); }
+    .directory-card:hover .directory-portrait { transform: scale(1.06); }
+  }
+
+  .directory-action:active .directory-arrow { transform: translateX(2px); }
+}
+
+@keyframes directory-enter {
+  from { opacity: 0.38; translate: 0 5px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes directory-photo {
+  from { opacity: 0.55; scale: 1.035; }
+  to { opacity: 1; scale: 1; }
+}

@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
-function Page({ title, description, children, actions }) {
+function Page({ title, description, children, actions, introClass = '' }) {
   useEffect(() => { document.title = `${title} | Eyadty` }, [title])
   return (
     <section className="min-w-0">
-      <div className="mb-8 flex flex-wrap items-start justify-between gap-5 sm:mb-9">
+      <div className={`mb-8 flex flex-wrap items-start justify-between gap-5 sm:mb-9 ${introClass}`}>
         <div className="min-w-0 max-w-3xl">
           <h1>{title}</h1>
           {description ? (

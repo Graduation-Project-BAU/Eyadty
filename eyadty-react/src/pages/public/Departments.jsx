@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import facilities from '../../assets/home/facilities-720.webp'
+import DirectoryGrid from '../../components/common/DirectoryGrid'
+import Icon from '../../components/common/Icon'
 import DepartmentCard from '../../components/departments/DepartmentCard'
 import { useGetDepartmentsQuery } from '../../store/api/departmentsApi'
 
@@ -10,29 +13,47 @@ function Departments() {
     department.name.toLowerCase().includes(searchTerm),
   )
 
+  useEffect(() => { document.title = 'Departments | Eyadty' }, [])
+
   return (
     <section aria-labelledby="departments-heading">
-      <h1 id="departments-heading">Departments</h1>
-      <p className="mt-4 max-w-xl text-lg text-muted">
-        Explore our departments and find the care you need.
-      </p>
-
-      <div className="mt-8 max-w-xl">
-        <label htmlFor="department-search" className="mb-2 block text-sm font-semibold">Search by department name</label>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <input
-            id="department-search"
-            type="search"
-            value={search}
-            onChange={event => setSearch(event.target.value)}
-            placeholder="e.g. Cardiology"
-            className="min-h-12 min-w-0 flex-1 rounded-control border border-control-border bg-surface px-4 py-3 text-ink placeholder:text-muted"
+      <div className="grid items-center gap-4 md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] md:gap-8">
+        <div>
+          <h1 id="departments-heading" className="directory-intro text-3xl sm:text-5xl">Find the right department</h1>
+          <p data-step="1" className="directory-intro mt-2 max-w-md leading-relaxed text-muted sm:text-lg">
+            Explore our specialties and find the doctors who can help.
+          </p>
+        </div>
+        <div className="h-32 overflow-hidden rounded-panel border border-line bg-surface sm:h-40 lg:h-48">
+          <img
+            src={facilities}
+            alt="Illustrative photo of a hospital corridor"
+            className="directory-hero-photo size-full object-cover object-[50%_54%]"
+            fetchPriority="high"
           />
+        </div>
+      </div>
+
+      <div data-step="2" className="directory-intro mt-5 max-w-xl sm:mt-6">
+        <label htmlFor="department-search" className="mb-2 block text-sm font-semibold">Search by department name</label>
+        <div className="flex flex-wrap gap-2">
+          <div className="relative min-w-48 flex-1">
+            <Icon name="search" className="pointer-events-none absolute inset-y-0 left-3 my-auto size-4 text-muted" />
+            <input
+              id="department-search"
+              type="search"
+              value={search}
+              onChange={event => setSearch(event.target.value)}
+              placeholder="e.g. Cardiology"
+              data-selected={Boolean(searchTerm)}
+              className="directory-filter-control min-h-11 w-full rounded-control border border-control-border bg-surface py-2 pl-9 pr-3 text-ink placeholder:text-muted"
+            />
+          </div>
           {search ? (
             <button
               type="button"
               onClick={() => setSearch('')}
-              className="min-h-12 rounded-control border border-control-border bg-surface px-5 py-3 font-semibold text-primary-800 transition-colors hover:bg-primary-50"
+              className="clinic-button min-h-11 rounded-control border border-control-border bg-surface px-4 py-2 font-semibold text-primary-800 hover:bg-primary-50"
             >
               Clear search
             </button>
@@ -40,7 +61,7 @@ function Departments() {
         </div>
       </div>
 
-      <div className="mt-8" aria-busy={isFetching}>
+      <div className="mt-5" aria-busy={isFetching}>
         {isLoading ? (
           <p role="status" className="rounded-panel border border-line bg-surface p-8 text-muted">Loading departments…</p>
         ) : isError ? (
@@ -60,7 +81,7 @@ function Departments() {
           <p role="status" className="rounded-panel border border-line bg-surface p-8 text-muted">No departments to display yet. Please check back later.</p>
         ) : (
           <>
-            <p role="status" className="mb-5 text-sm text-muted">
+            <p role="status" className="mb-3 text-sm text-muted">
               {filteredDepartments.length} {filteredDepartments.length === 1 ? 'department' : 'departments'} found
             </p>
             {filteredDepartments.length === 0 ? (
@@ -69,13 +90,13 @@ function Departments() {
                 <p className="mt-2 text-muted">Try another department name or clear your search.</p>
               </div>
             ) : (
-              <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              <DirectoryGrid>
                 {filteredDepartments.map(department => (
                   <li key={department.id} className="min-w-0">
                     <DepartmentCard department={department} />
                   </li>
                 ))}
-              </ul>
+              </DirectoryGrid>
             )}
           </>
         )}
