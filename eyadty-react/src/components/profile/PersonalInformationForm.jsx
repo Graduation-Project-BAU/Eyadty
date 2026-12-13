@@ -1,3 +1,4 @@
+import DateInput from '../common/DateInput'
 import { messages, t, translate } from '../../i18n/index.js'
 import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
@@ -96,7 +97,7 @@ function PersonalInformationForm({ profile }) {
           </div>
           <div className="sm:w-1/2 sm:pe-3">
             <label htmlFor="profile-date-of-birth" className="mb-2 block text-sm font-semibold">{t('dateOfBirth')}</label>
-            <input id="profile-date-of-birth" name="dateOfBirth" type="date" autoComplete="bday" required max={maxDateOfBirth} value={draft.dateOfBirth} onChange={handleChange} className={inputClass} />
+            <DateInput id="profile-date-of-birth" name="dateOfBirth" autoComplete="bday" required max={maxDateOfBirth} value={draft.dateOfBirth} onChange={handleChange} className={inputClass} />
           </div>
         </fieldset>
         {clientError || error ? <p role="alert" className="mt-5 text-sm text-danger">{translate(clientError || getApiError(error, messages.weCouldntSaveYourProfilePleaseTryAgain))}</p> : null}
