@@ -1,3 +1,4 @@
+import DateInput from '../../components/common/DateInput'
 import { messages, t, translate, translateError } from '../../i18n/index.js'
 import { useTranslation } from 'react-i18next'
 import { useRef, useState } from 'react'
@@ -84,7 +85,7 @@ function Register() {
             </div>
             <div>
               <label htmlFor="register-birth-date" className="mb-2 block text-sm font-semibold">{t('dateOfBirth')}</label>
-              <input id="register-birth-date" name="dateOfBirth" type="date" autoComplete="bday" required max={maxDateOfBirth} value={details.dateOfBirth} onChange={handleChange} className={inputClass} />
+              <DateInput id="register-birth-date" name="dateOfBirth" autoComplete="bday" required max={maxDateOfBirth} value={details.dateOfBirth} onChange={handleChange} className={inputClass} />
             </div>
             <div>
               <label htmlFor="register-password" className="mb-2 block text-sm font-semibold">{t('password')}</label>
