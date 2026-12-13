@@ -1,3 +1,4 @@
+import DateInput from '../../components/common/DateInput'
 import { t, translate } from '../../i18n/index.js'
 import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
@@ -45,9 +46,8 @@ function AdminAppointments() {
       <div className="mb-6 grid gap-4 md:grid-cols-3">
         <label>
           <span className="mb-2 block font-semibold">{t('date')}</span>
-          <input
+          <DateInput
             className={inputClass}
-            type="date"
             name="date"
             value={filters.date}
             onChange={change}
