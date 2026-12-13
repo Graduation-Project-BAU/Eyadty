@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import SignOutButton from '../auth/SignOutButton'
@@ -24,7 +25,9 @@ function handleMenuKeyDown(event) {
 }
 
 function closeOnBlur(event) {
-  if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
+  // Safari blurs the summary with no related target before a touched link receives its click.
+  // Keep the menu open for that click; outside pointer presses are handled separately.
+  if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
 }
 
 function NavigationLinks({ items, onClick }) {
@@ -32,6 +35,16 @@ function NavigationLinks({ items, onClick }) {
 }
 
 function Header() {
+  const header = useRef(null)
+  useEffect(() => {
+    function closeOutsideMenus(event) {
+      header.current?.querySelectorAll('details[open]').forEach(menu => {
+        if (!menu.contains(event.target)) menu.open = false
+      })
+    }
+    document.addEventListener('pointerdown', closeOutsideMenus, { capture: true, passive: true })
+    return () => document.removeEventListener('pointerdown', closeOutsideMenus, true)
+  }, [])
   const session = useSelector(state => state.auth)
   const location = useLocation()
   const isAuthenticated = Boolean(session.token)
@@ -40,7 +53,7 @@ function Header() {
   const accountActive = accountLinks.some(item => item.end ? location.pathname === item.to : location.pathname.startsWith(item.to))
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface">
+    <header ref={header} className="sticky top-0 z-40 border-b border-line bg-surface">
       <a href="#main-content" className="sr-only rounded-control bg-action-hover px-4 py-3 text-on-action focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50">Skip to content</a>
       <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
         <Link to={ROUTES.HOME} aria-label="Eyadty home" className="shrink-0 rounded-control text-3xl font-bold tracking-tight text-primary-700">Eyadty.</Link>
