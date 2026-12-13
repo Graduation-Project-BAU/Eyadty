@@ -228,6 +228,7 @@
   "yourVerifiedEmailAddressCannotBeChangedHere": "Your verified email address cannot be changed here.",
   "phoneNumber": "Phone number",
   "dateOfBirth": "Date of birth",
+  "selectDate": "Select date",
   "weCouldntSaveYourProfilePleaseTryAgain": "We couldn’t save your profile. Please try again.",
   "reset": "Reset",
   "saveChanges": "Save changes",

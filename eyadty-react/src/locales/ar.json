@@ -228,6 +228,7 @@
   "yourVerifiedEmailAddressCannotBeChangedHere": "لا يمكن تغيير بريدك الإلكتروني المؤكّد من هنا.",
   "phoneNumber": "رقم الهاتف",
   "dateOfBirth": "تاريخ الميلاد",
+  "selectDate": "اختر التاريخ",
   "weCouldntSaveYourProfilePleaseTryAgain": "تعذّر حفظ ملفك. يرجى المحاولة مجددًا.",
   "reset": "إعادة ضبط",
   "saveChanges": "حفظ التغييرات",

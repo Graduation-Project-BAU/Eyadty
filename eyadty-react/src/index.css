@@ -91,6 +91,7 @@
   button:disabled { cursor: not-allowed; }
   input, select, textarea, button { font: inherit; }
   input[type="checkbox"], input[type="radio"] { accent-color: var(--color-primary-700); }
+  input[type="email"], input[type="tel"] { direction: ltr; text-align: start; }
   textarea { resize: vertical; }
   :where(article, section, aside, fieldset) { min-width: 0; }
   :where(button, a, input, select, textarea, summary) { -webkit-tap-highlight-color: transparent; }
@@ -122,6 +123,17 @@
 }
 
 @layer components {
+  .clinic-date-input {
+    display: block;
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: normal;
+    direction: ltr;
+    text-align: start;
+  }
+  .clinic-date-input::-webkit-date-and-time-value { min-height: 1.6em; text-align: start; }
+  .clinic-date-input[data-empty="true"]::-webkit-calendar-picker-indicator { opacity: 0; }
   .clinic-button, .clinic-control { transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
   .clinic-control:hover:not(:disabled) { border-color: var(--color-primary-700); }
   .clinic-control:focus { border-color: var(--color-primary-700); }
