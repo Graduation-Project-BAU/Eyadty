@@ -1,3 +1,4 @@
+import DateInput from '../../components/common/DateInput'
 import { messages, t, translate } from '../../i18n/index.js'
 import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
@@ -97,7 +98,7 @@ function DoctorAppointments() {
       </label>
       <label>
         <span className="mb-2 block font-semibold">{t('appointmentDate')}</span>
-        <input type="date" value={date} onChange={event => { setDate(event.target.value); setPage(1) }} className={inputClass} />
+        <DateInput value={date} onChange={event => { setDate(event.target.value); setPage(1) }} className={inputClass} />
       </label>
       <label>
         <span className="mb-2 block font-semibold">{t('visitStatus')}</span>
