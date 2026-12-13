@@ -1,3 +1,5 @@
+import { translate, messages, t } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import ConfirmDialog from '../common/ConfirmDialog'
 import { formatDateTime } from '../../utility/clinic'
@@ -10,30 +12,29 @@ function BookingConfirmationModal({
   onConfirm,
   onClose,
 }) {
+  useTranslation()
   return (
     <ConfirmDialog
-      title={confirmed ? 'Appointment booked' : 'Confirm your appointment'}
+      title={translate(confirmed ? messages.appointmentBooked : messages.confirmYourAppointment)}
       pending={pending}
       error={error}
       onConfirm={confirmed ? onClose : onConfirm}
       onClose={onClose}
-      confirmLabel={confirmed ? 'Done' : 'Confirm booking'}
+      confirmLabel={translate(confirmed ? messages.done : messages.confirmBooking)}
     >
-      <p className="font-semibold">{appointment.doctorName}</p>
-      <p>{appointment.departmentName}</p>
+      <p className="font-semibold">{translate(appointment.doctorName)}</p>
+      <p>{translate(appointment.departmentName)}</p>
       <p>
-        {formatDateTime(appointment.startsAt)}–
-        {formatDateTime(appointment.endsAt)}
+        {translate(formatDateTime(appointment.startsAt))}–
+        {translate(formatDateTime(appointment.endsAt))}
       </p>
       {confirmed ? (
         <>
-          <p role="status">Appointment #{confirmed.id} was saved.</p>
-          <Link to="/my-appointments" className={secondaryClass}>
-            View my appointments
-          </Link>
+          <p role="status">{t('appointment')}{translate(confirmed.id)} {t('wasSaved')}</p>
+          <Link to="/my-appointments" className={secondaryClass}>{t('viewMyAppointments')}</Link>
         </>
       ) : (
-        <p>Your appointment will be saved only after you confirm.</p>
+        <p>{t('yourAppointmentWillBeSavedOnlyAfterYou')}</p>
       )}
     </ConfirmDialog>
   )

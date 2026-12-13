@@ -1,3 +1,5 @@
+import { messages, t, translate } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { useGetDoctorsQuery } from '../../store/api/doctorsApi'
 import QueryState from '../../components/common/QueryState'
@@ -9,10 +11,11 @@ import { bookingEnabled } from '../../utility/clinic'
 import { inputClass, secondaryClass } from '../../utility/styles'
 
 function Doctors() {
+  useTranslation()
   const query = useGetDoctorsQuery()
   const [params, setParams] = useSearchParams()
   const search = params.get('q') ?? ''
-  const department = params.get('department') ?? ''
+  const department = params.get("department") ?? ''
   const availableOnly = params.get('available') === 'true'
   const sort = params.get('sort') === 'name' ? 'name' : 'available'
   const allDoctors = query.currentData ?? []
@@ -40,12 +43,12 @@ function Doctors() {
   return (
     <Page
       introClass="directory-intro"
-      title="Find a doctor"
-      description="Explore our medical team and choose an available appointment."
+      title={t('findADoctor')}
+      description={t('exploreOurMedicalTeamAndChooseAnAvailable')}
     >
       <div data-step="1" className="directory-intro grid items-end gap-3 rounded-panel border border-line bg-surface p-4 shadow-panel min-[380px]:grid-cols-2 sm:p-5 lg:grid-cols-[2fr_1fr_1fr]">
         <label className="block min-[380px]:col-span-2 lg:col-span-1">
-          <span className="mb-2 block font-semibold">Search doctors, specialties, or departments</span>
+          <span className="mb-2 block font-semibold">{t('searchDoctorsSpecialtiesOrDepartments')}</span>
           <input
             type="search"
             value={search}
@@ -55,35 +58,33 @@ function Doctors() {
           />
         </label>
         <div>
-          <label htmlFor="doctor-department" className="mb-2 block font-semibold">Department</label>
-          <select id="doctor-department" value={department} onChange={event => change('department', event.target.value)} data-selected={Boolean(department)} className={`${inputClass} directory-filter-control max-sm:px-2`}>
-            <option value="">All departments</option>
-            {departments.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+          <label htmlFor="doctor-department" className="mb-2 block font-semibold">{t('department')}</label>
+          <select id="doctor-department" value={department} onChange={event => change(messages.departmentSingular, event.target.value)} data-selected={Boolean(department)} className={`${inputClass} directory-filter-control max-sm:px-2`}>
+            <option value="">{t('allDepartments')}</option>
+            {departments.map(([id, name]) => <option key={id} value={id}>{translate(name)}</option>)}
           </select>
         </div>
         <div>
-          <label htmlFor="doctor-sort" className="mb-2 block font-semibold">Sort by</label>
+          <label htmlFor="doctor-sort" className="mb-2 block font-semibold">{t('sortBy')}</label>
           <select id="doctor-sort" value={sort} onChange={event => change('sort', event.target.value)} data-selected={sort === 'name'} className={`${inputClass} directory-filter-control max-sm:px-2`}>
-            <option value="available">Available first</option>
-            <option value="name">Doctor name</option>
+            <option value="available">{t('availableFirst')}</option>
+            <option value="name">{t('doctorName')}</option>
           </select>
         </div>
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <label data-selected={availableOnly} className="directory-filter-control flex min-h-11 cursor-pointer items-center gap-2 rounded-control border border-line bg-surface px-3 text-sm font-medium">
-          <input type="checkbox" checked={availableOnly} onChange={event => change('available', event.target.checked ? 'true' : '')} className="size-4 accent-primary-700" />
-          Available for booking only
-        </label>
+          <input type="checkbox" checked={availableOnly} onChange={event => change('available', event.target.checked ? 'true' : '')} className="size-4 accent-primary-700" />{t('availableForBookingOnly')}</label>
         <div className="flex flex-wrap gap-2">
-          {filtered ? <button type="button" onClick={() => setParams({}, { replace: true, preventScrollReset: true })} className={secondaryClass}>Clear filters</button> : null}
-          <button type="button" className={secondaryClass} onClick={query.refetch} disabled={query.isFetching}>Refresh</button>
+          {filtered ? <button type="button" onClick={() => setParams({}, { replace: true, preventScrollReset: true })} className={secondaryClass}>{t('clearFilters')}</button> : null}
+          <button type="button" className={secondaryClass} onClick={query.refetch} disabled={query.isFetching}>{t('refresh')}</button>
         </div>
       </div>
-      {query.currentData && !query.error ? <p role="status" className="mt-4 text-sm text-muted">{departmentName ? `${departmentName} · ` : ''}{doctors.length} {doctors.length === 1 ? 'doctor' : 'doctors'} found</p> : null}
+      {query.currentData && !query.error ? <p role="status" className="mt-4 text-sm text-muted">{translate(departmentName ? `${departmentName} · ` : '')}{translate(doctors.length)} {translate(doctors.length === 1 ? messages.doctorSingular : messages.doctorPlural)} {t('found')}</p> : null}
       <QueryState
         query={query}
         empty={!doctors.length}
-        emptyMessage="No doctors match your search."
+        emptyMessage={t('noDoctorsMatchYourSearch')}
       />
       {!query.error && doctors.length > 0 && (
         <div className="mt-3">

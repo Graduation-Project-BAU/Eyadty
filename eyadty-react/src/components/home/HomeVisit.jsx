@@ -1,3 +1,5 @@
+import { messages, translate, t } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import nursing from '../../assets/home/nursing-720.webp'
@@ -9,21 +11,22 @@ import { ROUTES } from '../../utility/constants'
 import Icon from '../common/Icon'
 
 const steps = [
-  ['Before your appointment', 'Write down the questions you want to ask and bring a list of the medicines you take.'],
-  ['Find your department', 'The department directory shows each specialty and its doctors.'],
-  ['Check your doctor’s hours', 'Open the doctor’s profile for working hours and available appointments in Amman time.'],
+  [messages.beforeYourAppointment, messages.writeDownTheQuestionsYouWantToAsk],
+  [messages.findYourDepartment, messages.theDepartmentDirectoryShowsEachSpecialtyAndIts],
+  [messages.checkYourDoctorsHours, messages.openTheDoctorsProfileForWorkingHoursAnd],
 ]
 
 const photographs = [
-  { src: nursing, alt: 'A nurse talking with a patient at the bedside', position: '50% 40%' },
-  { src: examination, alt: 'A doctor listening to a patient’s chest with a stethoscope', position: '50% 45%' },
-  { src: facilities, alt: 'A hospital corridor with medical beds', position: '50% 58%' },
+  { src: nursing, alt: messages.nursingAlt, position: '50% 40%' },
+  { src: examination, alt: messages.examinationAlt, position: '50% 45%' },
+  { src: facilities, alt: messages.facilitiesAlt, position: '50% 58%' },
 ]
 
 const motionPreference = '(prefers-reduced-motion: reduce)'
-const videoDescription = 'Illustrative footage of a doctor speaking with a patient beside an MRI scanner.'
+const videoDescription = messages.illustrativeFootageOfADoctorSpeakingWithA
 
 function VisitVideo() {
+  useTranslation()
   const video = useRef(null)
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia(motionPreference).matches)
   const [showPoster, setShowPoster] = useState(false)
@@ -82,30 +85,30 @@ function VisitVideo() {
         )}
         {(reducedMotion || showPoster) && <img src={visitPoster} alt="" className="absolute inset-0 h-full w-full object-cover" />}
       </div>
-      <figcaption data-home-reveal="2" className="mt-2 text-xs text-muted">{videoDescription}</figcaption>
+      <figcaption data-home-reveal="2" className="mt-2 text-xs text-muted">{translate(videoDescription)}</figcaption>
     </figure>
   )
 }
 
 export default function HomeVisit() {
+  useTranslation()
   return (
     <section aria-labelledby="home-visit-heading" className="border-t border-line pt-7 sm:pt-9">
       <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.18fr)] md:gap-8 lg:gap-12">
         <div>
-          <h2 data-home-reveal id="home-visit-heading" className="text-3xl sm:text-4xl">Plan your visit</h2>
+          <h2 data-home-reveal id="home-visit-heading" className="text-3xl sm:text-4xl">{t('planYourVisit')}</h2>
           <ol className="mt-4 space-y-3">
             {steps.map(([title, description], index) => (
               <li key={title} data-home-reveal={index + 1} className="flex items-start gap-3">
-                <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-control bg-mint text-sm font-semibold text-primary-800">{index + 1}</span>
+                <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-control bg-mint text-sm font-semibold text-primary-800">{translate(index + 1)}</span>
                 <div>
-                  <h3 className="text-sm font-semibold">{title}</h3>
-                  <p className="text-sm text-muted">{description}</p>
+                  <h3 className="text-sm font-semibold">{translate(title)}</h3>
+                  <p className="text-sm text-muted">{translate(description)}</p>
                 </div>
               </li>
             ))}
           </ol>
-          <Link data-home-reveal="1" to={ROUTES.DOCTORS} className="home-interactive mt-4 inline-flex min-h-11 items-center gap-2 rounded-control pr-2 font-semibold text-primary-800 underline-offset-4 hover:underline">
-            Find a doctor and check availability <Icon name="arrow" className="size-4" />
+          <Link data-home-reveal="1" to={ROUTES.DOCTORS} className="home-interactive mt-4 inline-flex min-h-11 items-center gap-2 rounded-control pe-2 font-semibold text-primary-800 underline-offset-4 hover:underline">{t('findADoctorAndCheckAvailability')}<Icon name="arrow" className="size-4" />
           </Link>
         </div>
         <VisitVideo />
@@ -116,7 +119,7 @@ export default function HomeVisit() {
             key={src}
             data-home-reveal={index}
             src={src}
-            alt={alt}
+            alt={translate(alt)}
             width="720"
             height="480"
             loading="lazy"

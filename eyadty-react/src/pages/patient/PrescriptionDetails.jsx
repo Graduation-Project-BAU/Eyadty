@@ -1,3 +1,5 @@
+import { messages, t, translate } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { Link, useLocation, useParams } from 'react-router-dom'
@@ -9,11 +11,12 @@ import { formatDateTime, isId } from '../../utility/clinic'
 import { panelClass, secondaryClass } from '../../utility/styles'
 import { printPrescription } from '../../utility/printPrescription'
 function PrescriptionDetails() {
+  useTranslation()
   const { id } = useParams()
   const role = useSelector((state) => state.auth.role)
   const location = useLocation()
   const from = typeof location.state?.from === 'string' ? location.state.from : ''
-  const backTarget = role === 'Doctor' ? (/^\/doctor\/patients\/[1-9]\d*$/.test(from) ? from : '/doctor/patients') : '/my-prescriptions'
+  const backTarget = role === "Doctor" ? (/^\/doctor\/patients\/[1-9]\d*$/.test(from) ? from : '/doctor/patients') : '/my-prescriptions'
   const query = useGetPrescriptionQuery(id, { skip: !isId(id) })
   const [printing, setPrinting] = useState(false)
   const [printError, setPrintError] = useState('')
@@ -24,42 +27,40 @@ function PrescriptionDetails() {
     try {
       await printPrescription(query.currentData)
     } catch {
-      setPrintError('We couldn’t open the print dialog. Please try again.')
+      setPrintError(messages.weCouldntOpenThePrintDialogPleaseTry)
     } finally {
       setPrinting(false)
     }
   }
-  if (!isId(id)) return <Page title="Prescription not found" />
+  if (!isId(id)) return <Page title={t('prescriptionNotFound')} />
   const prescription = query.currentData
   return (
     <Page
-      title={`Prescription #${id}`}
+      title={t('prescription2', { value0: translate(id) })}
       actions={
         <div className="flex flex-wrap gap-3">
-        {query.currentData && !query.error ? <button type="button" onClick={print} disabled={printing || query.isFetching} className={secondaryClass}>{printing ? 'Preparing…' : 'Print / Save PDF'}</button> : null}
+        {query.currentData && !query.error ? <button type="button" onClick={print} disabled={printing || query.isFetching} className={secondaryClass}>{translate(printing ? messages.preparing : messages.printSavePdf)}</button> : null}
         <Link
           to={backTarget}
           className={secondaryClass}
         >
-          {backTarget.startsWith('/doctor/patients/') ? 'Back to patient record' : 'Back to records'}
+          {translate(backTarget.startsWith('/doctor/patients/') ? messages.backToPatientRecord : messages.backToRecords)}
         </Link>
         </div>
       }
     >
       <QueryState query={query} />
-      {printError ? <p role="alert" className="mb-5 text-danger">{printError}</p> : null}
+      {printError ? <p role="alert" className="mb-5 text-danger">{translate(printError)}</p> : null}
       {prescription && !query.error ? (
         <section className={panelClass}>
           <h2 className="text-xl font-semibold">{prescription.doctorName}</h2>
           <p className="mt-2">
-            {prescription.departmentName} · Visit #{prescription.visitId}
+            {prescription.departmentName} {t('visit')}{translate(prescription.visitId)}
           </p>
-          <p className="mt-3 text-sm text-muted">
-            Issued {formatDateTime(prescription.issuedAt)}
+          <p className="mt-3 text-sm text-muted">{t('issued')}{translate(formatDateTime(prescription.issuedAt))}
           </p>
           {prescription.updatedAt ? (
-            <p className="mt-2 text-sm text-muted">
-              Updated {formatDateTime(prescription.updatedAt)}
+            <p className="mt-2 text-sm text-muted">{t('updated')}{translate(formatDateTime(prescription.updatedAt))}
             </p>
           ) : null}
           <div className="mt-6">

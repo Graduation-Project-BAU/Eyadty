@@ -125,7 +125,7 @@
   .clinic-button, .clinic-control { transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
   .clinic-control:hover:not(:disabled) { border-color: var(--color-primary-700); }
   .clinic-control:focus { border-color: var(--color-primary-700); }
-  .clinic-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .875rem; }
+  .clinic-table { width: 100%; border-collapse: collapse; text-align: start; font-size: .875rem; }
   .clinic-table th { background: var(--color-primary-50); padding: 1rem 1.25rem; font-weight: 600; white-space: nowrap; }
   .clinic-table td { border-top: 1px solid var(--color-line); padding: 1.25rem; vertical-align: middle; }
   .clinic-table tbody tr:hover { background: var(--color-row-hover); }

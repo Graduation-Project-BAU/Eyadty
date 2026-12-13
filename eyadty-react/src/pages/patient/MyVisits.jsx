@@ -1,3 +1,5 @@
+import { t, translate } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useGetMyVisitsQuery } from '../../store/api/recordsApi'
@@ -6,6 +8,7 @@ import QueryState from '../../components/common/QueryState'
 import VisitCard from '../../components/visits/VisitCard'
 import { inputClass, secondaryClass } from '../../utility/styles'
 function MyVisits() {
+  useTranslation()
   const query = useGetMyVisitsQuery()
   const [search, setSearch] = useState('')
   const [doctorId, setDoctorId] = useState('')
@@ -31,37 +34,35 @@ function MyVisits() {
   ).sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt))
   return (
     <Page
-      title="My visits"
-      description="Your visit history and instructions shared with you by your doctor."
+      title={t('myVisits')}
+      description={t('yourVisitHistoryAndInstructionsSharedWithYou')}
       actions={
         <button
           onClick={query.refetch}
           disabled={query.isFetching}
           className={secondaryClass}
-        >
-          Refresh
-        </button>
+        >{t('refresh')}</button>
       }
     >
       <div className="mb-5 grid items-end gap-4 md:grid-cols-[1.5fr_1fr_1fr]">
       <label className="block">
-        <span className="mb-2 block font-semibold">Search visits</span>
+        <span className="mb-2 block font-semibold">{t('searchVisits')}</span>
         <input
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Doctor, department, or diagnosis"
+          placeholder={t('doctorDepartmentOrDiagnosis')}
           className={inputClass}
         />
       </label>
-      <label><span className="mb-2 block font-semibold">Doctor</span><select value={doctorId} onChange={event => setDoctorId(event.target.value)} className={inputClass}><option value="">All doctors</option>{doctors.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
-      <label><span className="mb-2 block font-semibold">Record updates</span><select value={status} onChange={event => setStatus(event.target.value)} className={inputClass}><option value="">All visits</option><option value="updated">Corrected notes</option><option value="original">Original notes</option></select></label>
+      <label><span className="mb-2 block font-semibold">{t('doctor')}</span><select value={doctorId} onChange={event => setDoctorId(event.target.value)} className={inputClass}><option value="">{t('allDoctors')}</option>{doctors.map(([id, name]) => <option key={id} value={id}>{translate(name)}</option>)}</select></label>
+      <label><span className="mb-2 block font-semibold">{t('recordUpdates')}</span><select value={status} onChange={event => setStatus(event.target.value)} className={inputClass}><option value="">{t('allVisits')}</option><option value="updated">{t('correctedNotes')}</option><option value="original">{t('originalNotes')}</option></select></label>
       </div>
-      {query.currentData && !query.error ? <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-sm text-muted">{visits.length} visits found</p>{search || doctorId || status ? <button type="button" className={secondaryClass} onClick={() => { setSearch(''); setDoctorId(''); setStatus('') }}>Clear filters</button> : null}</div> : null}
+      {query.currentData && !query.error ? <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-sm text-muted">{translate(visits.length)} {t('visitsFound')}</p>{search || doctorId || status ? <button type="button" className={secondaryClass} onClick={() => { setSearch(''); setDoctorId(''); setStatus('') }}>{t('clearFilters')}</button> : null}</div> : null}
       <QueryState
         query={query}
         empty={!visits.length}
-        emptyMessage="No visits found."
+        emptyMessage={t('noVisitsFound')}
       />
       <div className="space-y-5">
         {!query.error &&

@@ -1,3 +1,5 @@
+
+import { useTranslation } from 'react-i18next'
 import { Suspense } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useSelector } from 'react-redux'
@@ -6,10 +8,11 @@ import Footer from './Footer'
 import PatientNavigation from './PatientNavigation'
 import QueryState from '../common/QueryState'
 function PublicLayout() {
+  useTranslation()
   const { pathname } = useLocation()
   const role = useSelector(state => state.auth.role)
-  const workspace = pathname === '/doctor' || pathname.startsWith('/doctor/') || pathname.startsWith('/admin/') || (pathname === '/account/security' && (role === 'Doctor' || role === 'Admin'))
-  const patient = role === 'Patient' && (pathname.startsWith('/my-') || pathname === '/account/security')
+  const workspace = pathname === '/doctor' || pathname.startsWith('/doctor/') || pathname.startsWith('/admin/') || (pathname === '/account/security' && (role === "Doctor" || role === "Admin"))
+  const patient = role === "Patient" && (pathname.startsWith('/my-') || pathname === '/account/security')
   return (
     <div className="flex min-h-dvh min-w-0 flex-col overflow-x-clip">
       <Header />

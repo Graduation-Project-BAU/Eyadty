@@ -1,3 +1,5 @@
+import { messages, translate, t } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -12,6 +14,7 @@ import { getApiError } from '../../utility/apiError'
 import { roleHome } from '../../utility/roleRoutes'
 import { buttonClass, secondaryClass, panelClass } from '../../utility/styles'
 function PasswordRecovery({ mode = 'request' }) {
+  useTranslation()
   const location = useLocation()
   const [request, requesting] = useForgotPasswordMutation()
   const [resetPassword, resetting] = useResetPasswordMutation()
@@ -35,7 +38,7 @@ function PasswordRecovery({ mode = 'request' }) {
       return
     }
     if (fields.get('newPassword') !== fields.get('confirmPassword')) {
-      setValidation('Passwords do not match.')
+      setValidation(messages.passwordsDoNotMatch)
       return
     }
     const result = await resetPassword({
@@ -53,26 +56,23 @@ function PasswordRecovery({ mode = 'request' }) {
   return (
     <div className="mx-auto max-w-lg">
       <Page
-        title={
-          mode === 'request' ? 'Forgot your password?' : 'Reset your password'
-        }
-        description={
+        title={translate(
+          mode === 'request' ? messages.forgotYourPassword : messages.resetYourPassword
+        )}
+        description={translate(
           mode === 'request'
-            ? 'Request a code to recover your account.'
-            : 'Enter the code sent to your email and choose a new password.'
-        }
+            ? messages.requestACodeToRecoverYourAccount
+            : messages.enterTheCodeSentToYourEmailAnd
+        )}
       >
         {location.state?.requested ? (
-          <p role="status" className="mb-6 text-primary-800">
-            If the account is eligible, a code will arrive by email. Codes
-            expire after 10 minutes.
-          </p>
+          <p role="status" className="mb-6 text-primary-800">{t('ifTheAccountIsEligibleACodeWill')}</p>
         ) : null}
         <form onSubmit={submit} className={`${panelClass} space-y-5`}>
           <fieldset disabled={pending} className="space-y-5">
-            <legend className="sr-only">Password recovery</legend>
+            <legend className="sr-only">{t('passwordRecovery')}</legend>
             <FormField
-              label="Email address"
+              label={t('emailAddress')}
               name="email"
               type="email"
               required
@@ -83,7 +83,7 @@ function PasswordRecovery({ mode = 'request' }) {
             {mode === 'reset' ? (
               <>
                 <FormField
-                  label="Verification code"
+                  label={t('verificationCode')}
                   name="code"
                   required
                   inputMode="numeric"
@@ -92,7 +92,7 @@ function PasswordRecovery({ mode = 'request' }) {
                   autoComplete="one-time-code"
                 />
                 <FormField
-                  label="New password"
+                  label={t('newPassword')}
                   name="newPassword"
                   type="password"
                   required
@@ -100,41 +100,37 @@ function PasswordRecovery({ mode = 'request' }) {
                   autoComplete="new-password"
                 />
                 <FormField
-                  label="Confirm new password"
+                  label={t('confirmNewPassword')}
                   name="confirmPassword"
                   type="password"
                   required
                   minLength={6}
                   autoComplete="new-password"
                 />
-                <p className="text-sm text-muted">
-                  Use uppercase and lowercase letters, a number, and a symbol.
-                </p>
+                <p className="text-sm text-muted">{t('useUppercaseAndLowercaseLettersANumberAnd')}</p>
               </>
             ) : null}
           </fieldset>
           {validation || error ? (
             <p role="alert" className="text-danger">
-              {validation || getApiError(error)}
+              {translate(validation || getApiError(error))}
             </p>
           ) : null}
           <button disabled={pending} className={`${buttonClass} w-full`}>
-            {pending
-              ? 'Please wait…'
+            {translate(pending
+              ? messages.pleaseWait
               : mode === 'request'
-                ? 'Send verification code'
-                : 'Reset password'}
+                ? messages.sendVerificationCode
+                : messages.resetPassword)}
           </button>
         </form>
         <div className="mt-6 flex flex-wrap justify-between gap-3">
-          <Link to="/login" className={secondaryClass}>
-            Back to sign in
-          </Link>
+          <Link to="/login" className={secondaryClass}>{t('backToSignIn')}</Link>
           <Link
             to={mode === 'reset' ? '/forgot-password' : '/reset-password'}
             className={secondaryClass}
           >
-            {mode === 'reset' ? 'Request another code' : 'I have a code'}
+            {translate(mode === 'reset' ? messages.requestAnotherCode : messages.haveCode)}
           </Link>
         </div>
       </Page>

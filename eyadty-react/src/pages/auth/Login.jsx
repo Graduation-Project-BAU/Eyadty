@@ -1,3 +1,5 @@
+import { messages, t, translate } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
@@ -18,24 +20,25 @@ const textLink = 'inline-flex min-h-11 items-center rounded-control font-semibol
 function getLoginError(error) {
   const status = error.status === 'PARSING_ERROR' ? error.originalStatus : error.status
   if (error.status === 'FETCH_ERROR' || error.status === 'TIMEOUT_ERROR') {
-    return 'We couldn’t connect. Please check your connection and try again.'
+    return messages.weCouldntConnectPleaseCheckYourConnectionAnd
   }
   if (error.data?.requiresEmailConfirmation) {
-    return 'Please confirm your email before signing in.'
+    return messages.pleaseConfirmYourEmailBeforeSigningIn
   }
   if (status === 401) {
-    return 'Invalid email or password, or your account is temporarily unavailable.'
+    return messages.invalidEmailOrPasswordOrYourAccountIs
   }
   if (status === 403) {
-    return 'This account cannot sign in right now. Please contact the clinic if the problem continues.'
+    return messages.thisAccountCannotSignInRightNowPlease
   }
   if (status === 429) {
-    return 'Too many attempts. Please wait before trying again.'
+    return messages.tooManyAttemptsPleaseWaitBeforeTryingAgain
   }
-  return 'We couldn’t sign you in right now. Please try again later.'
+  return messages.weCouldntSignYouInRightNowPlease
 }
 
 function Login() {
+  useTranslation()
   const location = useLocation()
   const navigate = useNavigate()
   const dispatch = useDispatch()
@@ -67,9 +70,9 @@ function Login() {
     if (isLoading) return
     const fields = event.currentTarget.elements
     const submittedEmail = email.trim()
-    const emailIssue = !submittedEmail ? 'Enter your email address.'
-      : fields.email.validity.typeMismatch || submittedEmail.length > 256 ? 'Enter a valid email address.' : ''
-    const passwordIssue = !password.trim() ? 'Enter your password.' : ''
+    const emailIssue = !submittedEmail ? messages.enterYourEmailAddress
+      : fields.email.validity.typeMismatch || submittedEmail.length > 256 ? messages.enterAValidEmailAddress : ''
+    const passwordIssue = !password.trim() ? messages.enterYourPassword : ''
     setValidation({ email: emailIssue, password: passwordIssue })
     setSessionError('')
     if (error) reset()
@@ -83,7 +86,7 @@ function Login() {
       setPassword('')
       if (!nextSession) {
         setSessionError(
-          'The server returned an invalid session. Please try signing in again.',
+          messages.theServerReturnedAnInvalidSessionPleaseTry,
         )
         return
       }
@@ -100,33 +103,22 @@ function Login() {
       className="mx-auto grid max-w-5xl overflow-hidden rounded-panel border border-line bg-surface shadow-panel md:grid-cols-[minmax(0,1.03fr)_minmax(0,1fr)]"
     >
       <div className="min-w-0 px-5 py-6 sm:px-10 sm:py-9 lg:px-12 lg:py-10">
-        <h1 id="login-heading" className="login-enter text-3xl sm:text-[2.75rem]">Sign in</h1>
+        <h1 id="login-heading" className="login-enter text-3xl sm:text-[2.75rem]">{t('signIn')}</h1>
         <div className="text-sm">
           {location.state?.emailConfirmed ? (
-            <p role="status" className="mt-3 rounded-control bg-primary-50 px-4 py-3 text-primary-800">
-              Your email is confirmed. You can now sign in.
-            </p>
+            <p role="status" className="mt-3 rounded-control bg-primary-50 px-4 py-3 text-primary-800">{t('yourEmailIsConfirmedYouCanNowSign')}</p>
           ) : null}
           {session.reason === 'expired' ? (
-            <p role="status" className="mt-4 text-primary-800">
-              Your session has ended. Please sign in again.
-            </p>
+            <p role="status" className="mt-4 text-primary-800">{t('yourSessionHasEndedPleaseSignInAgain')}</p>
           ) : null}
           {session.reason === 'password-changed' ? (
-            <p role="status" className="mt-4 text-primary-800">
-              Your password was changed. Please sign in with your new password.
-            </p>
+            <p role="status" className="mt-4 text-primary-800">{t('yourPasswordWasChangedPleaseSignInWith')}</p>
           ) : null}
           {session.reason === 'signed-out' ? (
-            <p role="status" className="mt-4 text-primary-800">
-              You have signed out.
-            </p>
+            <p role="status" className="mt-4 text-primary-800">{t('youHaveSignedOut')}</p>
           ) : null}
           {location.state?.logoutWarning ? (
-            <p role="alert" className="mt-4 text-danger">
-              You signed out on this device, but we couldn’t confirm sign-out on
-              your other devices.
-            </p>
+            <p role="alert" className="mt-4 text-danger">{t('youSignedOutOnThisDeviceButWe')}</p>
           ) : null}
         </div>
 
@@ -137,16 +129,14 @@ function Login() {
           className="mt-6"
         >
           <fieldset disabled={isLoading} className="min-w-0 space-y-4">
-            <legend className="sr-only">Sign in</legend>
+            <legend className="sr-only">{t('signIn')}</legend>
             <div data-login-step="1" className="login-enter">
               <label
                 htmlFor="login-email"
                 className="mb-2 block text-sm font-semibold"
-              >
-                Email address
-              </label>
+              >{t('emailAddress')}</label>
               <div className="relative">
-                <Icon name="mail" className="pointer-events-none absolute inset-y-0 left-3 my-auto size-4 text-muted" />
+                <Icon name="mail" className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted" />
                 <input
                   id="login-email"
                   name="email"
@@ -158,23 +148,21 @@ function Login() {
                   maxLength={256}
                   value={email}
                   onChange={event => { setEmail(event.target.value); clearFeedback('email') }}
-                  placeholder="you@example.com"
+                  placeholder={t('exampleEmail')}
                   aria-invalid={Boolean(emailError)}
                   aria-describedby={emailError ? 'login-email-error' : undefined}
-                  className={`${inputClass} pl-10 aria-invalid:border-danger`}
+                  className={`${inputClass} ps-10 aria-invalid:border-danger`}
                 />
               </div>
-              {emailError ? <p id="login-email-error" role="alert" className="mt-1.5 text-sm text-danger">{emailError}</p> : null}
+              {emailError ? <p id="login-email-error" role="alert" className="mt-1.5 text-sm text-danger">{translate(emailError)}</p> : null}
             </div>
             <div data-login-step="2" className="login-enter">
               <label
                 htmlFor="login-password"
                 className="mb-2 block text-sm font-semibold"
-              >
-                Password
-              </label>
+              >{t('password')}</label>
               <div className="relative">
-                <Icon name="shield" className="pointer-events-none absolute inset-y-0 left-3 my-auto size-4 text-muted" />
+                <Icon name="shield" className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted" />
                 <input
                   id="login-password"
                   name="password"
@@ -185,22 +173,20 @@ function Login() {
                   onChange={event => { setPassword(event.target.value); clearFeedback('password') }}
                   aria-invalid={Boolean(passwordError)}
                   aria-describedby={passwordError ? 'login-password-error' : undefined}
-                  className={`${inputClass} pl-10 pr-20 aria-invalid:border-danger`}
+                  className={`${inputClass} ps-10 pe-20 aria-invalid:border-danger`}
                 />
-                <button type="button" aria-controls="login-password" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(value => !value)} className="clinic-button absolute inset-y-0.5 right-1 min-w-16 rounded-control px-3 text-sm font-semibold text-primary-800 hover:bg-primary-50">{showPassword ? 'Hide' : 'Show'}</button>
+                <button type="button" aria-controls="login-password" aria-label={translate(showPassword ? messages.hidePassword : messages.showPassword)} onClick={() => setShowPassword(value => !value)} className="clinic-button absolute inset-y-0.5 end-1 min-w-16 rounded-control px-3 text-sm font-semibold text-primary-800 hover:bg-primary-50">{translate(showPassword ? messages.hide : messages.show)}</button>
               </div>
-              {passwordError ? <p id="login-password-error" role="alert" className="mt-1.5 text-sm text-danger">{passwordError}</p> : null}
+              {passwordError ? <p id="login-password-error" role="alert" className="mt-1.5 text-sm text-danger">{translate(passwordError)}</p> : null}
               <div className="flex justify-end text-sm">
-                <Link to={ROUTES.FORGOT_PASSWORD} state={{ email: email.trim() }} className={textLink}>
-                  Forgot your password?
-                </Link>
+                <Link to={ROUTES.FORGOT_PASSWORD} state={{ email: email.trim() }} className={textLink}>{t('forgotYourPassword')}</Link>
               </div>
             </div>
             {formError ? (
               <div className="rounded-control border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
-                <p role="alert">{formError}</p>
+                <p role="alert">{translate(formError)}</p>
                 {needsConfirmation ? (
-                  <Link to={ROUTES.CONFIRM_EMAIL} state={{ email: email.trim() }} className={textLink}>Enter confirmation code</Link>
+                  <Link to={ROUTES.CONFIRM_EMAIL} state={{ email: email.trim() }} className={textLink}>{t('enterConfirmationCode')}</Link>
                 ) : null}
               </div>
             ) : null}
@@ -210,24 +196,24 @@ function Login() {
               className={`login-enter login-submit ${buttonClass} min-h-12 w-full disabled:cursor-wait`}
             >
               {isLoading ? <Icon name="refresh" className="size-4 motion-safe:animate-spin" /> : null}
-              {isLoading ? 'Signing in…' : 'Sign in'}
+              {translate(isLoading ? messages.signingIn : messages.signIn)}
             </button>
           </fieldset>
         </form>
-        <p role="status" className="sr-only">{isLoading ? 'Checking your credentials…' : ''}</p>
+        <p role="status" className="sr-only">{translate(isLoading ? messages.checkingYourCredentials : '')}</p>
 
         <div data-login-step="3" className="login-enter mt-5 flex flex-wrap items-center justify-between gap-x-4 border-t border-line pt-2 text-sm">
-          <Link to={ROUTES.REGISTER} className={textLink}>Create an account</Link>
+          <Link to={ROUTES.REGISTER} className={textLink}>{t('createAnAccount')}</Link>
           {!needsConfirmation ? (
-            <Link to={ROUTES.CONFIRM_EMAIL} state={{ email: email.trim() }} className={textLink}>Confirm your email</Link>
+            <Link to={ROUTES.CONFIRM_EMAIL} state={{ email: email.trim() }} className={textLink}>{t('confirmYourEmail')}</Link>
           ) : null}
         </div>
       </div>
 
-      <div className="relative h-36 overflow-hidden border-t border-line bg-primary-50 sm:h-48 md:h-auto md:border-t-0 md:border-l">
+      <div className="relative h-36 overflow-hidden border-t border-line bg-primary-50 sm:h-48 md:h-auto md:border-t-0 md:border-s">
         <img
           src={doctorPhoto}
-          alt="A doctor and patient talking in an examination room"
+          alt={t('loginAlt')}
           className="login-photo absolute inset-0 size-full object-cover object-[50%_72%] md:max-lg:object-contain lg:object-[74%_50%]"
         />
       </div>

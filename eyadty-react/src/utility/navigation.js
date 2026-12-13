@@ -1,36 +1,37 @@
+import { messages } from '../i18n/index.js'
 import { ROUTES } from './constants'
 
 export const publicNavigation = [
-  { label: 'Home', to: ROUTES.HOME, end: true },
-  { label: 'Departments', to: ROUTES.DEPARTMENTS },
-  { label: 'Doctors', to: ROUTES.DOCTORS },
+  { label: messages.home, to: ROUTES.HOME, end: true },
+  { label: messages.departments, to: ROUTES.DEPARTMENTS },
+  { label: messages.doctors, to: ROUTES.DOCTORS },
 ]
 
 export const workspaceNavigation = {
   Doctor: [
-    { label: 'Appointments', to: '/doctor', end: true },
-    { label: 'Patients', to: '/doctor/patients' },
-    { label: 'My profile and hours', to: '/doctor/profile' },
-    { label: 'Account security', to: '/account/security' },
+    { label: messages.appointments, to: '/doctor', end: true },
+    { label: messages.patients, to: '/doctor/patients' },
+    { label: messages.myProfileAndHours, to: '/doctor/profile' },
+    { label: messages.accountSecurity, to: '/account/security' },
   ],
   Admin: [
-    { label: 'Overview', to: '/admin/overview' },
-    { label: 'Departments', to: '/admin/departments' },
-    { label: 'Doctors', to: '/admin/doctors' },
-    { label: 'Accounts', to: '/admin/users' },
-    { label: 'Appointments', to: '/admin/appointments' },
-    { label: 'Account security', to: '/account/security' },
+    { label: messages.overview, to: '/admin/overview' },
+    { label: messages.departments, to: '/admin/departments' },
+    { label: messages.doctors, to: '/admin/doctors' },
+    { label: messages.accounts, to: '/admin/users' },
+    { label: messages.appointments, to: '/admin/appointments' },
+    { label: messages.accountSecurity, to: '/account/security' },
   ],
 }
 
 export const accountNavigation = {
   Patient: [
-    { label: 'Overview', to: '/my-overview' },
-    { label: 'My appointments', to: ROUTES.MY_APPOINTMENTS },
-    { label: 'My visits', to: ROUTES.MY_VISITS },
-    { label: 'My prescriptions', to: ROUTES.MY_PRESCRIPTIONS },
-    { label: 'My profile', to: ROUTES.MY_PROFILE },
-    { label: 'Account security', to: '/account/security' },
+    { label: messages.overview, to: '/my-overview' },
+    { label: messages.myAppointments, to: ROUTES.MY_APPOINTMENTS },
+    { label: messages.myVisits, to: ROUTES.MY_VISITS },
+    { label: messages.myPrescriptions, to: ROUTES.MY_PRESCRIPTIONS },
+    { label: messages.myProfile, to: ROUTES.MY_PROFILE },
+    { label: messages.accountSecurity, to: '/account/security' },
   ],
   ...workspaceNavigation,
 }

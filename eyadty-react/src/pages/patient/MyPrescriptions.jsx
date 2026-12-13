@@ -1,3 +1,5 @@
+import { t, translate, messages } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useGetMyPrescriptionsQuery } from '../../store/api/recordsApi'
@@ -7,6 +9,7 @@ import PrescriptionCard from '../../components/prescriptions/PrescriptionCard'
 import Pagination from '../../components/common/Pagination'
 import { inputClass, secondaryClass } from '../../utility/styles'
 function MyPrescriptions() {
+  useTranslation()
   const query = useGetMyPrescriptionsQuery()
   const [params] = useSearchParams()
   const visitId = params.get('visitId')
@@ -27,49 +30,45 @@ function MyPrescriptions() {
   const currentPage = Math.min(page, Math.max(1, Math.ceil(prescriptions.length / pageSize)))
   return (
     <Page
-      title="My prescriptions"
-      description={
+      title={t('myPrescriptions')}
+      description={translate(
         visitId
-          ? `Prescriptions for visit #${visitId}.`
-          : 'Prescriptions issued by your doctors, with medication instructions.'
-      }
+          ? t('prescriptionsForVisit', { value0: translate(visitId) })
+          : messages.prescriptionsIssuedByYourDoctorsWithMedicationInstructions
+      )}
       actions={
         <button
           className={secondaryClass}
           disabled={query.isFetching}
           onClick={query.refetch}
-        >
-          Refresh
-        </button>
+        >{t('refresh')}</button>
       }
     >
       {visitId ? (
         <Link
           to="/my-prescriptions"
           className="mb-5 inline-block font-semibold text-primary-800 underline"
-        >
-          Show all prescriptions
-        </Link>
+        >{t('showAllPrescriptions')}</Link>
       ) : null}
       <div className="mb-5 grid items-end gap-4 md:grid-cols-[1.5fr_1fr_1fr]">
       <label className="block">
-        <span className="mb-2 block font-semibold">Search prescriptions</span>
+        <span className="mb-2 block font-semibold">{t('searchPrescriptions')}</span>
         <input
           type="search"
           value={search}
           onChange={(event) => { setSearch(event.target.value); setPage(1) }}
-          placeholder="Medication, doctor, or department"
+          placeholder={t('medicationDoctorOrDepartment')}
           className={inputClass}
         />
       </label>
-      <label><span className="mb-2 block font-semibold">Doctor</span><select value={doctorId} onChange={event => { setDoctorId(event.target.value); setPage(1) }} className={inputClass}><option value="">All doctors</option>{doctors.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
-      <label><span className="mb-2 block font-semibold">Sort by date</span><select value={sort} onChange={event => { setSort(event.target.value); setPage(1) }} className={inputClass}><option value="newest">Latest first</option><option value="oldest">Earliest first</option></select></label>
+      <label><span className="mb-2 block font-semibold">{t('doctor')}</span><select value={doctorId} onChange={event => { setDoctorId(event.target.value); setPage(1) }} className={inputClass}><option value="">{t('allDoctors')}</option>{doctors.map(([id, name]) => <option key={id} value={id}>{translate(name)}</option>)}</select></label>
+      <label><span className="mb-2 block font-semibold">{t('sortByDate')}</span><select value={sort} onChange={event => { setSort(event.target.value); setPage(1) }} className={inputClass}><option value="newest">{t('latestFirst')}</option><option value="oldest">{t('earliestFirst')}</option></select></label>
       </div>
-      {query.currentData && !query.error ? <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-sm text-muted">{prescriptions.length} prescriptions found</p>{search || doctorId ? <button type="button" onClick={() => { setSearch(''); setDoctorId(''); setPage(1) }} className={secondaryClass}>Clear filters</button> : null}</div> : null}
+      {query.currentData && !query.error ? <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-sm text-muted">{translate(prescriptions.length)} {t('prescriptionsFound')}</p>{search || doctorId ? <button type="button" onClick={() => { setSearch(''); setDoctorId(''); setPage(1) }} className={secondaryClass}>{t('clearFilters')}</button> : null}</div> : null}
       <QueryState
         query={query}
         empty={!prescriptions.length}
-        emptyMessage="No prescriptions found."
+        emptyMessage={t('noPrescriptionsFound')}
       />
       <div className="space-y-5">
         {!query.error &&

@@ -1,3 +1,5 @@
+import { t, messages, translate } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
@@ -11,6 +13,7 @@ import CancelAppointmentModal from '../../components/appointments/CancelAppointm
 import { canCancel, formatDateTime, isId } from '../../utility/clinic'
 import { panelClass, buttonClass, secondaryClass } from '../../utility/styles'
 function AdminAppointmentDetails() {
+  useTranslation()
   const { id } = useParams()
   const query = useGetAdminAppointmentQuery(id, { skip: !isId(id) })
   const [cancel, { isLoading, error, reset }] =
@@ -18,22 +21,20 @@ function AdminAppointmentDetails() {
   const [confirming, setConfirming] = useState(false)
   const [feedback, setFeedback] = useState('')
   const appointment = query.currentData
-  if (!isId(id)) return <Page title="Appointment not found" />
+  if (!isId(id)) return <Page title={t('appointmentNotFound')} />
   async function confirm() {
     if (isLoading) return
     const result = await cancel(Number(id))
     if (!result.error) {
       setConfirming(false)
-      setFeedback('Appointment cancelled.')
+      setFeedback(messages.appointmentCancelled)
     }
   }
   return (
     <Page
-      title={`Appointment #${id}`}
+      title={t('appointment2', { value0: translate(id) })}
       actions={
-        <Link className={secondaryClass} to="/admin/appointments">
-          All appointments
-        </Link>
+        <Link className={secondaryClass} to="/admin/appointments">{t('allAppointments')}</Link>
       }
     >
       <QueryState query={query} />
@@ -42,22 +43,22 @@ function AdminAppointmentDetails() {
           <StatusBadge status={appointment.status} />
           <dl className="mt-6 space-y-4">
             {[
-              ['Patient', appointment.patientName],
-              ['Doctor', appointment.doctorName],
-              ['Department', appointment.departmentName],
-              ['Starts', formatDateTime(appointment.startsAt)],
-              ['Ends', formatDateTime(appointment.endsAt)],
-              ['Cancelled', formatDateTime(appointment.cancelledAt)],
+              [messages.patient, appointment.patientName],
+              [messages.doctor, appointment.doctorName],
+              [messages.department, appointment.departmentName],
+              [messages.starts, formatDateTime(appointment.startsAt)],
+              [messages.ends, formatDateTime(appointment.endsAt)],
+              [messages.cancelled, formatDateTime(appointment.cancelledAt)],
             ].map(([name, value]) => (
               <div key={name}>
-                <dt className="font-semibold">{name}</dt>
-                <dd className="mt-1">{value}</dd>
+                <dt className="font-semibold">{translate(name)}</dt>
+                <dd className="mt-1">{translate(value)}</dd>
               </div>
             ))}
           </dl>
           {feedback ? (
             <p role="status" className="mt-5 text-primary-800">
-              {feedback}
+              {translate(feedback)}
             </p>
           ) : null}
           {canCancel(appointment) ? (
@@ -68,9 +69,7 @@ function AdminAppointmentDetails() {
                 reset()
                 setConfirming(true)
               }}
-            >
-              Cancel appointment
-            </button>
+            >{t('cancelAppointment')}</button>
           ) : null}
         </section>
       ) : null}

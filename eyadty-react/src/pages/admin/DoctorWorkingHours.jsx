@@ -1,3 +1,5 @@
+import { messages, t, translate } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
@@ -14,6 +16,7 @@ import { days, isId } from '../../utility/clinic'
 import { getApiError } from '../../utility/apiError'
 import { panelClass, buttonClass, secondaryClass } from '../../utility/styles'
 function HoursForm({ doctorId, initialHours }) {
+  useTranslation()
   const [rows, setRows] = useState(() =>
     initialHours.map((period) => ({ ...period, key: crypto.randomUUID() })),
   )
@@ -25,14 +28,14 @@ function HoursForm({ doctorId, initialHours }) {
   function loadWeekdayPreset() {
     setRows([0, 1, 2, 3, 4].map(dayOfWeek => ({ key: crypto.randomUUID(), dayOfWeek, startTime: '09:00:00', endTime: '17:00:00' })))
     setValidation('')
-    setFeedback('Weekday preset loaded. Save working hours to apply it.')
+    setFeedback(messages.weekdayPresetLoadedSaveWorkingHoursToApply)
     setConfirmPreset(false)
   }
   async function save(hours) {
     if (isLoading) return
     const result = await setHours({ id: doctorId, hours })
     if (!result.error) {
-      setFeedback('Working hours saved.')
+      setFeedback(messages.workingHoursSaved)
       setConfirmClear(false)
     }
   }
@@ -61,7 +64,7 @@ function HoursForm({ doctorId, initialHours }) {
       )
     ) {
       setValidation(
-        'Each working period must end after it starts, on the same day.',
+        messages.eachWorkingPeriodMustEndAfterItStarts,
       )
       return
     }
@@ -77,23 +80,20 @@ function HoursForm({ doctorId, initialHours }) {
           period.startTime < ordered[index - 1].endTime,
       )
     ) {
-      setValidation('Working periods on the same day cannot overlap.')
+      setValidation(messages.workingPeriodsOnTheSameDayCannotOverlap)
       return
     }
     save(hours)
   }
   return (
     <section className={panelClass}>
-      <h2>Weekly working periods</h2>
-      <p className="mt-3 text-muted">
-        Set the weekly periods when patients can book. Times use Asia/Amman,
-        and existing future appointments must remain covered.
-      </p>
+      <h2>{t('weeklyWorkingPeriods')}</h2>
+      <p className="mt-3 text-muted">{t('setTheWeeklyPeriodsWhenPatientsCanBook')}</p>
       <form onSubmit={submit} onChange={() => setFeedback('')} className="mt-6 space-y-5">
         <fieldset disabled={isLoading} className="min-w-0 space-y-5">
-          <legend className="sr-only">Working periods</legend>
-          <button type="button" className={secondaryClass} onClick={() => rows.length ? setConfirmPreset(true) : loadWeekdayPreset()}><Icon name="calendar" className="size-4" />Load Sun–Thu, 09:00–17:00</button>
-          {!rows.length ? <p className="rounded-control bg-primary-50 p-4 text-sm text-primary-800">No working periods are set. Add a period or load the weekday preset, then save.</p> : null}
+          <legend className="sr-only">{t('workingPeriods')}</legend>
+          <button type="button" className={secondaryClass} onClick={() => rows.length ? setConfirmPreset(true) : loadWeekdayPreset()}><Icon name="calendar" className="size-4" />{t('loadSunThu09001700')}</button>
+          {!rows.length ? <p className="rounded-control bg-primary-50 p-4 text-sm text-primary-800">{t('noWorkingPeriodsAreSetAddAPeriod')}</p> : null}
           {rows.map((row, index) => (
             <div
               key={row.key}
@@ -101,19 +101,19 @@ function HoursForm({ doctorId, initialHours }) {
             >
               <FormField
                 as="select"
-                label={`Day (${index + 1})`}
+                label={t('day', { value0: translate(index + 1) })}
                 name={`${row.key}-day`}
                 defaultValue={row.dayOfWeek}
                 required
               >
                 {days.map((day, value) => (
                   <option key={day} value={value}>
-                    {day}
+                    {translate(day)}
                   </option>
                 ))}
               </FormField>
               <FormField
-                label={`Start (${index + 1})`}
+                label={t('start', { value0: translate(index + 1) })}
                 name={`${row.key}-start`}
                 type="time"
                 step={1}
@@ -121,7 +121,7 @@ function HoursForm({ doctorId, initialHours }) {
                 required
               />
               <FormField
-                label={`End (${index + 1})`}
+                label={t('end', { value0: translate(index + 1) })}
                 name={`${row.key}-end`}
                 type="time"
                 step={1}
@@ -137,8 +137,7 @@ function HoursForm({ doctorId, initialHours }) {
                     previous.filter((period) => period.key !== row.key),
                   )
                 }}
-              >
-                Remove period {index + 1}
+              >{t('removePeriod')}{translate(index + 1)}
               </button>
             </div>
           ))}
@@ -152,60 +151,54 @@ function HoursForm({ doctorId, initialHours }) {
                 { key: crypto.randomUUID(), dayOfWeek: 0 },
               ])
             }}
-          >
-            Add working period
-          </button>
+          >{t('addWorkingPeriod')}</button>
         </fieldset>
         {validation || error ? (
           <p role="alert" className="text-danger">
-            {validation || getApiError(error)}
+            {translate(validation || getApiError(error))}
           </p>
         ) : null}
         {feedback ? (
           <p role="status" className="text-primary-800">
-            {feedback}
+            {translate(feedback)}
           </p>
         ) : null}
         <button disabled={isLoading} className={buttonClass}>
-          {isLoading
-            ? 'Saving…'
+          {translate(isLoading
+            ? messages.saving
             : rows.length
-              ? 'Save working hours'
-              : 'Clear working hours'}
+              ? messages.saveWorkingHours
+              : messages.clearWorkingHours)}
         </button>
       </form>
-      {confirmPreset ? <ConfirmDialog title="Replace the working periods?" confirmLabel="Load weekday preset" onConfirm={loadWeekdayPreset} onClose={() => setConfirmPreset(false)}><p>This replaces the periods in this form with Sunday–Thursday, 09:00–17:00. The clinic schedule changes only after you save.</p></ConfirmDialog> : null}
+      {confirmPreset ? <ConfirmDialog title={t('replaceTheWorkingPeriods')} confirmLabel={t('loadWeekdayPreset')} onConfirm={loadWeekdayPreset} onClose={() => setConfirmPreset(false)}><p>{t('thisReplacesThePeriodsInThisFormWith')}</p></ConfirmDialog> : null}
       {confirmClear ? (
         <ConfirmDialog
-          title="Clear this schedule?"
+          title={t('clearThisSchedule')}
           pending={isLoading}
           error={error}
           onClose={() => setConfirmClear(false)}
           onConfirm={() => save([])}
-          confirmLabel="Clear schedule"
+          confirmLabel={t('clearSchedule')}
         >
-          <p>
-            All working periods will be removed. This change can be saved only
-            if it keeps existing future appointments valid.
-          </p>
+          <p>{t('allWorkingPeriodsWillBeRemovedThisChange')}</p>
         </ConfirmDialog>
       ) : null}
     </section>
   )
 }
 function DoctorWorkingHours() {
+  useTranslation()
   const { id } = useParams()
   const options = { skip: !isId(id) }
   const doctor = useGetDoctorQuery(id, options)
   const hours = useGetDoctorHoursQuery(id, options)
-  if (!isId(id)) return <Page title="Doctor not found" />
+  if (!isId(id)) return <Page title={t('doctorNotFound')} />
   return (
     <Page
-      title={`Working hours${doctor.currentData ? ` · ${doctor.currentData.fullName}` : ''}`}
+      title={t('workingHours2', { value0: translate(doctor.currentData ? ` · ${doctor.currentData.fullName}` : '') })}
       actions={
-        <Link className={secondaryClass} to="/admin/doctors">
-          Back to doctors
-        </Link>
+        <Link className={secondaryClass} to="/admin/doctors">{t('backToDoctors')}</Link>
       }
     >
       <QueryState query={doctor} />

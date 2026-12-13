@@ -1,3 +1,5 @@
+import { t, translate, messages } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { useDispatch, useStore } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { useLogoutAllMutation } from '../../store/api/authApi'
@@ -5,6 +7,7 @@ import { sessionCleared } from '../../store/authSlice'
 import { ROUTES } from '../../utility/constants'
 
 function SignOutButton({ className = '', onClick }) {
+  useTranslation()
   const [logoutAll, { isLoading }] = useLogoutAllMutation()
   const dispatch = useDispatch()
   const store = useStore()
@@ -24,7 +27,7 @@ function SignOutButton({ className = '', onClick }) {
     })
   }
 
-  return <button type="button" onClick={handleSignOut} disabled={isLoading} className={className} title="Sign out of all devices">{isLoading ? 'Signing out…' : 'Sign out'}</button>
+  return <button type="button" onClick={handleSignOut} disabled={isLoading} className={className} title={t('signOutOfAllDevices')}>{translate(isLoading ? messages.signingOut : messages.signOut)}</button>
 }
 
 export default SignOutButton

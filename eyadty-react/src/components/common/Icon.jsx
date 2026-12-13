@@ -22,5 +22,5 @@ const paths = {
   moon: 'M20.9 13.4A8.9 8.9 0 0 1 10.6 3.1 9 9 0 1 0 20.9 13.4Z',
 }
 export default function Icon({ name, className = '', ...props }) {
-  return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} {...props}><path d={paths[name] ?? paths.cross} /></svg>
+  return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${name === 'arrow' || name === 'back' ? 'rtl:rotate-180' : ''} ${className}`} {...props}><path d={paths[name] ?? paths.cross} /></svg>
 }

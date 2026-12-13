@@ -1,3 +1,5 @@
+import { messages, translate, t } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import {
   useCreateDoctorMutation,
@@ -7,6 +9,7 @@ import FormField from '../common/FormField'
 import { getApiError } from '../../utility/apiError'
 import { buttonClass, secondaryClass, panelClass } from '../../utility/styles'
 function DoctorForm({ doctor, departments, onSaved, onClose }) {
+  useTranslation()
   const [create, creation] = useCreateDoctorMutation()
   const [update, updating] = useUpdateDoctorMutation()
   const [validation, setValidation] = useState('')
@@ -26,7 +29,7 @@ function DoctorForm({ doctor, departments, onSaved, onClose }) {
       departmentId: Number(fields.get('departmentId')),
     }
     if (!details.fullName || !details.specialty) {
-      setValidation('Name and specialty are required.')
+      setValidation(messages.nameAndSpecialtyAreRequired)
       return
     }
     if (!doctor) {
@@ -41,30 +44,30 @@ function DoctorForm({ doctor, departments, onSaved, onClose }) {
       form.reset()
       onSaved({
         message: doctor
-          ? 'Doctor updated.'
-          : 'Doctor created. Email confirmation is required before their first sign in.',
+          ? messages.doctorUpdated
+          : messages.doctorCreatedEmailConfirmationIsRequiredBeforeTheir,
         email: doctor ? null : details.email,
       })
     }
   }
   return (
     <section className={panelClass}>
-      <h2>{doctor ? `Edit ${doctor.fullName}` : 'Add doctor'}</h2>
+      <h2>{translate(doctor ? t('edit', { value0: doctor.fullName }) : messages.addDoctor)}</h2>
       <form onSubmit={submit} className="mt-6 space-y-5">
         <fieldset
           disabled={pending}
           className="grid min-w-0 gap-5 md:grid-cols-2"
         >
-          <legend className="sr-only">Doctor details</legend>
+          <legend className="sr-only">{t('doctorDetails')}</legend>
           <FormField
-            label="Full name"
+            label={t('fullName')}
             name="fullName"
             required
             maxLength={150}
             defaultValue={doctor?.fullName ?? ''}
           />
           <FormField
-            label="Specialty"
+            label={t('specialty')}
             name="specialty"
             required
             maxLength={100}
@@ -73,7 +76,7 @@ function DoctorForm({ doctor, departments, onSaved, onClose }) {
           {!doctor ? (
             <>
               <FormField
-                label="Doctor email"
+                label={t('doctorEmail')}
                 name="email"
                 type="email"
                 required
@@ -81,7 +84,7 @@ function DoctorForm({ doctor, departments, onSaved, onClose }) {
                 autoComplete="off"
               />
               <FormField
-                label="Initial password"
+                label={t('initialPassword')}
                 name="password"
                 type="password"
                 required
@@ -91,7 +94,7 @@ function DoctorForm({ doctor, departments, onSaved, onClose }) {
             </>
           ) : null}
           <FormField
-            label="Appointment duration (minutes)"
+            label={t('appointmentDurationMinutes')}
             name="appointmentDurationMinutes"
             type="number"
             required
@@ -101,7 +104,7 @@ function DoctorForm({ doctor, departments, onSaved, onClose }) {
           />
           <FormField
             as="select"
-            label="Department"
+            label={t('department')}
             name="departmentId"
             required
             defaultValue={doctor?.departmentId ?? departments[0]?.id}
@@ -114,7 +117,7 @@ function DoctorForm({ doctor, departments, onSaved, onClose }) {
           </FormField>
           <FormField
             as="textarea"
-            label="Doctor biography"
+            label={t('doctorBiography')}
             name="bio"
             rows={3}
             maxLength={1000}
@@ -123,7 +126,7 @@ function DoctorForm({ doctor, departments, onSaved, onClose }) {
         </fieldset>
         {validation || creation.error || updating.error ? (
           <p role="alert" className="text-danger">
-            {validation || getApiError(creation.error || updating.error)}
+            {translate(validation || getApiError(creation.error || updating.error))}
           </p>
         ) : null}
         <div className="flex flex-wrap gap-3">
@@ -131,16 +134,14 @@ function DoctorForm({ doctor, departments, onSaved, onClose }) {
             disabled={pending || !departments.length}
             className={buttonClass}
           >
-            {pending ? 'Saving…' : 'Save doctor'}
+            {translate(pending ? messages.saving : messages.saveDoctor)}
           </button>
           <button
             type="button"
             disabled={pending}
             className={secondaryClass}
             onClick={onClose}
-          >
-            Close form
-          </button>
+          >{t('closeForm')}</button>
         </div>
       </form>
     </section>

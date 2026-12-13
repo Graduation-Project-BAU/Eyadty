@@ -1,25 +1,28 @@
+import { t, translate, messages } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 function quantityLabel(item) {
   return item.quantity == null ? '—' : `${item.quantity} ${item.unit ?? ''}`.trim()
 }
 
 function MedicationTable({ medications }) {
+  useTranslation()
   return (
     <>
-      <ul aria-label="Prescribed medications" className="divide-y divide-line md:hidden">
+      <ul aria-label={t('prescribedMedications')} className="divide-y divide-line md:hidden">
         {medications.map((item, index) => (
           <li key={item.id ?? index} className="min-w-0 py-5 first:pt-0 last:pb-0">
             <h3 className="font-semibold break-words">{item.medicationName}</h3>
             {item.instructions ? <p className="mt-3 whitespace-pre-wrap break-words text-sm text-muted">{item.instructions}</p> : null}
             <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5 text-sm">
               {[
-                ['Dose', item.dose],
-                ['Frequency', item.frequency],
-                ['Duration', item.duration],
-                ['Quantity', quantityLabel(item)],
+                [messages.dose, item.dose],
+                [messages.frequency, item.frequency],
+                [messages.duration, item.duration],
+                [messages.quantity2, quantityLabel(item)],
               ].map(([label, value]) => (
                 <div key={label} className="min-w-0">
-                  <dt className="text-muted">{label}</dt>
-                  <dd className="mt-1 font-medium break-words">{value}</dd>
+                  <dt className="text-muted">{translate(label)}</dt>
+                  <dd className="mt-1 font-medium break-words">{translate(value)}</dd>
                 </div>
               ))}
             </dl>
@@ -27,15 +30,15 @@ function MedicationTable({ medications }) {
         ))}
       </ul>
       <div className="hidden overflow-x-auto md:block">
-      <table className="w-full border-collapse text-left">
-        <caption className="sr-only">Prescribed medication details</caption>
+      <table className="w-full border-collapse text-start">
+        <caption className="sr-only">{t('prescribedMedicationDetails')}</caption>
         <thead>
           <tr className="border-b border-line">
-            <th className="p-3">Medication</th>
-            <th className="p-3">Dose</th>
-            <th className="p-3">Frequency</th>
-            <th className="p-3">Duration</th>
-            <th className="p-3">Quantity</th>
+            <th className="p-3">{t('medication')}</th>
+            <th className="p-3">{t('dose')}</th>
+            <th className="p-3">{t('frequency')}</th>
+            <th className="p-3">{t('duration')}</th>
+            <th className="p-3">{t('quantity2')}</th>
           </tr>
         </thead>
         <tbody>
@@ -56,7 +59,7 @@ function MedicationTable({ medications }) {
               <td className="p-3">{item.frequency}</td>
               <td className="p-3">{item.duration}</td>
               <td className="p-3">
-                {quantityLabel(item)}
+                {translate(quantityLabel(item))}
               </td>
             </tr>
           ))}

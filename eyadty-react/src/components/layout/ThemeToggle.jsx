@@ -1,12 +1,15 @@
+import { messages, translate } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import Icon from '../common/Icon'
 
 export default function ThemeToggle() {
+  useTranslation()
   const [theme, setTheme] = useState(() =>
     document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
   )
   const isDark = theme === 'dark'
-  const label = isDark ? 'Switch to light mode' : 'Switch to dark mode'
+  const label = isDark ? messages.switchToLightMode : messages.switchToDarkMode
 
   useLayoutEffect(() => {
     const root = document.documentElement
@@ -41,8 +44,8 @@ export default function ThemeToggle() {
   return (
     <button
       type="button"
-      aria-label={label}
-      title={label}
+      aria-label={translate(label)}
+      title={translate(label)}
       onClick={toggleTheme}
       className="inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-line bg-surface text-primary-800 transition-colors hover:border-control-border hover:bg-primary-50"
     >

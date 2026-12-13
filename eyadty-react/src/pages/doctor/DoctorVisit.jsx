@@ -1,3 +1,5 @@
+import { t, translate, messages } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { useCallback, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { Link, useBeforeUnload, useBlocker, useParams } from 'react-router-dom'
@@ -15,6 +17,7 @@ import ConfirmDialog from '../../components/common/ConfirmDialog'
 import { formatDateTime, isId } from '../../utility/clinic'
 import { secondaryClass } from '../../utility/styles'
 function DoctorVisitContent({ onVisitDirtyChange, onPrescriptionDirtyChange }) {
+  useTranslation()
   const { patientId, visitId } = useParams()
   const valid = isId(patientId) && isId(visitId)
   const patientQuery = useGetDoctorPatientQuery(patientId, { skip: !valid })
@@ -25,16 +28,16 @@ function DoctorVisitContent({ onVisitDirtyChange, onPrescriptionDirtyChange }) {
     skip: !valid,
   })
   const [feedback, setFeedback] = useState('')
-  if (!valid) return <Page title="Visit not found" />
+  if (!valid) return <Page title={t('visitNotFound')} />
   if (!patientQuery.currentData || patientQuery.error)
     return (
-      <Page title="Visit details">
+      <Page title={t('visitDetails')}>
         <QueryState query={patientQuery} />
       </Page>
     )
   if (!visitsQuery.currentData || visitsQuery.error)
     return (
-      <Page title="Visit details">
+      <Page title={t('visitDetails')}>
         <QueryState query={visitsQuery} />
       </Page>
     )
@@ -44,7 +47,7 @@ function DoctorVisitContent({ onVisitDirtyChange, onPrescriptionDirtyChange }) {
   if (!visit)
     return (
       <Page
-        title={visitsQuery.isFetching ? 'Loading visit…' : 'Visit not found'}
+        title={translate(visitsQuery.isFetching ? messages.loadingVisit : messages.visitNotFound)}
       />
     )
   const prescription = prescriptionsQuery.currentData?.find(
@@ -52,23 +55,20 @@ function DoctorVisitContent({ onVisitDirtyChange, onPrescriptionDirtyChange }) {
   )
   return (
     <Page
-      title={`Visit #${visit.id}`}
-      description={`${patientQuery.currentData.fullName} · ${formatDateTime(visit.startedAt)}`}
+      title={t('visit3', { value0: translate(visit.id) })}
+      description={translate(`${patientQuery.currentData.fullName} · ${formatDateTime(visit.startedAt)}`)}
       actions={
-        <Link to={`/doctor/patients/${patientId}`} className={secondaryClass}>
-          Back to patient record
-        </Link>
+        <Link to={`/doctor/patients/${patientId}`} className={secondaryClass}>{t('backToPatientRecord')}</Link>
       }
     >
-      <StatusBadge status={visit.completedAt ? 'Completed' : 'InProgress'} />
+      <StatusBadge status={visit.completedAt ? messages.completed : messages.inprogress} />
       {visit.updatedAt ? (
-        <p className="mt-3 text-sm text-muted">
-          Last corrected {formatDateTime(visit.updatedAt)}
+        <p className="mt-3 text-sm text-muted">{t('lastCorrected')}{translate(formatDateTime(visit.updatedAt))}
         </p>
       ) : null}
       {feedback ? (
         <p role="status" className="mt-5 text-primary-800">
-          {feedback}
+          {translate(feedback)}
         </p>
       ) : null}
       <div className="mt-6 space-y-6">
@@ -94,6 +94,7 @@ function DoctorVisitContent({ onVisitDirtyChange, onPrescriptionDirtyChange }) {
 }
 
 function VisitWorkspace() {
+  useTranslation()
   const [visitDirty, setVisitDirty] = useState(false)
   const [prescriptionDirty, setPrescriptionDirty] = useState(false)
   const authenticated = useSelector(state => Boolean(state.auth.token))
@@ -106,13 +107,14 @@ function VisitWorkspace() {
   }, [dirty]))
   return <>
     <DoctorVisitContent onVisitDirtyChange={setVisitDirty} onPrescriptionDirtyChange={setPrescriptionDirty} />
-    {blocker.state === 'blocked' ? <ConfirmDialog title="Leave without saving?" confirmLabel="Leave page" onConfirm={() => blocker.proceed()} onClose={() => blocker.reset()}>
-      <p>Your visit or prescription has changes that have not been saved. Stay on this page to finish saving them.</p>
+    {blocker.state === 'blocked' ? <ConfirmDialog title={t('leaveWithoutSaving')} confirmLabel={t('leavePage')} onConfirm={() => blocker.proceed()} onClose={() => blocker.reset()}>
+      <p>{t('yourVisitOrPrescriptionHasChangesThatHave')}</p>
     </ConfirmDialog> : null}
   </>
 }
 
 function DoctorVisit() {
+  useTranslation()
   const { patientId, visitId } = useParams()
   return <VisitWorkspace key={`${patientId}:${visitId}`} />
 }

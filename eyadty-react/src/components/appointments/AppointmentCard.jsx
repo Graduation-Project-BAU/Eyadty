@@ -1,3 +1,5 @@
+import { translate, t } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import StatusBadge from '../common/StatusBadge'
 import Icon from '../common/Icon'
@@ -5,6 +7,7 @@ import { canCancel, formatDateTime, formatDate, formatTime, initials } from '../
 import { panelClass, secondaryClass, dangerClass } from '../../utility/styles'
 import { downloadAppointmentCalendar } from '../../utility/appointmentCalendar'
 function AppointmentCard({ appointment, onCancel, now }) {
+  useTranslation()
   return (
     <article className={panelClass}>
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -13,39 +16,34 @@ function AppointmentCard({ appointment, onCancel, now }) {
             aria-hidden="true"
             className="flex size-14 shrink-0 items-center justify-center rounded-panel bg-mint text-xl font-semibold text-primary-800"
           >
-            {initials(appointment.doctorName)}
+            {translate(initials(appointment.doctorName))}
           </span>
           <div className="min-w-0">
             <h2 className="break-words text-xl font-semibold">
-              {appointment.doctorName}
+              {translate(appointment.doctorName)}
             </h2>
             <p className="mt-2 text-muted">
-              {appointment.specialty} · {appointment.departmentName}
+              {translate(appointment.specialty)} · {translate(appointment.departmentName)}
             </p>
           </div>
         </div>
         <StatusBadge status={appointment.status} />
       </div>
-      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 border-y border-line py-4 text-sm"><p className="flex items-center gap-2"><Icon name="calendar" className="size-4 text-primary-700" />{formatDate(appointment.startsAt)}</p><p className="flex items-center gap-2"><Icon name="clock" className="size-4 text-primary-700" />{formatTime(appointment.startsAt)}–{formatTime(appointment.endsAt)}</p><p className="text-muted">Appointment #{appointment.id}</p></div>
+      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 border-y border-line py-4 text-sm"><p className="flex items-center gap-2"><Icon name="calendar" className="size-4 text-primary-700" />{translate(formatDate(appointment.startsAt))}</p><p className="flex items-center gap-2"><Icon name="clock" className="size-4 text-primary-700" />{translate(formatTime(appointment.startsAt))}–{translate(formatTime(appointment.endsAt))}</p><p className="text-muted">{t('appointment')}{translate(appointment.id)}</p></div>
       {appointment.cancelledAt ? (
-        <p className="mt-2 text-sm text-muted">
-          Cancelled {formatDateTime(appointment.cancelledAt)}
+        <p className="mt-2 text-sm text-muted">{t('cancelled')}{translate(formatDateTime(appointment.cancelledAt))}
         </p>
       ) : null}
       <div className="mt-5 flex flex-wrap gap-3">
-      <Link to={`/doctors/${appointment.doctorId}`} className={secondaryClass}>Doctor profile<Icon name="arrow" className="size-4" /></Link>
+      <Link to={`/doctors/${appointment.doctorId}`} className={secondaryClass}>{t('doctorProfile')}<Icon name="arrow" className="size-4" /></Link>
       {!appointment.cancelledAt && new Date(appointment.endsAt).getTime() > now ? (
-        <button type="button" className={secondaryClass} onClick={() => downloadAppointmentCalendar(appointment)}>
-          Add to calendar
-        </button>
+        <button type="button" className={secondaryClass} onClick={() => downloadAppointmentCalendar(appointment)}>{t('addToCalendar')}</button>
       ) : null}
       {canCancel(appointment, now) ? (
         <button
           className={dangerClass}
           onClick={() => onCancel(appointment)}
-        >
-          Cancel appointment
-        </button>
+        >{t('cancelAppointment')}</button>
       ) : null}
       </div>
     </article>

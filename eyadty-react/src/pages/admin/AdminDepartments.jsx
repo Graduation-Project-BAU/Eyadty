@@ -1,3 +1,5 @@
+import { messages, t, translate } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import { useGetDepartmentsQuery } from '../../store/api/departmentsApi'
 import {
@@ -13,6 +15,7 @@ import Icon from '../../components/common/Icon'
 import { getApiError } from '../../utility/apiError'
 import { panelClass, buttonClass, secondaryClass, dangerClass, inputClass } from '../../utility/styles'
 function AdminDepartments() {
+  useTranslation()
   const query = useGetDepartmentsQuery()
   const [editing, setEditing] = useState(null)
   const [formOpen, setFormOpen] = useState(false)
@@ -54,7 +57,7 @@ function AdminDepartments() {
       isBookingEnabled: fields.has('isBookingEnabled'),
     }
     if (!details.name || !details.description) {
-      setValidation('Name and description are required.')
+      setValidation(messages.nameAndDescriptionAreRequired)
       return
     }
     setValidation('')
@@ -65,7 +68,7 @@ function AdminDepartments() {
       setEditing(null)
       setFormOpen(false)
       form.reset()
-      setFeedback('Department saved.')
+      setFeedback(messages.departmentSaved)
     }
   }
   async function confirmDelete() {
@@ -74,42 +77,40 @@ function AdminDepartments() {
     if (!result.error) {
       if (editing?.id === removing.id) { setEditing(null); setFormOpen(false) }
       setRemoving(null)
-      setFeedback('Department deleted.')
+      setFeedback(messages.departmentDeleted)
     }
   }
   return (
     <Page
-      title="Manage departments"
-      description="Create departments and control whether they accept new bookings."
+      title={t('manageDepartments')}
+      description={t('createDepartmentsAndControlWhetherTheyAcceptNew')}
       actions={
         <>
-        <button type="button" className={buttonClass} disabled={pending} onClick={() => edit(null)}><Icon name="plus" className="size-4" />Add department</button>
+        <button type="button" className={buttonClass} disabled={pending} onClick={() => edit(null)}><Icon name="plus" className="size-4" />{t('addDepartment')}</button>
         <button
           className={secondaryClass}
           disabled={query.isFetching}
           onClick={query.refetch}
-        >
-          Refresh
-        </button>
+        >{t('refresh')}</button>
         </>
       }
     >
       {feedback ? (
         <p role="status" className="mb-6 text-primary-800">
-          {feedback}
+          {translate(feedback)}
         </p>
       ) : null}
       {formOpen ? <section ref={editor} className={`${panelClass} mb-8 scroll-mt-28`}>
-        <h2>{editing ? `Edit ${editing.name}` : 'Add department'}</h2>
+        <h2>{translate(editing ? t('edit', { value0: translate(editing.name) }) : messages.addDepartment)}</h2>
         <form
           key={editing?.id ?? 'new'}
           onSubmit={submit}
           className="mt-6 space-y-5"
         >
           <fieldset disabled={pending} className="space-y-5">
-            <legend className="sr-only">Department information</legend>
+            <legend className="sr-only">{t('departmentInformation')}</legend>
             <FormField
-              label="Department name"
+              label={t('departmentName')}
               name="name"
               required
               maxLength={100}
@@ -118,14 +119,14 @@ function AdminDepartments() {
             <FormField
               as="textarea"
               rows={3}
-              label="Description"
+              label={t('description')}
               name="description"
               required
               maxLength={200}
               defaultValue={editing?.description ?? ''}
             />
             <FormField
-              label="Accept new bookings"
+              label={t('acceptNewBookings')}
               name="isBookingEnabled"
               type="checkbox"
               defaultChecked={editing?.isBookingEnabled ?? false}
@@ -133,12 +134,12 @@ function AdminDepartments() {
           </fieldset>
           {validation || creation.error || updating.error ? (
             <p role="alert" className="text-danger">
-              {validation || getApiError(creation.error || updating.error)}
+              {translate(validation || getApiError(creation.error || updating.error))}
             </p>
           ) : null}
           <div className="flex flex-wrap gap-3">
             <button disabled={pending} className={buttonClass}>
-              {pending ? 'Saving…' : 'Save department'}
+              {translate(pending ? messages.saving : messages.saveDepartment)}
             </button>
             <>
               <button
@@ -146,37 +147,33 @@ function AdminDepartments() {
                 disabled={pending}
                 className={secondaryClass}
                 onClick={() => { setFormOpen(false); setEditing(null); setValidation('') }}
-              >
-                Cancel
-              </button>
+              >{t('cancel')}</button>
             </>
           </div>
         </form>
       </section> : null}
-      <div className="mb-6 grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_auto]"><label><span className="mb-2 block text-sm font-semibold">Search departments</span><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Department name or description" className={inputClass} /></label><label><span className="mb-2 block text-sm font-semibold">New bookings</span><select value={bookingFilter} onChange={event => setBookingFilter(event.target.value)} className={inputClass}><option value="">All departments</option><option value="enabled">Enabled</option><option value="paused">Paused</option></select></label></div>
-      {query.currentData && !query.error ? <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-sm text-muted">{departments.length} departments found</p>{search || bookingFilter ? <button type="button" className={secondaryClass} onClick={() => { setSearch(''); setBookingFilter('') }}>Clear filters</button> : null}</div> : null}
+      <div className="mb-6 grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_auto]"><label><span className="mb-2 block text-sm font-semibold">{t('searchDepartments')}</span><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={t('departmentNameOrDescription')} className={inputClass} /></label><label><span className="mb-2 block text-sm font-semibold">{t('newBookings')}</span><select value={bookingFilter} onChange={event => setBookingFilter(event.target.value)} className={inputClass}><option value="">{t('allDepartments')}</option><option value="enabled">{t('enabled')}</option><option value="paused">{t('paused')}</option></select></label></div>
+      {query.currentData && !query.error ? <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-sm text-muted">{translate(departments.length)} {t('departmentsFound')}</p>{search || bookingFilter ? <button type="button" className={secondaryClass} onClick={() => { setSearch(''); setBookingFilter('') }}>{t('clearFilters')}</button> : null}</div> : null}
       <QueryState
         query={query}
         empty={!departments.length}
-        emptyMessage={search || bookingFilter ? 'No departments match these filters.' : 'No departments have been created. Add your first department to get started.'}
+        emptyMessage={translate(search || bookingFilter ? messages.noDepartmentsMatchTheseFilters : messages.noDepartmentsHaveBeenCreatedAddYourFirst)}
       />
       <div className="grid gap-5 md:grid-cols-2">
         {!query.error &&
           departments.map((department) => (
             <article key={department.id} className={panelClass}>
-              <div className="flex flex-wrap items-start justify-between gap-3"><h2 className="text-xl font-semibold">{department.name}</h2><span className={`clinic-tag ${department.isBookingEnabled ? '' : 'bg-neutral-surface text-neutral-ink'}`}>{department.isBookingEnabled ? 'Bookings enabled' : 'Bookings paused'}</span></div>
-              <p className="mt-3 break-words">{department.description}</p>
-              <p className="mt-3 text-sm text-muted">
-                New bookings:{' '}
-                {department.isBookingEnabled ? 'Enabled' : 'Disabled'}
+              <div className="flex flex-wrap items-start justify-between gap-3"><h2 className="text-xl font-semibold">{department.name}</h2><span className={`clinic-tag ${department.isBookingEnabled ? '' : 'bg-neutral-surface text-neutral-ink'}`}>{translate(department.isBookingEnabled ? messages.bookingsEnabled : messages.bookingsPaused)}</span></div>
+              <p className="mt-3 break-words">{translate(department.description)}</p>
+              <p className="mt-3 text-sm text-muted">{t('newBookings2')}{translate(' ')}
+                {translate(department.isBookingEnabled ? messages.enabled : messages.disabled)}
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <button
                   className={secondaryClass}
                   disabled={pending}
                   onClick={() => edit(department)}
-                >
-                  Edit {department.name}
+                >{t('edit2')}{department.name}
                 </button>
                 <button
                   className={dangerClass}
@@ -185,8 +182,7 @@ function AdminDepartments() {
                     deletion.reset()
                     setRemoving(department)
                   }}
-                >
-                  Delete {department.name}
+                >{t('delete')}{department.name}
                 </button>
               </div>
             </article>
@@ -194,18 +190,15 @@ function AdminDepartments() {
       </div>
       {removing ? (
         <ConfirmDialog
-          title="Delete department?"
+          title={t('deleteDepartment')}
           pending={deletion.isLoading}
           error={deletion.error}
           onClose={() => setRemoving(null)}
           onConfirm={confirmDelete}
-          confirmLabel="Delete department"
+          confirmLabel={t('deleteDepartment2')}
         >
-          <p>{removing.name}</p>
-          <p>
-            Departments with assigned doctors or related records cannot be
-            deleted.
-          </p>
+          <p>{translate(removing.name)}</p>
+          <p>{t('departmentsWithAssignedDoctorsOrRelatedRecordsCannot')}</p>
         </ConfirmDialog>
       ) : null}
     </Page>

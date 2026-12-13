@@ -1,3 +1,5 @@
+import { messages, t, translate } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import {
   useGetDoctorProfileQuery,
@@ -12,6 +14,7 @@ import { days, slotTime } from '../../utility/clinic'
 import { getApiError } from '../../utility/apiError'
 import { panelClass, buttonClass, secondaryClass } from '../../utility/styles'
 function ProfileForm({ profile }) {
+  useTranslation()
   const [update, { isLoading, error }] = useUpdateDoctorProfileMutation()
   const [feedback, setFeedback] = useState('')
   async function submit(event) {
@@ -20,7 +23,7 @@ function ProfileForm({ profile }) {
     const fields = new FormData(event.currentTarget)
     const fullName = String(fields.get('fullName') ?? '').trim()
     if (!fullName) {
-      setFeedback('Please enter your full name.')
+      setFeedback(messages.pleaseEnterYourFullName)
       return
     }
     setFeedback('')
@@ -28,31 +31,28 @@ function ProfileForm({ profile }) {
       fullName,
       phoneNumber: String(fields.get('phoneNumber') ?? '').trim() || null,
     })
-    if (!result.error) setFeedback('Profile saved.')
+    if (!result.error) setFeedback(messages.profileSaved)
   }
   return (
     <section className={panelClass}>
-      <h2>Personal information</h2>
+      <h2>{t('personalInformation')}</h2>
       <p className="mt-3">{profile.email}</p>
       <p className="mt-2 text-muted">
-        {profile.specialty} · {profile.departmentName} ·{' '}
-        {profile.appointmentDurationMinutes} minutes per appointment
-      </p>
-      <p className="mt-2 text-sm text-muted">
-        Administrative details are managed by the clinic administrator.
-      </p>
+        {profile.specialty} · {profile.departmentName} ·{translate(' ')}
+        {translate(profile.appointmentDurationMinutes)}{t('minutesPerAppointment')}</p>
+      <p className="mt-2 text-sm text-muted">{t('administrativeDetailsAreManagedByTheClinicAdministrator')}</p>
       <form className="mt-6 space-y-5" onSubmit={submit}>
         <fieldset disabled={isLoading} className="space-y-5">
-          <legend className="sr-only">Doctor personal information</legend>
+          <legend className="sr-only">{t('doctorPersonalInformation')}</legend>
           <FormField
-            label="Full name"
+            label={t('fullName')}
             name="fullName"
             defaultValue={profile.fullName}
             maxLength={150}
             required
           />
           <FormField
-            label="Phone number"
+            label={t('phoneNumber')}
             name="phoneNumber"
             type="tel"
             defaultValue={profile.phoneNumber ?? ''}
@@ -61,23 +61,24 @@ function ProfileForm({ profile }) {
         </fieldset>
         {error ? (
           <p role="alert" className="text-danger">
-            {getApiError(error)}
+            {translate(getApiError(error))}
           </p>
         ) : null}
-        {feedback ? <p role="status">{feedback}</p> : null}
+        {feedback ? <p role="status">{translate(feedback)}</p> : null}
         <button disabled={isLoading} className={buttonClass}>
-          {isLoading ? 'Saving…' : 'Save personal information'}
+          {translate(isLoading ? messages.saving : messages.savePersonalInformation)}
         </button>
       </form>
     </section>
   )
 }
 function DoctorProfile() {
+  useTranslation()
   const query = useGetDoctorProfileQuery()
   const hours = useGetMyWorkingHoursQuery()
   return (
     <Page
-      title="My doctor profile"
+      title={t('myDoctorProfile')}
       actions={
         <button
           disabled={query.isFetching || hours.isFetching}
@@ -86,9 +87,7 @@ function DoctorProfile() {
             hours.refetch()
           }}
           className={secondaryClass}
-        >
-          Refresh
-        </button>
+        >{t('refresh')}</button>
       }
     >
       <QueryState query={query} />
@@ -96,15 +95,12 @@ function DoctorProfile() {
         <div className="space-y-6">
           <ProfileForm key={query.currentData.id} profile={query.currentData} />
           <section className={panelClass}>
-            <h2>My working hours</h2>
-            <p className="mt-3 text-muted">
-              Clinic time (Asia/Amman). Ask the administrator to change your
-              schedule.
-            </p>
+            <h2>{t('myWorkingHours')}</h2>
+            <p className="mt-3 text-muted">{t('clinicTimeAsiaAmmanAskTheAdministratorTo')}</p>
             <QueryState
               query={hours}
               empty={!hours.currentData?.length}
-              emptyMessage="No working periods configured."
+              emptyMessage={t('noWorkingPeriodsConfigured')}
             />
             <ul className="mt-4 divide-y divide-line">
               {!hours.error &&
@@ -113,9 +109,9 @@ function DoctorProfile() {
                     key={index}
                     className="flex flex-wrap justify-between gap-3 py-3"
                   >
-                    <span>{days[period.dayOfWeek]}</span>
+                    <span>{translate(days[period.dayOfWeek])}</span>
                     <span>
-                      {slotTime(period.startTime)}–{slotTime(period.endTime)}
+                      {translate(slotTime(period.startTime))}–{translate(slotTime(period.endTime))}
                     </span>
                   </li>
                 ))}

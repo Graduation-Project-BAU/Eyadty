@@ -1,11 +1,15 @@
+import { getLocale } from '../../i18n/index.js'
+import { t, translate, messages } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import { useGetDepartmentsQuery } from '../../store/api/departmentsApi'
 import { useGetDoctorsQuery } from '../../store/api/doctorsApi'
 
 const reducedMotion = '(prefers-reduced-motion: reduce)'
-const number = new Intl.NumberFormat('en')
+const number = { format: value => new Intl.NumberFormat(getLocale()).format(value) }
 
 function CountUpStats({ stats }) {
+  useTranslation()
   const section = useRef(null)
   const [progress, setProgress] = useState(() =>
     window.matchMedia(reducedMotion).matches || !('IntersectionObserver' in window) ? 1 : 0,
@@ -48,14 +52,14 @@ function CountUpStats({ stats }) {
   }, [])
 
   return (
-    <section ref={section} aria-label="Eyadty at a glance" className="rounded-panel border border-line bg-surface px-4 py-4 sm:px-6">
+    <section ref={section} aria-label={t('eyadtyAtAGlance')} className="rounded-panel border border-line bg-surface px-4 py-4 sm:px-6">
       <dl className="flex flex-wrap items-center gap-x-8 gap-y-3 sm:gap-x-12">
         {stats.map(({ label, value }) => (
-          <div key={label} data-home-reveal={label === 'Departments' ? '0' : '1'} className="flex items-baseline gap-2.5">
-            <dt className="order-2 text-sm font-medium text-muted">{label}</dt>
+          <div key={label} data-home-reveal={label === "Departments" ? '0' : '1'} className="flex items-baseline gap-2.5">
+            <dt className="order-2 text-sm font-medium text-muted">{translate(label)}</dt>
             <dd className="order-1 text-2xl font-bold tabular-nums leading-none text-primary-800 sm:text-3xl">
-              <span aria-hidden="true">{number.format(Math.round(value * progress))}</span>
-              <span className="sr-only">{number.format(value)}</span>
+              <span aria-hidden="true">{translate(number.format(Math.round(value * progress)))}</span>
+              <span className="sr-only">{translate(number.format(value))}</span>
             </dd>
           </div>
         ))}
@@ -65,11 +69,12 @@ function CountUpStats({ stats }) {
 }
 
 export default function HomeStats() {
+  useTranslation()
   const departments = useGetDepartmentsQuery()
   const doctors = useGetDoctorsQuery()
   const stats = [
-    { label: 'Departments', value: departments.isError ? 0 : departments.currentData?.length ?? 0 },
-    { label: 'Active doctors', value: doctors.isError ? 0 : doctors.currentData?.filter(doctor => doctor.isActive).length ?? 0 },
+    { label: messages.departments, value: departments.isError ? 0 : departments.currentData?.length ?? 0 },
+    { label: messages.activeDoctors, value: doctors.isError ? 0 : doctors.currentData?.filter(doctor => doctor.isActive).length ?? 0 },
   ].filter(stat => stat.value > 0)
 
   return stats.length > 0 ? <CountUpStats stats={stats} /> : null

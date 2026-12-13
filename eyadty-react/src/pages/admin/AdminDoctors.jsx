@@ -1,3 +1,5 @@
+import { messages, t, translate } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useGetDoctorsQuery } from '../../store/api/doctorsApi'
@@ -23,6 +25,7 @@ import {
   dangerClass,
 } from '../../utility/styles'
 function AdminDoctors() {
+  useTranslation()
   const query = useGetDoctorsQuery()
   const departments = useGetDepartmentsQuery()
   const [editing, setEditing] = useState(undefined)
@@ -60,7 +63,7 @@ function AdminDoctors() {
       id: doctor.id,
       isBookingEnabled: !doctor.isBookingEnabled,
     })
-    if (!result.error) setFeedback('Doctor booking status updated.')
+    if (!result.error) setFeedback(messages.doctorBookingStatusUpdated)
   }
   async function confirmRetirement() {
     if (!retiring || retirement.isLoading) return
@@ -69,14 +72,14 @@ function AdminDoctors() {
       if (editing?.id === retiring.id) setEditing(undefined)
       setRetiring(null)
       setFeedback(
-        'Doctor account and profile permanently deleted.',
+        messages.doctorAccountAndProfilePermanentlyDeleted,
       )
     }
   }
   return (
     <Page
-      title="Manage doctors"
-      description="Manage medical staff, booking status, and working periods."
+      title={t('manageDoctors')}
+      description={t('manageMedicalStaffBookingStatusAndWorkingPeriods')}
       actions={
         <button
           className={buttonClass}
@@ -85,33 +88,28 @@ function AdminDoctors() {
             setFeedback('')
           }}
         >
-          <Icon name="plus" className="size-4" />Add doctor
-        </button>
+          <Icon name="plus" className="size-4" />{t('addDoctor')}</button>
       }
     >
       {feedback ? (
         <p role="status" className="mb-5 text-primary-800">
-          {feedback}
+          {translate(feedback)}
         </p>
       ) : null}
       {createdEmail ? (
         <div className="mb-6 space-y-3 rounded-control border border-line p-5">
-          <p>New doctor email: {createdEmail}</p>
+          <p>{t('newDoctorEmail')} {translate(createdEmail)}</p>
           <button
             className={secondaryClass}
             disabled={confirmation.isLoading}
             onClick={() => sendConfirmation(createdEmail)}
-          >
-            Send email confirmation code
-          </button>
+          >{t('sendEmailConfirmationCode')}</button>
           {confirmation.isSuccess ? (
-            <p role="status">
-              If eligible, a confirmation code will be sent to the doctor.
-            </p>
+            <p role="status">{t('ifEligibleAConfirmationCodeWillBeSent')}</p>
           ) : null}
           {confirmation.error ? (
             <p role="alert" className="text-danger">
-              {getApiError(confirmation.error)}
+              {translate(getApiError(confirmation.error))}
             </p>
           ) : null}
         </div>
@@ -121,7 +119,7 @@ function AdminDoctors() {
           <QueryState
             query={departments}
             empty={!departments.currentData?.length}
-            emptyMessage="Create a department before adding doctors."
+            emptyMessage={t('createADepartmentBeforeAddingDoctors')}
           />
           {departments.currentData?.length && !departments.error ? (
             <DoctorForm
@@ -137,15 +135,13 @@ function AdminDoctors() {
               }}
             />
           ) : (
-            <Link to="/admin/departments" className={secondaryClass}>
-              Manage departments
-            </Link>
+            <Link to="/admin/departments" className={secondaryClass}>{t('manageDepartments')}</Link>
           )}
         </div>
       ) : null}
       <div className="mb-6 flex flex-wrap items-end gap-4">
         <label className="block max-w-xl flex-1">
-          <span className="mb-2 block font-semibold">Search doctors</span>
+          <span className="mb-2 block font-semibold">{t('searchDoctors')}</span>
           <input
             type="search"
             value={search}
@@ -157,53 +153,45 @@ function AdminDoctors() {
           className={secondaryClass}
           disabled={query.isFetching}
           onClick={query.refetch}
-        >
-          Refresh
-        </button>
+        >{t('refresh')}</button>
       </div>
       <div className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <label><span className="mb-2 block text-sm font-semibold">Department</span><select value={departmentId} onChange={event => { setDepartmentId(event.target.value); setPage(1) }} className={inputClass}><option value="">All departments</option>{departments.currentData?.map(department => <option key={department.id} value={department.id}>{department.name}</option>)}</select></label>
-        <label><span className="mb-2 block text-sm font-semibold">Account status</span><select value={accountStatus} onChange={event => { setAccountStatus(event.target.value); setPage(1) }} className={inputClass}><option value="">All accounts</option><option value="active">Active</option><option value="disabled">Disabled</option></select></label>
-        <label><span className="mb-2 block text-sm font-semibold">Booking availability</span><select value={availability} onChange={event => { setAvailability(event.target.value); setPage(1) }} className={inputClass}><option value="">All availability</option><option value="available">Available</option><option value="paused">Unavailable</option></select></label>
+        <label><span className="mb-2 block text-sm font-semibold">{t('department')}</span><select value={departmentId} onChange={event => { setDepartmentId(event.target.value); setPage(1) }} className={inputClass}><option value="">{t('allDepartments')}</option>{departments.currentData?.map(department => <option key={department.id} value={department.id}>{department.name}</option>)}</select></label>
+        <label><span className="mb-2 block text-sm font-semibold">{t('accountStatus')}</span><select value={accountStatus} onChange={event => { setAccountStatus(event.target.value); setPage(1) }} className={inputClass}><option value="">{t('allAccounts')}</option><option value="active">{t('active')}</option><option value="disabled">{t('disabled')}</option></select></label>
+        <label><span className="mb-2 block text-sm font-semibold">{t('bookingAvailability')}</span><select value={availability} onChange={event => { setAvailability(event.target.value); setPage(1) }} className={inputClass}><option value="">{t('allAvailability')}</option><option value="available">{t('available')}</option><option value="paused">{t('unavailable')}</option></select></label>
       </div>
-      {query.currentData && !query.error ? <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-sm text-muted">{doctors.length} doctors found</p>{search || departmentId || accountStatus || availability ? <button type="button" className={secondaryClass} onClick={() => { setSearch(''); setDepartmentId(''); setAccountStatus(''); setAvailability(''); setPage(1) }}>Clear filters</button> : null}</div> : null}
+      {query.currentData && !query.error ? <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><p role="status" className="text-sm text-muted">{translate(doctors.length)} {t('doctorsFound')}</p>{search || departmentId || accountStatus || availability ? <button type="button" className={secondaryClass} onClick={() => { setSearch(''); setDepartmentId(''); setAccountStatus(''); setAvailability(''); setPage(1) }}>{t('clearFilters')}</button> : null}</div> : null}
       {toggling.error ? (
         <p role="alert" className="mb-5 text-danger">
-          {getApiError(toggling.error)}
+          {translate(getApiError(toggling.error))}
         </p>
       ) : null}
       <QueryState
         query={query}
         empty={!doctors.length}
-        emptyMessage="No doctors found."
+        emptyMessage={t('noDoctorsFound')}
       />
       <div className="space-y-5">
         {!query.error &&
           doctors.slice((currentPage - 1) * pageSize, currentPage * pageSize).map((doctor) => (
             <article key={doctor.id} className={panelClass}>
-              <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">{doctor.fullName}</h2><span className={`clinic-tag ${doctor.isActive ? '' : 'bg-neutral-surface text-neutral-ink'}`}>{doctor.isActive ? 'Active account' : 'Disabled account'}</span></div>
+              <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">{doctor.fullName}</h2><span className={`clinic-tag ${doctor.isActive ? '' : 'bg-neutral-surface text-neutral-ink'}`}>{translate(doctor.isActive ? messages.activeAccount : messages.disabledAccount)}</span></div>
               <p className="mt-2">
                 {doctor.specialty} · {doctor.departmentName}
               </p>
-              <p className="mt-3 text-sm text-muted">
-                Account: {doctor.isActive ? 'Active' : 'Disabled'} · Doctor
-                bookings: {doctor.isBookingEnabled ? 'Enabled' : 'Disabled'} ·
-                Department bookings:{' '}
-                {doctor.departmentBookingEnabled ? 'Enabled' : 'Disabled'}
+              <p className="mt-3 text-sm text-muted">{t('account3')}{translate(doctor.isActive ? messages.active : messages.disabled)}{t('doctorBookings')}{translate(doctor.isBookingEnabled ? messages.enabled : messages.disabled)}{t('departmentBookings')}{translate(' ')}
+                {translate(doctor.departmentBookingEnabled ? messages.enabled : messages.disabled)}
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <button
                   className={secondaryClass}
                   onClick={() => setEditing(doctor)}
-                >
-                  Edit {doctor.fullName}
+                >{t('edit2')}{doctor.fullName}
                 </button>
                 <Link
                   className={secondaryClass}
                   to={`/admin/doctors/${doctor.id}/working-hours`}
-                >
-                  Working hours
-                </Link>
+                >{t('workingHours')}</Link>
                 <button
                   className={secondaryClass}
                   disabled={
@@ -211,9 +199,9 @@ function AdminDoctors() {
                   }
                   onClick={() => setBooking(doctor)}
                 >
-                  {doctor.isBookingEnabled
-                    ? 'Disable bookings'
-                    : 'Enable bookings'}
+                  {translate(doctor.isBookingEnabled
+                    ? messages.disableBookings
+                    : messages.enableBookings)}
                 </button>
                 <button
                   type="button"
@@ -224,34 +212,28 @@ function AdminDoctors() {
                     setFeedback('')
                     setRetiring(doctor)
                   }}
-                >
-                  Delete doctor account
-                </button>
+                >{t('deleteDoctorAccount')}</button>
               </div>
-              {!doctor.isActive ? <p className="mt-4 text-sm text-muted">To reactivate this doctor’s account, open <Link to="/admin/users" className="font-semibold text-primary-700 underline">Accounts</Link>.</p> : null}
+              {!doctor.isActive ? <p className="mt-4 text-sm text-muted">{t('toReactivateThisDoctorsAccountOpen')} <Link to="/admin/users" className="font-semibold text-primary-700 underline">{t('accounts')}</Link>.</p> : null}
             </article>
           ))}
       </div>
       {!query.error && doctors.length > pageSize ? <Pagination page={currentPage} pageSize={pageSize} totalCount={doctors.length} onChange={setPage} disabled={query.isFetching} /> : null}
       {retiring ? (
         <ConfirmDialog
-          title="Delete this doctor account?"
+          title={t('deleteThisDoctorAccount')}
           pending={retirement.isLoading}
           error={retirement.error}
-          errorFallback={retirement.error?.status === 403
-            ? 'You do not have permission to delete this doctor account.'
-            : 'The doctor account could not be deleted. Please try again.'}
+          errorFallback={translate(retirement.error?.status === 403
+            ? messages.youDoNotHavePermissionToDeleteThis
+            : messages.theDoctorAccountCouldNotBeDeletedPlease)}
           onConfirm={confirmRetirement}
           onClose={() => setRetiring(null)}
-          confirmLabel="Delete doctor account"
+          confirmLabel={t('deleteDoctorAccount')}
           confirmClassName={dangerClass}
         >
-          <p className="font-semibold">{retiring.fullName}</p>
-          <p>
-            This permanently deletes the doctor’s sign-in account, profile, and
-            working hours. This cannot be undone. Accounts with appointments or
-            clinical records cannot be deleted; disable them from Accounts instead.
-          </p>
+          <p className="font-semibold">{translate(retiring.fullName)}</p>
+          <p>{t('thisPermanentlyDeletesTheDoctorsSignInAccount')}</p>
         </ConfirmDialog>
       ) : null}
     </Page>

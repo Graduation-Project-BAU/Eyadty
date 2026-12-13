@@ -1,3 +1,5 @@
+import { messages, translate, t } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import {
   useCreatePrescriptionMutation,
@@ -8,6 +10,7 @@ import { getApiError } from '../../utility/apiError'
 import { panelClass, buttonClass, secondaryClass } from '../../utility/styles'
 const medicationRows = prescription => (prescription?.items ?? [{}]).map((item, index) => ({ ...item, key: item.id != null ? `medication-${item.id}` : `new-${index}` }))
 function PrescriptionEditor({ visitId, prescription, onSaved, onDirtyChange }) {
+  useTranslation()
   const [sourcePrescription, setSourcePrescription] = useState(prescription)
   const [dirty, setDirty] = useState(false)
   const [revision, setRevision] = useState(0)
@@ -59,11 +62,11 @@ function PrescriptionEditor({ visitId, prescription, onSaved, onDirtyChange }) {
           !item.duration,
       )
     ) {
-      setValidation('Complete the required fields for every medication.')
+      setValidation(messages.completeTheRequiredFieldsForEveryMedication)
       return
     }
     if (items.some((item) => (item.quantity != null) !== Boolean(item.unit))) {
-      setValidation('Quantity and unit must be entered together.')
+      setValidation(messages.quantityAndUnitMustBeEnteredTogether)
       return
     }
     setValidation('')
@@ -72,38 +75,37 @@ function PrescriptionEditor({ visitId, prescription, onSaved, onDirtyChange }) {
       : create({ visitId, items }))
     if (!result.error) {
       setDirty(false)
-      onSaved('Prescription saved.')
+      onSaved(messages.prescriptionSaved)
     }
   }
   return (
     <section className={panelClass}>
       <h2>
-        {sourcePrescription
-          ? `Edit prescription #${sourcePrescription.id}`
-          : 'Create prescription'}
+        {translate(sourcePrescription
+          ? t('editPrescription', { value0: translate(sourcePrescription.id) })
+          : messages.createPrescription)}
       </h2>
-      {dirty && serverChanged ? <p role="alert" className="mt-4 text-danger">This prescription was updated while you were editing. Load the latest version before saving.</p> : null}
+      {dirty && serverChanged ? <p role="alert" className="mt-4 text-danger">{t('thisPrescriptionWasUpdatedWhileYouWereEditing')}</p> : null}
       <form key={`${revision}:${JSON.stringify(sourcePrescription)}`} onSubmit={submit} onChange={() => setDirty(true)} className="mt-6 space-y-6">
         <fieldset disabled={pending} className="min-w-0 space-y-6">
-          <legend className="sr-only">Medication items</legend>
+          <legend className="sr-only">{t('medicationItems')}</legend>
           {rows.map((row, index) => (
             <fieldset
               key={row.key}
               className="min-w-0 rounded-control border border-line p-4"
             >
-              <legend className="px-2 font-semibold">
-                Medication {index + 1}
+              <legend className="px-2 font-semibold">{t('medication')}{translate(index + 1)}
               </legend>
               <div className="grid gap-4 md:grid-cols-2">
                 {[
-                  ['medicationName', 'Medication name', 200],
-                  ['dose', 'Dose', 200],
-                  ['frequency', 'Frequency', 200],
-                  ['duration', 'Duration', 100],
+                  ['medicationName', messages.medicationName, 200],
+                  ['dose', messages.dose, 200],
+                  ['frequency', messages.frequency, 200],
+                  ['duration', messages.duration, 100],
                 ].map(([name, label, max]) => (
                   <FormField
                     key={name}
-                    label={`${label} (${index + 1})`}
+                    label={t('indexedLabel', { label: translate(label), index: index + 1 })}
                     name={`${row.key}-${name}`}
                     defaultValue={row[name] ?? ''}
                     maxLength={max}
@@ -111,7 +113,7 @@ function PrescriptionEditor({ visitId, prescription, onSaved, onDirtyChange }) {
                   />
                 ))}
                 <FormField
-                  label={`Quantity (${index + 1})`}
+                  label={t('quantity', { value0: translate(index + 1) })}
                   name={`${row.key}-quantity`}
                   type="number"
                   min="0.01"
@@ -119,7 +121,7 @@ function PrescriptionEditor({ visitId, prescription, onSaved, onDirtyChange }) {
                   defaultValue={row.quantity ?? ''}
                 />
                 <FormField
-                  label={`Unit (${index + 1})`}
+                  label={t('unit', { value0: translate(index + 1) })}
                   name={`${row.key}-unit`}
                   maxLength={50}
                   defaultValue={row.unit ?? ''}
@@ -127,7 +129,7 @@ function PrescriptionEditor({ visitId, prescription, onSaved, onDirtyChange }) {
                 <FormField
                   as="textarea"
                   rows={2}
-                  label={`Medication instructions (${index + 1})`}
+                  label={t('medicationInstructions', { value0: translate(index + 1) })}
                   name={`${row.key}-instructions`}
                   maxLength={1000}
                   defaultValue={row.instructions ?? ''}
@@ -143,8 +145,7 @@ function PrescriptionEditor({ visitId, prescription, onSaved, onDirtyChange }) {
                     previous.filter((item) => item.key !== row.key),
                   )
                 }}
-              >
-                Remove medication {index + 1}
+              >{t('removeMedication')}{translate(index + 1)}
               </button>
             </fieldset>
           ))}
@@ -155,21 +156,19 @@ function PrescriptionEditor({ visitId, prescription, onSaved, onDirtyChange }) {
               setDirty(true)
               setRows((previous) => [...previous, { key: crypto.randomUUID() }])
             }}
-          >
-            Add medication
-          </button>
+          >{t('addMedication')}</button>
         </fieldset>
         {validation || error ? (
           <p role="alert" className="text-danger">
-            {validation || getApiError(error)}
+            {translate(validation || getApiError(error))}
           </p>
         ) : null}
-        {dirty ? <p role="status" className="text-sm text-muted">You have unsaved prescription changes.</p> : null}
+        {dirty ? <p role="status" className="text-sm text-muted">{t('youHaveUnsavedPrescriptionChanges')}</p> : null}
         <div className="flex flex-wrap gap-3">
         <button disabled={pending || serverChanged} className={buttonClass}>
-          {pending ? 'Saving…' : 'Save prescription'}
+          {translate(pending ? messages.saving : messages.savePrescription)}
         </button>
-        {dirty ? <button type="button" disabled={pending} onClick={discard} className={secondaryClass}>{serverChanged ? 'Discard changes and load latest' : 'Discard changes'}</button> : null}
+        {dirty ? <button type="button" disabled={pending} onClick={discard} className={secondaryClass}>{translate(serverChanged ? messages.discardChangesAndLoadLatest : messages.discardChanges)}</button> : null}
         </div>
       </form>
     </section>

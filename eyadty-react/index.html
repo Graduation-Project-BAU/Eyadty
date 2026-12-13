@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -14,6 +14,10 @@
           savedTheme = localStorage.getItem('eyadty.theme')
         } catch {}
         const root = document.documentElement
+        let language = 'en'
+        try { if (localStorage.getItem('eyadty.language') === 'ar') language = 'ar' } catch {}
+        root.lang = language
+        root.dir = language === 'ar' ? 'rtl' : 'ltr'
         if (savedTheme === 'dark' || savedTheme === 'light') {
           root.dataset.theme = savedTheme
           root.dataset.themePreference = 'manual'

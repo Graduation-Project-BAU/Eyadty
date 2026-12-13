@@ -1,3 +1,5 @@
+import { t } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import consultationLarge from '../../assets/home/consultation-1440.webp'
@@ -12,6 +14,7 @@ import { ROUTES } from '../../utility/constants'
 import './Home.css'
 
 function Home() {
+  useTranslation()
   const home = useRef(null)
 
   useEffect(() => {
@@ -56,23 +59,16 @@ function Home() {
     <div ref={home} className="clinic-home space-y-9 sm:space-y-11">
       <section aria-labelledby="home-heading" className="grid items-center gap-5 md:grid-cols-2 md:gap-7 lg:gap-12">
         <div>
-          <h1 data-home-reveal id="home-heading" className="text-[clamp(2.5rem,4.8vw,4.25rem)] leading-[1.08] tracking-[-0.045em]">
-            Your health.<br />
-            <span className="text-primary-700">A simpler journey.</span>
+          <h1 data-home-reveal id="home-heading" className="text-[clamp(2.5rem,4.8vw,4.25rem)] leading-[1.08] tracking-[-0.045em]">{t('yourHealth')}<br />
+            <span className="text-primary-700">{t('aSimplerJourney')}</span>
           </h1>
-          <p data-home-reveal="1" className="mt-4 max-w-md text-base leading-relaxed text-muted lg:text-lg">
-            Find a doctor, choose an appointment time, and keep your visits and prescriptions together.
-          </p>
+          <p data-home-reveal="1" className="mt-4 max-w-md text-base leading-relaxed text-muted lg:text-lg">{t('findADoctorChooseAnAppointmentTimeAnd')}</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link data-home-reveal="2" to={ROUTES.DOCTORS} className="home-interactive inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-action px-4 py-2 text-sm font-semibold text-on-action hover:bg-action-hover sm:px-5">
-              <Icon name="calendar" className="size-4" />
-              Book an appointment
-              <Icon name="arrow" className="size-4" />
+              <Icon name="calendar" className="size-4" />{t('bookAnAppointment')}<Icon name="arrow" className="size-4" />
             </Link>
             <Link data-home-reveal="3" to={ROUTES.DEPARTMENTS} className="home-interactive inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-control-border bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-primary-50 sm:px-5">
-              <Icon name="grid" className="size-4" />
-              Explore departments
-            </Link>
+              <Icon name="grid" className="size-4" />{t('exploreDepartments')}</Link>
           </div>
         </div>
         <img
@@ -82,7 +78,7 @@ function Home() {
           sizes="(min-width: 1280px) 590px, (min-width: 768px) 47vw, calc(100vw - 40px)"
           width="1440"
           height="960"
-          alt="A doctor checking a patient with a pulse oximeter in an examination room"
+          alt={t('heroAlt')}
           className="aspect-video w-full rounded-panel border border-line object-cover object-[50%_48%] md:aspect-[5/3] lg:aspect-video"
           fetchPriority="high"
         />
@@ -95,11 +91,11 @@ function Home() {
       <HomeFaq />
       <section aria-labelledby="home-booking-heading" className="flex flex-wrap items-center justify-between gap-4 rounded-panel border border-line bg-mint px-5 py-6 sm:px-8 sm:py-8">
         <div>
-          <h2 data-home-reveal id="home-booking-heading" className="text-2xl sm:text-3xl">Ready to book a visit?</h2>
-          <p data-home-reveal="1" className="mt-2 text-muted">Find a doctor and choose an available appointment time.</p>
+          <h2 data-home-reveal id="home-booking-heading" className="text-2xl sm:text-3xl">{t('readyToBookAVisit')}</h2>
+          <p data-home-reveal="1" className="mt-2 text-muted">{t('findADoctorAndChooseAnAvailableAppointment')}</p>
         </div>
         <Link data-home-reveal="2" to={ROUTES.DOCTORS} className="home-interactive inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-action px-5 py-2.5 text-sm font-semibold text-on-action hover:bg-action-hover">
-          <Icon name="calendar" className="size-4" /> Book an appointment <Icon name="arrow" className="size-4" />
+          <Icon name="calendar" className="size-4" /> {t('bookAnAppointment')} <Icon name="arrow" className="size-4" />
         </Link>
       </section>
     </div>

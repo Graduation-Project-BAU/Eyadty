@@ -1,3 +1,4 @@
+import { t, translate } from '../i18n/index.js'
 const escapeText = value => String(value ?? '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;')
 const timestamp = value => new Date(value).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
 
@@ -24,8 +25,8 @@ export function downloadAppointmentCalendar(appointment) {
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Eyadty//Appointments//EN', 'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT', `UID:appointment-${appointment.id}@eyadty.invalid`,
     `DTSTAMP:${timestamp(Date.now())}`, `DTSTART:${timestamp(appointment.startsAt)}`, `DTEND:${timestamp(appointment.endsAt)}`,
-    `SUMMARY:${escapeText(`Appointment with ${appointment.doctorName}`)}`,
-    `DESCRIPTION:${escapeText(`${appointment.departmentName}\nAppointment #${appointment.id}\nCheck Eyadty for the latest appointment status.`)}`,
+    `SUMMARY:${escapeText(t('appointmentWith', { value0: translate(appointment.doctorName) }))}`,
+    `DESCRIPTION:${escapeText(t('appointmentCheckEyadtyForTheLatestAppointmentStatus', { value0: translate(appointment.departmentName), value1: translate(appointment.id) }))}`,
     'END:VEVENT', 'END:VCALENDAR',
   ].map(foldLine).join('\r\n') + '\r\n'
   const url = URL.createObjectURL(new Blob([contents], { type: 'text/calendar;charset=utf-8' }))

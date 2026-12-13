@@ -1,3 +1,5 @@
+import { t, translate } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import ConfirmDialog from '../common/ConfirmDialog'
 import { formatDateTime } from '../../utility/clinic'
 function CancelAppointmentModal({
@@ -7,19 +9,20 @@ function CancelAppointmentModal({
   onClose,
   onConfirm,
 }) {
+  useTranslation()
   return (
     <ConfirmDialog
-      title="Cancel this appointment?"
+      title={t('cancelThisAppointment')}
       pending={pending}
       error={error}
       onClose={onClose}
       onConfirm={onConfirm}
-      confirmLabel="Cancel appointment"
+      confirmLabel={t('cancelAppointment')}
     >
-      <p className="font-semibold">{appointment.doctorName}</p>
-      <p>{appointment.departmentName}</p>
-      <p>{formatDateTime(appointment.startsAt)}</p>
-      <p>This cancels the saved appointment and releases its time slot.</p>
+      <p className="font-semibold">{translate(appointment.doctorName)}</p>
+      <p>{translate(appointment.departmentName)}</p>
+      <p>{translate(formatDateTime(appointment.startsAt))}</p>
+      <p>{t('thisCancelsTheSavedAppointmentAndReleasesIts')}</p>
     </ConfirmDialog>
   )
 }

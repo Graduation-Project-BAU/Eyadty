@@ -1,3 +1,5 @@
+import { messages, t, translate } from '../../i18n/index.js'
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -12,6 +14,7 @@ import { secondaryClass, inputClass } from '../../utility/styles'
 import Pagination from '../../components/common/Pagination'
 import useNow from '../../hooks/useNow'
 function MyAppointments() {
+  useTranslation()
   const now = useNow()
   const [filter, setFilter] = useState('')
   const [search, setSearch] = useState('')
@@ -26,7 +29,7 @@ function MyAppointments() {
     const result = await cancel(selected.id)
     if (!result.error) {
       setSelected(null)
-      setFeedback('Your appointment was cancelled.')
+      setFeedback(messages.yourAppointmentWasCancelled)
     }
   }
   const appointments = (query.currentData ?? []).filter(appointment =>
@@ -36,59 +39,55 @@ function MyAppointments() {
   const currentPage = Math.min(page, Math.max(1, Math.ceil(appointments.length / pageSize)))
   return (
     <Page
-      title="My appointments"
-      description="Your saved appointments, shown in clinic time (Asia/Amman)."
+      title={t('myAppointments')}
+      description={t('yourSavedAppointmentsShownInClinicTimeAsia')}
       actions={
-        <Link className={secondaryClass} to="/doctors">
-          Find a doctor
-        </Link>
+        <Link className={secondaryClass} to="/doctors">{t('findADoctor')}</Link>
       }
     >
       <div className="mb-6 flex flex-wrap items-end gap-4">
         <label className="block">
-          <span className="mb-2 block font-semibold">Filter appointments</span>
+          <span className="mb-2 block font-semibold">{t('filterAppointments')}</span>
           <select
             value={filter}
             onChange={(event) => { setFilter(event.target.value); setSort(event.target.value === 'upcoming' ? 'oldest' : 'newest'); setPage(1) }}
             className={inputClass}
           >
-            <option value="">All appointments</option>
-            <option value="upcoming">Upcoming</option>
-            <option value="past">Past</option>
-            <option value="cancelled">Cancelled</option>
+            <option value="">{t('allAppointments')}</option>
+            <option value="upcoming">{t('upcoming')}</option>
+            <option value="past">{t('past')}</option>
+            <option value="cancelled">{t('cancelled')}</option>
           </select>
         </label>
         <label className="block min-w-0 flex-1 sm:min-w-64">
-          <span className="mb-2 block font-semibold">Search appointments</span>
-          <input type="search" value={search} onChange={event => { setSearch(event.target.value); setPage(1) }} placeholder="Doctor, department, or appointment number" className={inputClass} />
+          <span className="mb-2 block font-semibold">{t('searchAppointments')}</span>
+          <input type="search" value={search} onChange={event => { setSearch(event.target.value); setPage(1) }} placeholder={t('doctorDepartmentOrAppointmentNumber')} className={inputClass} />
         </label>
         <label>
-          <span className="mb-2 block font-semibold">Sort by date</span>
+          <span className="mb-2 block font-semibold">{t('sortByDate')}</span>
           <select value={sort} onChange={event => { setSort(event.target.value); setPage(1) }} className={inputClass}>
-            <option value="newest">Latest first</option>
-            <option value="oldest">Earliest first</option>
+            <option value="newest">{t('latestFirst')}</option>
+            <option value="oldest">{t('earliestFirst')}</option>
           </select>
         </label>
         <button
           className={secondaryClass}
           disabled={query.isFetching}
           onClick={query.refetch}
-        >
-          Refresh
-        </button>
+        >{t('refresh')}</button>
       </div>
-      {query.currentData && !query.error ? <p role="status" className="mb-5 text-sm text-muted">{appointments.length} appointments found</p> : null}
-      <p className="mb-5 text-sm leading-relaxed text-muted">Calendar downloads are a copy of your appointment. Check Eyadty for changes or cancellations.</p>
-      {search || filter ? <button type="button" className={`${secondaryClass} mb-5`} onClick={() => { setSearch(''); setFilter(''); setPage(1) }}>Clear filters</button> : null}
+      {query.currentData && !query.error ? <p role="status" className="mb-5 text-sm text-muted">{translate(appointments.length)} {t('appointmentsFound')}</p> : null}
+      <p className="mb-5 text-sm leading-relaxed text-muted">{t('calendarDownloadsAreACopyOfYourAppointment')}</p>
+      {search || filter ? <button type="button" className={`${secondaryClass} mb-5`} onClick={() => { setSearch(''); setFilter(''); setPage(1) }}>{t('clearFilters')}</button> : null}
       {feedback ? (
         <p role="status" className="mb-6 text-primary-800">
-          {feedback}
+          {translate(feedback)}
         </p>
       ) : null}
       <QueryState
         query={query}
         empty={!appointments.length}
-        emptyMessage="No appointments found for this filter."
+        emptyMessage={t('noAppointmentsFoundForThisFilter')}
       />
       <div className="space-y-5">
         {!query.error &&
