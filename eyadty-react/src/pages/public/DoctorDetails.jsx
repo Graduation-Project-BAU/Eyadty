@@ -1,3 +1,4 @@
+import DateInput from '../../components/common/DateInput'
 import { messages, t, translate } from '../../i18n/index.js'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
@@ -128,7 +129,7 @@ function DoctorDetailsContent() {
               {translate(doctor.bio ||
                 messages.contactTheClinicForMoreInformationAboutThis)}
             </p>
-            <p className="mt-4">{t('appointmentDuration')}{translate(doctor.appointmentDurationMinutes)}{t('minutePlural')}</p>
+            <p className="mt-4">{t('appointmentDuration')}{' '}{doctor.appointmentDurationMinutes}{' '}{t('minutePlural')}</p>
             <p className="mt-3 font-semibold text-primary-800">
               {translate(bookingEnabled(doctor)
                 ? messages.availableForBooking
@@ -163,8 +164,7 @@ function DoctorDetailsContent() {
             <>
               <label className="mt-6 block">
                 <span className="mb-2 block font-semibold">{t('appointmentDate')}</span>
-                <input
-                  type="date"
+                <DateInput
                   required
                   min={today}
                   value={date}
