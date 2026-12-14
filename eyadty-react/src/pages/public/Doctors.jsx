@@ -1,4 +1,4 @@
-import { messages, t, translate } from '../../i18n/index.js'
+import { messages, t, translate, matchesClinicSearch } from '../../i18n/index.js'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { useGetDoctorsQuery } from '../../store/api/doctorsApi'
@@ -25,7 +25,7 @@ function Doctors() {
   const doctors = allDoctors.filter(doctor =>
     (!department || String(doctor.departmentId) === department) &&
     (!availableOnly || bookingEnabled(doctor)) &&
-    `${doctor.fullName} ${doctor.specialty} ${doctor.departmentName}`.toLowerCase().includes(search.trim().toLowerCase()),
+    matchesClinicSearch(search, doctor.fullName, doctor.specialty, doctor.departmentName),
   ).sort((a, b) => (sort === 'available' ? Number(bookingEnabled(b)) - Number(bookingEnabled(a)) : 0) || a.fullName.localeCompare(b.fullName))
   const pageSize = 12
   const requestedPage = Number(params.get('page'))
@@ -80,7 +80,7 @@ function Doctors() {
           <button type="button" className={secondaryClass} onClick={query.refetch} disabled={query.isFetching}>{t('refresh')}</button>
         </div>
       </div>
-      {query.currentData && !query.error ? <p role="status" className="mt-4 text-sm text-muted">{translate(departmentName ? `${departmentName} · ` : '')}{translate(doctors.length)} {translate(doctors.length === 1 ? messages.doctorSingular : messages.doctorPlural)} {t('found')}</p> : null}
+      {query.currentData && !query.error ? <p role="status" className="mt-4 text-sm text-muted">{departmentName ? `${translate(departmentName)} · ` : ''}{translate(doctors.length)} {translate(doctors.length === 1 ? messages.doctorSingular : messages.doctorPlural)} {t('found')}</p> : null}
       <QueryState
         query={query}
         empty={!doctors.length}
