@@ -38,7 +38,7 @@ function ProfileForm({ profile }) {
       <h2>{t('personalInformation')}</h2>
       <p className="mt-3">{profile.email}</p>
       <p className="mt-2 text-muted">
-        {profile.specialty} · {profile.departmentName} ·{translate(' ')}
+        {translate(profile.specialty)} · {translate(profile.departmentName)} ·{translate(' ')}
         {translate(profile.appointmentDurationMinutes)}{t('minutesPerAppointment')}</p>
       <p className="mt-2 text-sm text-muted">{t('administrativeDetailsAreManagedByTheClinicAdministrator')}</p>
       <form className="mt-6 space-y-5" onSubmit={submit}>
