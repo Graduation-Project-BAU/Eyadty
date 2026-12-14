@@ -111,7 +111,7 @@ function DoctorForm({ doctor, departments, onSaved, onClose }) {
           >
             {departments.map((department) => (
               <option key={department.id} value={department.id}>
-                {department.name}
+                {translate(department.name)}
               </option>
             ))}
           </FormField>

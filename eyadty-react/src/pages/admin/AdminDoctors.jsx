@@ -1,4 +1,4 @@
-import { messages, t, translate } from '../../i18n/index.js'
+import { messages, t, translate, matchesClinicSearch } from '../../i18n/index.js'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -15,6 +15,7 @@ import ConfirmDialog from '../../components/common/ConfirmDialog'
 import DoctorForm from '../../components/admin/DoctorForm'
 import Pagination from '../../components/common/Pagination'
 import Icon from '../../components/common/Icon'
+import IconAction from '../../components/common/IconAction'
 import { bookingEnabled } from '../../utility/clinic'
 import { getApiError } from '../../utility/apiError'
 import {
@@ -45,9 +46,7 @@ function AdminDoctors() {
     (!departmentId || String(doctor.departmentId) === departmentId) &&
     (!accountStatus || doctor.isActive === (accountStatus === 'active')) &&
     (!availability || bookingEnabled(doctor) === (availability === 'available')) &&
-    `${doctor.fullName} ${doctor.specialty} ${doctor.departmentName}`
-      .toLowerCase()
-      .includes(search.trim().toLowerCase()),
+    matchesClinicSearch(search, doctor.fullName, doctor.specialty, doctor.departmentName),
   ).sort((a, b) => a.fullName.localeCompare(b.fullName))
   const pageSize = 8
   const currentPage = Math.min(page, Math.max(1, Math.ceil(doctors.length / pageSize)))
@@ -156,7 +155,7 @@ function AdminDoctors() {
         >{t('refresh')}</button>
       </div>
       <div className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <label><span className="mb-2 block text-sm font-semibold">{t('department')}</span><select value={departmentId} onChange={event => { setDepartmentId(event.target.value); setPage(1) }} className={inputClass}><option value="">{t('allDepartments')}</option>{departments.currentData?.map(department => <option key={department.id} value={department.id}>{department.name}</option>)}</select></label>
+        <label><span className="mb-2 block text-sm font-semibold">{t('department')}</span><select value={departmentId} onChange={event => { setDepartmentId(event.target.value); setPage(1) }} className={inputClass}><option value="">{t('allDepartments')}</option>{departments.currentData?.map(department => <option key={department.id} value={department.id}>{translate(department.name)}</option>)}</select></label>
         <label><span className="mb-2 block text-sm font-semibold">{t('accountStatus')}</span><select value={accountStatus} onChange={event => { setAccountStatus(event.target.value); setPage(1) }} className={inputClass}><option value="">{t('allAccounts')}</option><option value="active">{t('active')}</option><option value="disabled">{t('disabled')}</option></select></label>
         <label><span className="mb-2 block text-sm font-semibold">{t('bookingAvailability')}</span><select value={availability} onChange={event => { setAvailability(event.target.value); setPage(1) }} className={inputClass}><option value="">{t('allAvailability')}</option><option value="available">{t('available')}</option><option value="paused">{t('unavailable')}</option></select></label>
       </div>
@@ -175,44 +174,49 @@ function AdminDoctors() {
         {!query.error &&
           doctors.slice((currentPage - 1) * pageSize, currentPage * pageSize).map((doctor) => (
             <article key={doctor.id} className={panelClass}>
-              <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">{doctor.fullName}</h2><span className={`clinic-tag ${doctor.isActive ? '' : 'bg-neutral-surface text-neutral-ink'}`}>{translate(doctor.isActive ? messages.activeAccount : messages.disabledAccount)}</span></div>
+              <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">{translate(doctor.fullName)}</h2><span className={`clinic-tag ${doctor.isActive ? '' : 'bg-neutral-surface text-neutral-ink'}`}>{translate(doctor.isActive ? messages.activeAccount : messages.disabledAccount)}</span></div>
               <p className="mt-2">
-                {doctor.specialty} · {doctor.departmentName}
+                {translate(doctor.specialty)} · {translate(doctor.departmentName)}
               </p>
-              <p className="mt-3 text-sm text-muted">{t('account3')}{translate(doctor.isActive ? messages.active : messages.disabled)}{t('doctorBookings')}{translate(doctor.isBookingEnabled ? messages.enabled : messages.disabled)}{t('departmentBookings')}{translate(' ')}
-                {translate(doctor.departmentBookingEnabled ? messages.enabled : messages.disabled)}
+              <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+                <span>{t('account3')}{' '}{translate(doctor.isActive ? messages.active : messages.disabled)}</span>
+                <span>{t('doctorBookings').replace(/^[\s·]+/, '')}{' '}{translate(doctor.isBookingEnabled ? messages.enabled : messages.disabled)}</span>
+                <span>{t('departmentBookings').replace(/^[\s·]+/, '')}{' '}{translate(doctor.departmentBookingEnabled ? messages.enabled : messages.disabled)}</span>
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
-                <button
-                  className={secondaryClass}
+                <IconAction
+                  icon="edit"
+                  label={t('editDoctorAction')}
+                  accessibleLabel={`${t('editDoctorAction')}: ${translate(doctor.fullName)}`}
                   onClick={() => setEditing(doctor)}
-                >{t('edit2')}{doctor.fullName}
-                </button>
-                <Link
-                  className={secondaryClass}
+                />
+                <IconAction
+                  icon="clock"
+                  label={t('workingHours')}
+                  accessibleLabel={`${t('workingHours')}: ${translate(doctor.fullName)}`}
                   to={`/admin/doctors/${doctor.id}/working-hours`}
-                >{t('workingHours')}</Link>
-                <button
-                  className={secondaryClass}
+                />
+                <IconAction
+                  icon={doctor.isBookingEnabled ? 'pause' : 'play'}
+                  label={translate(doctor.isBookingEnabled ? messages.disableBookings : messages.enableBookings)}
+                  accessibleLabel={`${translate(doctor.isBookingEnabled ? messages.disableBookings : messages.enableBookings)}: ${translate(doctor.fullName)}`}
                   disabled={
                     !doctor.isActive || toggling.isLoading || query.isFetching
                   }
                   onClick={() => setBooking(doctor)}
-                >
-                  {translate(doctor.isBookingEnabled
-                    ? messages.disableBookings
-                    : messages.enableBookings)}
-                </button>
-                <button
-                  type="button"
-                  className={dangerClass}
+                />
+                <IconAction
+                  icon="trash"
+                  label={t('deleteDoctorAccount')}
+                  accessibleLabel={`${t('deleteDoctorAccount')}: ${translate(doctor.fullName)}`}
+                  danger
                   disabled={retirement.isLoading || toggling.isLoading || query.isFetching}
                   onClick={() => {
                     retirement.reset()
                     setFeedback('')
                     setRetiring(doctor)
                   }}
-                >{t('deleteDoctorAccount')}</button>
+                />
               </div>
               {!doctor.isActive ? <p className="mt-4 text-sm text-muted">{t('toReactivateThisDoctorsAccountOpen')} <Link to="/admin/users" className="font-semibold text-primary-700 underline">{t('accounts')}</Link>.</p> : null}
             </article>
