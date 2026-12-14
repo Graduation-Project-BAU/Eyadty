@@ -53,9 +53,9 @@ function PrescriptionDetails() {
       {printError ? <p role="alert" className="mb-5 text-danger">{translate(printError)}</p> : null}
       {prescription && !query.error ? (
         <section className={panelClass}>
-          <h2 className="text-xl font-semibold">{prescription.doctorName}</h2>
+          <h2 className="text-xl font-semibold">{translate(prescription.doctorName)}</h2>
           <p className="mt-2">
-            {prescription.departmentName} {t('visit')}{translate(prescription.visitId)}
+            {translate(prescription.departmentName)} {t('visit')}{translate(prescription.visitId)}
           </p>
           <p className="mt-3 text-sm text-muted">{t('issued')}{translate(formatDateTime(prescription.issuedAt))}
           </p>
