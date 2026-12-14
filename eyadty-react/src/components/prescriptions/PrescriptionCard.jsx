@@ -10,7 +10,7 @@ function PrescriptionCard({ prescription }) {
     <article className={panelClass}>
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="flex items-center gap-3 text-xl font-semibold"><Icon name="medication" className="text-primary-700" />{t('prescription')}{translate(prescription.id)}</h2><span className="clinic-tag">{translate(prescription.items.length)} {translate(prescription.items.length === 1 ? t('medicationSingular') : t('medicationPlural'))}</span></div>
       <p className="mt-3">
-        {prescription.doctorName} · {prescription.departmentName}
+        {translate(prescription.doctorName)} · {translate(prescription.departmentName)}
       </p>
       <p className="mt-2 text-sm text-muted">{t('issued')}{translate(formatDateTime(prescription.issuedAt))} {t('visit')}{translate(prescription.visitId)}
       </p>

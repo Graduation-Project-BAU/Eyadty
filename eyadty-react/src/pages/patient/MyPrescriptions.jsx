@@ -1,4 +1,4 @@
-import { t, translate, messages } from '../../i18n/index.js'
+import { matchesClinicSearch, t, translate, messages } from '../../i18n/index.js'
 import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -22,9 +22,7 @@ function MyPrescriptions() {
     (item) =>
       (!visitId || String(item.visitId) === visitId) &&
       (!doctorId || String(item.doctorId) === doctorId) &&
-      `${item.doctorName} ${item.departmentName} ${item.items.map((medication) => medication.medicationName).join(' ')}`
-        .toLowerCase()
-        .includes(search.trim().toLowerCase()),
+      matchesClinicSearch(search, item.doctorName, item.departmentName, item.items.map(medication => medication.medicationName).join(' ')),
   ).sort((a, b) => sort === 'newest' ? new Date(b.issuedAt) - new Date(a.issuedAt) : new Date(a.issuedAt) - new Date(b.issuedAt))
   const pageSize = 8
   const currentPage = Math.min(page, Math.max(1, Math.ceil(prescriptions.length / pageSize)))
