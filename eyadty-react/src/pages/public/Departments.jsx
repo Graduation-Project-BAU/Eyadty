@@ -1,4 +1,4 @@
-import { messages, t, translate } from '../../i18n/index.js'
+import { messages, t, translate, matchesClinicSearch } from '../../i18n/index.js'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import facilities from '../../assets/home/facilities-720.webp'
@@ -10,10 +10,10 @@ import { useGetDepartmentsQuery } from '../../store/api/departmentsApi'
 function Departments() {
   const { i18n } = useTranslation()
   const [search, setSearch] = useState('')
+  const searchTerm = search.trim()
   const { data: departments = [], isLoading, isError, isFetching, refetch } = useGetDepartmentsQuery()
-  const searchTerm = search.trim().toLowerCase()
   const filteredDepartments = departments.filter(department =>
-    department.name.toLowerCase().includes(searchTerm),
+    matchesClinicSearch(search, department.name, department.description),
   )
 
   useEffect(() => { document.title = t('departmentsEyadty') }, [i18n.language])
