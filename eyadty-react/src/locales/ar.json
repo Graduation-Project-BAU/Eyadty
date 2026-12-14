@@ -284,6 +284,8 @@
   "newBookings2": "الحجوزات الجديدة:",
   "disabled": "معطّل",
   "edit2": "تعديل",
+  "editDepartmentAction": "تعديل القسم",
+  "editDoctorAction": "تعديل الطبيب",
   "delete": "حذف",
   "deleteDepartment": "هل تريد حذف القسم؟",
   "deleteDepartment2": "حذف القسم",

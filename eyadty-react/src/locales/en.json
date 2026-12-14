@@ -284,6 +284,8 @@
   "newBookings2": "New bookings:",
   "disabled": "Disabled",
   "edit2": "Edit",
+  "editDepartmentAction": "Edit department",
+  "editDoctorAction": "Edit doctor",
   "delete": "Delete",
   "deleteDepartment": "Delete department?",
   "deleteDepartment2": "Delete department",
