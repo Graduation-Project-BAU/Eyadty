@@ -2,6 +2,8 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import en from '../locales/en.json' with { type: 'json' }
 import ar from '../locales/ar.json' with { type: 'json' }
+import { localizeClinicContent } from './clinicContent.js'
+export { matchesClinicSearch } from './clinicContent.js'
 
 export const messages = en
 const messageKeys = new Map(Object.entries(en).map(([key, value]) => [value, key]))
@@ -56,7 +58,7 @@ export function translate(value) {
     const match = value.match(entry.pattern)
     if (match) return t(entry.key, Object.fromEntries(entry.names.map((name, index) => [name, translate(match[index + 1])])))
   }
-  return value
+  return localizeClinicContent(value, i18n.language)
 }
 
 export function translateError(value) {
