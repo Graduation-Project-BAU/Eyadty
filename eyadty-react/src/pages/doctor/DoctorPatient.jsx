@@ -1,4 +1,4 @@
-import { t, translate, messages } from '../../i18n/index.js'
+import { matchesClinicSearch, t, translate, messages } from '../../i18n/index.js'
 import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -31,10 +31,10 @@ function DoctorPatientContent({ patientId }) {
   const term = search.trim().toLowerCase()
   const visits = (visitsQuery.currentData ?? []).filter(visit =>
     (!status || Boolean(visit.completedAt) === (status === 'completed')) &&
-    `${visit.id} ${visit.departmentName} ${visit.complaint ?? ''} ${visit.diagnosis ?? ''}`.toLowerCase().includes(term),
+    matchesClinicSearch(term, visit.id, visit.departmentName, visit.complaint, visit.diagnosis),
   ).sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt))
   const prescriptions = (prescriptionsQuery.currentData ?? []).filter(prescription =>
-    `${prescription.id} ${prescription.visitId} ${prescription.departmentName} ${prescription.items.map(item => item.medicationName).join(' ')}`.toLowerCase().includes(term),
+    matchesClinicSearch(term, prescription.id, prescription.visitId, prescription.departmentName, prescription.items.map(item => item.medicationName).join(' ')),
   ).sort((a, b) => new Date(b.issuedAt) - new Date(a.issuedAt))
   const pageSize = 5
   const totalCount = tab === 'visits' ? visits.length : prescriptions.length
