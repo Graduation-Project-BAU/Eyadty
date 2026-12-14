@@ -20,10 +20,10 @@ export default function DoctorCard({ doctor }) {
           {translate(available ? messages.bookingAvailable : messages.bookingPaused)}
         </span>
       </div>
-      <h2 className="break-words text-xl font-semibold">{doctor.fullName}</h2>
-      <p className="mt-1 break-words font-medium text-primary-700">{doctor.specialty}</p>
-      <p className="mt-1 flex items-center gap-2 text-sm text-muted"><Icon name="grid" className="size-4" />{doctor.departmentName}</p>
-      {doctor.bio ? <p className="mt-3 line-clamp-3 break-words text-sm leading-relaxed text-muted">{doctor.bio}</p> : null}
+      <h2 className="break-words text-xl font-semibold">{translate(doctor.fullName)}</h2>
+      <p className="mt-1 break-words font-medium text-primary-700">{translate(doctor.specialty)}</p>
+      <p className="mt-1 flex items-center gap-2 text-sm text-muted"><Icon name="grid" className="size-4" />{translate(doctor.departmentName)}</p>
+      {doctor.bio ? <p className="mt-3 line-clamp-3 break-words text-sm leading-relaxed text-muted">{translate(doctor.bio)}</p> : null}
       <div className="mt-auto pt-4">
         <p className="flex items-center gap-2 border-t border-line pt-3 text-sm text-muted"><Icon name="clock" className="size-4" />{translate(doctor.appointmentDurationMinutes)} {t('minuteAppointment')}</p>
         <Link

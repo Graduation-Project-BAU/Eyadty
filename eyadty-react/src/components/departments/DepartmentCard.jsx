@@ -13,7 +13,7 @@ function DepartmentCard({ department, headingAs: Heading = 'h2', compact = false
           <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3Z" />
         </svg>
       </span>
-      <Heading className="text-xl font-semibold break-words">{department.name}</Heading>
+      <Heading className="text-xl font-semibold break-words">{translate(department.name)}</Heading>
       {department.description ? <p className={`leading-relaxed break-words text-muted ${compact ? 'mt-2 text-sm' : 'mt-3'}`}>{translate(department.description)}</p> : null}
       {department.isBookingEnabled === false ? (
         <p className="mt-4 inline-flex items-center gap-2 rounded-control bg-warning-surface px-2.5 py-1.5 text-sm font-medium text-warning-ink">
@@ -24,7 +24,7 @@ function DepartmentCard({ department, headingAs: Heading = 'h2', compact = false
         data-home-reveal={compact ? '1' : undefined}
         to={generatePath(ROUTES.DEPARTMENT_DOCTORS, { id: department.id })}
         state={{ departmentId: department.id, departmentName: department.name }}
-        aria-label={t('viewDoctorsIn', { value0: department.name })}
+        aria-label={t('viewDoctorsIn', { value0: translate(department.name) })}
         className={`inline-flex min-h-11 w-full items-center justify-center gap-3 rounded-control border border-control-border px-5 py-2 text-sm font-semibold text-primary-800 hover:border-primary-700 hover:bg-primary-50 ${compact ? 'home-interactive mt-4' : 'clinic-button directory-action mt-5'}`}
       >{t('viewDoctors')}<Icon name="arrow" className={compact ? 'size-4' : 'directory-arrow size-4'} />
       </Link>
