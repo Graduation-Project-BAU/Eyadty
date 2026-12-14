@@ -1,4 +1,4 @@
-import { messages, t, translate } from '../../i18n/index.js'
+import { messages, t, translate, matchesClinicSearch } from '../../i18n/index.js'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import { useGetDepartmentsQuery } from '../../store/api/departmentsApi'
@@ -12,8 +12,9 @@ import QueryState from '../../components/common/QueryState'
 import FormField from '../../components/common/FormField'
 import ConfirmDialog from '../../components/common/ConfirmDialog'
 import Icon from '../../components/common/Icon'
+import IconAction from '../../components/common/IconAction'
 import { getApiError } from '../../utility/apiError'
-import { panelClass, buttonClass, secondaryClass, dangerClass, inputClass } from '../../utility/styles'
+import { panelClass, buttonClass, secondaryClass, inputClass } from '../../utility/styles'
 function AdminDepartments() {
   useTranslation()
   const query = useGetDepartmentsQuery()
@@ -31,7 +32,7 @@ function AdminDepartments() {
   const pending = creation.isLoading || updating.isLoading
   const departments = (query.currentData ?? []).filter(department =>
     (!bookingFilter || department.isBookingEnabled === (bookingFilter === 'enabled')) &&
-    `${department.name} ${department.description ?? ''}`.toLowerCase().includes(search.trim().toLowerCase()),
+    matchesClinicSearch(search, department.name, department.description),
   )
   useEffect(() => {
     if (!formOpen) return
@@ -163,27 +164,30 @@ function AdminDepartments() {
         {!query.error &&
           departments.map((department) => (
             <article key={department.id} className={panelClass}>
-              <div className="flex flex-wrap items-start justify-between gap-3"><h2 className="text-xl font-semibold">{department.name}</h2><span className={`clinic-tag ${department.isBookingEnabled ? '' : 'bg-neutral-surface text-neutral-ink'}`}>{translate(department.isBookingEnabled ? messages.bookingsEnabled : messages.bookingsPaused)}</span></div>
+              <div className="flex flex-wrap items-start justify-between gap-3"><h2 className="text-xl font-semibold">{translate(department.name)}</h2><span className={`clinic-tag ${department.isBookingEnabled ? '' : 'bg-neutral-surface text-neutral-ink'}`}>{translate(department.isBookingEnabled ? messages.bookingsEnabled : messages.bookingsPaused)}</span></div>
               <p className="mt-3 break-words">{translate(department.description)}</p>
               <p className="mt-3 text-sm text-muted">{t('newBookings2')}{translate(' ')}
                 {translate(department.isBookingEnabled ? messages.enabled : messages.disabled)}
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
-                <button
-                  className={secondaryClass}
+                <IconAction
+                  icon="edit"
+                  label={t('editDepartmentAction')}
+                  accessibleLabel={`${t('editDepartmentAction')}: ${translate(department.name)}`}
                   disabled={pending}
                   onClick={() => edit(department)}
-                >{t('edit2')}{department.name}
-                </button>
-                <button
-                  className={dangerClass}
+                />
+                <IconAction
+                  icon="trash"
+                  label={t('deleteDepartment2')}
+                  accessibleLabel={`${t('deleteDepartment2')}: ${translate(department.name)}`}
+                  danger
                   disabled={pending || deletion.isLoading}
                   onClick={() => {
                     deletion.reset()
                     setRemoving(department)
                   }}
-                >{t('delete')}{department.name}
-                </button>
+                />
               </div>
             </article>
           ))}
