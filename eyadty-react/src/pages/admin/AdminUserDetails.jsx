@@ -61,7 +61,7 @@ function AdminUserDetails() {
       {user && !query.error ? (
         <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <section className={panelClass}>
-          <div className="flex items-center gap-4"><span aria-hidden="true" className="clinic-avatar size-16 text-xl">{translate(initials(user.fullName))}</span><div className="min-w-0 flex-1"><h2 className="[overflow-wrap:anywhere]">{user.fullName}</h2><div className="mt-2 flex flex-wrap gap-1.5">{user.roles.map(role => <span key={role} className="clinic-tag">{translate(role)}</span>)}{ownAccount ? <span className="clinic-tag">{t('yourAccount')}</span> : null}</div></div></div>
+          <div className="flex items-center gap-4"><span aria-hidden="true" className="clinic-avatar size-16 text-xl">{translate(initials(user.fullName))}</span><div className="min-w-0 flex-1"><h2 className="[overflow-wrap:anywhere]">{translate(user.fullName)}</h2><div className="mt-2 flex flex-wrap gap-1.5">{user.roles.map(role => <span key={role} className="clinic-tag">{translate(role)}</span>)}{ownAccount ? <span className="clinic-tag">{t('yourAccount')}</span> : null}</div></div></div>
           <dl className="mt-6 space-y-3">
             {[
               [messages.email, user.email],

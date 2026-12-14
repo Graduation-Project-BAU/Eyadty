@@ -15,7 +15,7 @@ export default function DeleteAccountControl({ user, ownAccount, disabled, pendi
       <button type="button" className={`${dangerClass} mt-4 w-full`} disabled={disabled || pending || ownAccount} onClick={() => { onReset(); setConfirming(true) }}>{t('deleteAccount')}</button>
       {confirming ? (
         <ConfirmDialog title={t('permanentlyDeleteThisAccount')} confirmLabel={t('deleteAccount')} confirmClassName={dangerClass} pending={pending} error={error} errorFallback={t('theAccountCouldNotBeDeletedPleaseTry')} onClose={() => setConfirming(false)} onConfirm={onDelete}>
-          <p className="font-semibold break-words">{user.fullName}</p>
+          <p className="font-semibold break-words">{translate(user.fullName)}</p>
           <p className="break-words text-muted">{user.email}</p>
           <p>{t('thisPermanentlyDeletesTheAccountAndItsProfile')}</p>
           <p>{t('ifThisAccountHasAppointmentsOrClinicalRecords')}</p>
