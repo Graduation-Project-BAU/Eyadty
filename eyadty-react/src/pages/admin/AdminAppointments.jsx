@@ -65,7 +65,7 @@ function AdminAppointments() {
             <option value="">{t('allDoctors')}</option>
             {doctors.currentData?.map((doctor) => (
               <option key={doctor.id} value={doctor.id}>
-                {doctor.fullName}
+                {translate(doctor.fullName)}
               </option>
             ))}
           </select>
