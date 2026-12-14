@@ -1,4 +1,4 @@
-import { messages, t, translate } from '../../i18n/index.js'
+import { matchesClinicSearch, messages, t, translate } from '../../i18n/index.js'
 import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -33,7 +33,7 @@ function MyAppointments() {
     }
   }
   const appointments = (query.currentData ?? []).filter(appointment =>
-    `${appointment.doctorName} ${appointment.specialty} ${appointment.departmentName} ${appointment.id}`.toLowerCase().includes(search.trim().toLowerCase()),
+    matchesClinicSearch(search, appointment.doctorName, appointment.specialty, appointment.departmentName, appointment.id),
   ).sort((a, b) => sort === 'oldest' ? new Date(a.startsAt) - new Date(b.startsAt) : new Date(b.startsAt) - new Date(a.startsAt))
   const pageSize = 10
   const currentPage = Math.min(page, Math.max(1, Math.ceil(appointments.length / pageSize)))
