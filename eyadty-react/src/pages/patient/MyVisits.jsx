@@ -1,4 +1,4 @@
-import { t, translate } from '../../i18n/index.js'
+import { matchesClinicSearch, t, translate } from '../../i18n/index.js'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
@@ -28,9 +28,7 @@ function MyVisits() {
   const visits = (query.currentData ?? []).filter((visit) =>
     (!doctorId || String(visit.doctorId) === doctorId) &&
     (!status || Boolean(visit.updatedAt) === (status === 'updated')) &&
-    `${visit.doctorName} ${visit.departmentName} ${visit.diagnosis}`
-      .toLowerCase()
-      .includes(search.trim().toLowerCase()),
+    matchesClinicSearch(search, visit.doctorName, visit.departmentName, visit.diagnosis),
   ).sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt))
   return (
     <Page
