@@ -1,4 +1,4 @@
-import { messages, t, translate } from '../../i18n/index.js'
+import { messages, t, translate, matchesClinicSearch } from '../../i18n/index.js'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
@@ -24,7 +24,7 @@ function DepartmentDoctors() {
   const [availableOnly, setAvailableOnly] = useState(false)
   const doctors = (doctorsQuery.currentData ?? []).filter(doctor =>
     (!availableOnly || (department?.isBookingEnabled && bookingEnabled(doctor))) &&
-    `${doctor.fullName} ${doctor.specialty}`.toLowerCase().includes(search.trim().toLowerCase()),
+    matchesClinicSearch(search, doctor.fullName, doctor.specialty),
   )
   const notFound = !isValidId || departmentQuery.error?.status === 404 || doctorsQuery.error?.status === 404
   const hasError = departmentQuery.isError || doctorsQuery.isError
