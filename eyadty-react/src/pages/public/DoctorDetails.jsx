@@ -115,8 +115,8 @@ function DoctorDetailsContent() {
     )
   return (
     <Page
-      title={doctor.fullName}
-      description={translate(`${doctor.specialty} · ${doctor.departmentName}`)}
+      title={translate(doctor.fullName)}
+      description={`${translate(doctor.specialty)} · ${translate(doctor.departmentName)}`}
       actions={
         <Link to="/doctors" className={secondaryClass}>{t('allDoctors')}</Link>
       }
