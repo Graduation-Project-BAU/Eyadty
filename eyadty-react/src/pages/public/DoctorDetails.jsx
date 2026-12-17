@@ -70,8 +70,14 @@ function DoctorDetailsContent() {
   const [createAppointment, { isLoading, error, reset }] =
     useCreateAppointmentMutation()
   const availableSlots = availability.currentData ?? []
+  const hasActiveAppointmentWithDoctor = session.role === 'Patient' && session.token && patientAppointmentsReady &&
+    (myAppointmentsQuery.currentData ?? []).some((appointment) =>
+      appointment.doctorId === Number(id) &&
+      !appointment.cancelledAt &&
+      appointment.status !== 'Completed',
+    )
   const slots = session.role === 'Patient' && session.token && patientAppointmentsReady
-    ? availableSlots.filter((slot) => {
+    ? hasActiveAppointmentWithDoctor ? [] : availableSlots.filter((slot) => {
         const slotStart = new Date(slotTimestamp(date, slot.startTime)).getTime()
         const slotEnd = new Date(slotTimestamp(date, slot.endTime)).getTime()
         return !(myAppointmentsQuery.currentData ?? []).some((appointment) =>
@@ -197,7 +203,7 @@ function DoctorDetailsContent() {
                 <QueryState
                   query={availability}
                   empty={!slots.length}
-                  emptyMessage={t('noAvailableAppointmentsOnThisDateChooseAnother')}
+                  emptyMessage={t(hasActiveAppointmentWithDoctor ? 'activeAppointmentWithDoctor' : 'noAvailableAppointmentsOnThisDateChooseAnother')}
                 />
               ) : (
                 <p className="mt-4">{t('chooseADateToSeeAvailableTimes')}</p>
