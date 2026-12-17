@@ -626,6 +626,7 @@
   "nextDay": "اليوم التالي",
   "chooseTodayOrALaterDate": "اختر تاريخ اليوم أو تاريخًا لاحقًا.",
   "noAvailableAppointmentsOnThisDateChooseAnother": "لا توجد مواعيد متاحة في هذا التاريخ. اختر تاريخًا آخر.",
+  "activeAppointmentWithDoctor": "لديك موعد فعّال مع هذا الطبيب. يمكنك الحجز مجددًا بعد أن يُكمل الطبيب معاينتك.",
   "chooseADateToSeeAvailableTimes": "اختر تاريخًا لعرض الأوقات المتاحة.",
   "availableAppointmentTimes": "أوقات المواعيد المتاحة",
   "selected": "الوقت المختار:",
