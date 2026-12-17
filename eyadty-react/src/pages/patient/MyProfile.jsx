@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useGetMyProfileQuery } from '../../store/api/patientsApi'
 import PersonalInformationForm from '../../components/profile/PersonalInformationForm'
-import ChangePasswordForm from '../../components/profile/ChangePasswordForm'
 import SignOutButton from '../../components/auth/SignOutButton'
 import { getApiError } from '../../utility/apiError'
 import { ROUTES } from '../../utility/constants'
@@ -43,7 +42,6 @@ function MyProfile() {
         </aside>
         <div className="min-w-0 space-y-6">
           <PersonalInformationForm key={profile.id} profile={profile} />
-          <ChangePasswordForm />
         </div>
       </div>
     </Page>
