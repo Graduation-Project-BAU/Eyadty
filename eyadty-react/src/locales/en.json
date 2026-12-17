@@ -626,6 +626,7 @@
   "nextDay": "Next day",
   "chooseTodayOrALaterDate": "Choose today or a later date.",
   "noAvailableAppointmentsOnThisDateChooseAnother": "No available appointments on this date. Choose another date.",
+  "activeAppointmentWithDoctor": "You already have an appointment with this doctor. You can book again after the doctor completes your visit.",
   "chooseADateToSeeAvailableTimes": "Choose a date to see available times.",
   "availableAppointmentTimes": "Available appointment times",
   "selected": "Selected:",
