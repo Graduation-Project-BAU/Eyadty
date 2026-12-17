@@ -9,7 +9,6 @@ import {
 import Page from '../../components/common/Page'
 import QueryState from '../../components/common/QueryState'
 import FormField from '../../components/common/FormField'
-import ChangePasswordForm from '../../components/profile/ChangePasswordForm'
 import { days, slotTime } from '../../utility/clinic'
 import { getApiError } from '../../utility/apiError'
 import { panelClass, buttonClass, secondaryClass } from '../../utility/styles'
@@ -117,7 +116,6 @@ function DoctorProfile() {
                 ))}
             </ul>
           </section>
-          <ChangePasswordForm />
         </div>
       ) : null}
     </Page>
