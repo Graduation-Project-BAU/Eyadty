@@ -9,7 +9,7 @@ import {
   useGetDoctorHoursQuery,
   useGetAvailabilityQuery,
 } from '../../store/api/doctorsApi'
-import { useCreateAppointmentMutation } from '../../store/api/appointmentsApi'
+import { useCreateAppointmentMutation, useGetMyAppointmentsQuery } from '../../store/api/appointmentsApi'
 import QueryState from '../../components/common/QueryState'
 import Page from '../../components/common/Page'
 import BookingConfirmationModal from '../../components/appointments/BookingConfirmationModal'
@@ -54,6 +54,13 @@ function DoctorDetailsContent() {
   const [created, setCreated] = useState(null)
   const [feedback, setFeedback] = useState('')
   const session = useSelector((state) => state.auth)
+  const myAppointmentsQuery = useGetMyAppointmentsQuery(undefined, {
+    skip: session.role !== 'Patient' || !session.token,
+  })
+  const patientAppointmentsReady = session.role !== 'Patient' || !session.token || (
+    !myAppointmentsQuery.isFetching && !myAppointmentsQuery.error &&
+    Array.isArray(myAppointmentsQuery.currentData)
+  )
   const navigate = useNavigate()
   const doctor = doctorQuery.currentData
   const availability = useGetAvailabilityQuery(
@@ -62,7 +69,18 @@ function DoctorDetailsContent() {
   )
   const [createAppointment, { isLoading, error, reset }] =
     useCreateAppointmentMutation()
-  const slots = availability.currentData ?? []
+  const availableSlots = availability.currentData ?? []
+  const slots = session.role === 'Patient' && session.token && patientAppointmentsReady
+    ? availableSlots.filter((slot) => {
+        const slotStart = new Date(slotTimestamp(date, slot.startTime)).getTime()
+        const slotEnd = new Date(slotTimestamp(date, slot.endTime)).getTime()
+        return !(myAppointmentsQuery.currentData ?? []).some((appointment) =>
+          !appointment.cancelledAt &&
+          new Date(appointment.startsAt).getTime() < slotEnd &&
+          new Date(appointment.endsAt).getTime() > slotStart,
+        )
+      })
+    : session.role === 'Patient' && session.token ? [] : availableSlots
   const selected = slots.find((slot) => slot.startTime === time)
   function changeDate(event) {
     setDate(event.target.value)
@@ -75,7 +93,7 @@ function DoctorDetailsContent() {
       navigate('/login', { state: { from: `/doctors/${id}?${selection}` } })
       return
     }
-    if (!selected || session.role !== "Patient" || availability.error || availability.isFetching || date < today) return
+    if (!selected || session.role !== "Patient" || availability.error || availability.isFetching || !patientAppointmentsReady || date < today) return
     reset()
     setFeedback('')
     setCreated(null)
@@ -174,6 +192,7 @@ function DoctorDetailsContent() {
                 />
               </label>
               <div className="mt-3 flex flex-wrap gap-3"><button type="button" className="min-h-11 rounded-control px-3 py-2 text-sm font-semibold text-primary-700 hover:bg-primary-50" onClick={() => changeDate({ target: { value: clinicToday() } })}>{t('today')}</button><button type="button" className="min-h-11 rounded-control px-3 py-2 text-sm font-semibold text-primary-700 hover:bg-primary-50 disabled:opacity-50" disabled={!date || date < today || date >= '9999-12-31'} onClick={() => { const next = new Date(`${date}T12:00:00Z`); next.setUTCDate(next.getUTCDate() + 1); changeDate({ target: { value: next.toISOString().slice(0, 10) } }) }}>{t('nextDay')}<Icon name="arrow" className="ms-2 inline size-4" /></button></div>
+              {session.role === 'Patient' && session.token ? <QueryState query={myAppointmentsQuery} /> : null}
               {date && date < today ? <p role="alert" className="mt-4 text-danger">{t('chooseTodayOrALaterDate')}</p> : date ? (
                 <QueryState
                   query={availability}
@@ -193,7 +212,7 @@ function DoctorDetailsContent() {
                     <button
                       key={slot.startTime}
                       aria-pressed={slot.startTime === time}
-                      disabled={availability.isFetching || isLoading}
+                      disabled={availability.isFetching || isLoading || !patientAppointmentsReady}
                       onClick={() => setTime(slot.startTime)}
                       className={
                         slot.startTime === time ? buttonClass : secondaryClass
@@ -216,7 +235,7 @@ function DoctorDetailsContent() {
                   onClick={reviewBooking}
                   disabled={
                     (!selected && Boolean(session.token)) ||
-                    availability.isFetching || Boolean(availability.error) || !date || date < today
+                    availability.isFetching || Boolean(availability.error) || !patientAppointmentsReady || !date || date < today
                   }
                   className={`${buttonClass} mt-6 w-full`}
                 >
