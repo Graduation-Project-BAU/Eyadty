@@ -1,6 +1,6 @@
 import { messages, t, translate } from '../../i18n/index.js'
 import { useTranslation } from 'react-i18next'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { sessionEstablished } from '../../store/authSlice'
@@ -19,7 +19,8 @@ const textLink = 'inline-flex min-h-11 items-center rounded-control font-semibol
 
 function getLoginError(error) {
   const status = error.status === 'PARSING_ERROR' ? error.originalStatus : error.status
-  if (error.status === 'FETCH_ERROR' || error.status === 'TIMEOUT_ERROR') {
+  if (error.status === 'TIMEOUT_ERROR') return messages.clinicStartupTimeout
+  if (error.status === 'FETCH_ERROR') {
     return messages.weCouldntConnectPleaseCheckYourConnectionAnd
   }
   if (error.data?.requiresEmailConfirmation) {
@@ -49,6 +50,12 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [validation, setValidation] = useState({})
   const [login, { isLoading, error, reset }] = useLoginMutation()
+  const [waitingForService, setWaitingForService] = useState(false)
+  useEffect(() => {
+    if (!isLoading) return
+    const timer = window.setTimeout(() => setWaitingForService(true), 5000)
+    return () => { window.clearTimeout(timer); setWaitingForService(false) }
+  }, [isLoading])
   const serverFields = error?.status === 400 ? error.data?.errors : null
   const emailError = validation.email || serverFields?.Email?.[0] || serverFields?.email?.[0]
   const passwordError = validation.password || serverFields?.Password?.[0] || serverFields?.password?.[0]
@@ -122,6 +129,7 @@ function Login() {
           ) : null}
         </div>
 
+        {isLoading && waitingForService && <p role="status" className="mt-4 rounded-control bg-primary-50 px-4 py-3 text-sm text-primary-800">{t('clinicStarting')}</p>}
         <form
           onSubmit={handleSubmit}
           aria-busy={isLoading}
