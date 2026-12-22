@@ -35,6 +35,7 @@ function AppointmentCard({ appointment, onCancel, now }) {
         </p>
       ) : null}
       <div className="mt-5 flex flex-wrap gap-3">
+      <Link to="/location" className={secondaryClass}>{t('locationTitle')}</Link>
       <Link to={`/doctors/${appointment.doctorId}`} className={secondaryClass}>{t('doctorProfile')}<Icon name="arrow" className="size-4" /></Link>
       {!appointment.cancelledAt && new Date(appointment.endsAt).getTime() > now ? (
         <button type="button" className={secondaryClass} onClick={() => downloadAppointmentCalendar(appointment)}>{t('addToCalendar')}</button>
