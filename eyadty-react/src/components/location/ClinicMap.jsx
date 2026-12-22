@@ -28,6 +28,9 @@ export default function ClinicMap({
           [latitude, longitude],
           16,
         )
+        map.attributionControl.setPrefix(
+          '<a href="https://leafletjs.com/" title="Leaflet">Leaflet</a>',
+        )
         L.tileLayer(
           import.meta.env.VITE_MAP_TILE_URL ||
             'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
