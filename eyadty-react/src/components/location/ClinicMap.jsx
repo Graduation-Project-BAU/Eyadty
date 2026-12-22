@@ -3,7 +3,12 @@ import { useTranslation } from 'react-i18next'
 import 'leaflet/dist/leaflet.css'
 import './ClinicMap.css'
 
-export default function ClinicMap({ destination, position, hospitalName }) {
+export default function ClinicMap({
+  destination,
+  position,
+  hospitalName,
+  route,
+}) {
   const { t } = useTranslation()
   const container = useRef(null)
   const [error, setError] = useState(null)
@@ -40,6 +45,7 @@ export default function ClinicMap({ destination, position, hospitalName }) {
         const label = (text) => {
           const node = document.createElement('span')
           node.textContent = text
+          node.dir = 'auto'
           return node
         }
         L.circleMarker([latitude, longitude], {
@@ -75,17 +81,18 @@ export default function ClinicMap({ destination, position, hospitalName }) {
               weight: 1,
               fillOpacity: 0.08,
             }).addTo(map)
-          L.polyline([user, [latitude, longitude]], {
-            color: '#2563eb',
-            weight: 2,
-            dashArray: '7 9',
-          })
-            .addTo(map)
-            .bindTooltip(label(t('locationLineLegend')))
-          map.fitBounds([user, [latitude, longitude]], {
-            padding: [45, 65],
-            maxZoom: 16,
-          })
+          if (route) {
+            const line = L.polyline(route.points, {
+              color: '#2563eb',
+              weight: 6,
+              opacity: 0.85,
+            }).addTo(map)
+            map.fitBounds(line.getBounds(), { padding: [35, 55], maxZoom: 16 })
+          } else
+            map.fitBounds([user, [latitude, longitude]], {
+              padding: [45, 65],
+              maxZoom: 16,
+            })
         }
         const observer = new ResizeObserver(() => map.invalidateSize())
         observer.observe(container.current)
@@ -105,6 +112,7 @@ export default function ClinicMap({ destination, position, hospitalName }) {
     userLongitude,
     accuracy,
     hospitalName,
+    route,
     t,
   ])
   return (
@@ -116,7 +124,17 @@ export default function ClinicMap({ destination, position, hospitalName }) {
         className="clinic-location-map"
       />
       <figcaption className="space-y-2 p-4 text-sm text-muted">
-        <p>{t(position ? 'locationLineLegend' : 'locationMapLegend')}</p>
+        <p>{t(route ? 'locationRoadLegend' : 'locationMapLegend')}</p>
+        <p>
+          <a
+            href="https://routing.openstreetmap.de/about.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline"
+          >
+            {t('locationRouteAttribution')}
+          </a>
+        </p>
         {error ? <p role="status">{t(error)}</p> : null}
         <p>
           <a
