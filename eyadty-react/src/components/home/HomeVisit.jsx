@@ -108,6 +108,7 @@ export default function HomeVisit() {
               </li>
             ))}
           </ol>
+          <Link to="/location" className="home-interactive mt-4 flex min-h-11 items-center gap-2 font-semibold text-primary-800 underline-offset-4 hover:underline">{t('locationTitle')}<Icon name="arrow" className="size-4" /></Link>
           <Link data-home-reveal="1" to={ROUTES.DOCTORS} className="home-interactive mt-4 inline-flex min-h-11 items-center gap-2 rounded-control pe-2 font-semibold text-primary-800 underline-offset-4 hover:underline">{t('findADoctorAndCheckAvailability')}<Icon name="arrow" className="size-4" />
           </Link>
         </div>
