@@ -5,6 +5,7 @@ export const publicNavigation = [
   { label: messages.home, to: ROUTES.HOME, end: true },
   { label: messages.departments, to: ROUTES.DEPARTMENTS },
   { label: messages.doctors, to: ROUTES.DOCTORS },
+  { label: messages.locationNav, to: '/location' },
 ]
 
 export const workspaceNavigation = {
