@@ -2,14 +2,11 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useGetClinicLocationQuery } from '../../store/api/clinicApi'
 import useUserLocation from '../../hooks/useUserLocation'
+import useClinicRoutes from '../../hooks/useClinicRoutes'
 import ClinicMap from '../../components/location/ClinicMap'
 import Page from '../../components/common/Page'
 import QueryState from '../../components/common/QueryState'
-import {
-  directionsUrl,
-  distanceKm,
-  validCoordinates,
-} from '../../utility/location'
+import { directionsUrl, validCoordinates } from '../../utility/location'
 import {
   buttonClass,
   secondaryClass,
@@ -23,6 +20,10 @@ export default function ClinicLocation() {
   const user = useUserLocation()
   const [mode, setMode] = useState('driving')
   const destination = query.currentData
+  const routing = useClinicRoutes(user.position, destination, mode)
+  const [selection, setSelection] = useState({ key: null, index: 0 })
+  const routeIndex = selection.key === routing.key ? selection.index : 0
+  const route = routing.routes[routeIndex]
   if (!destination || query.error)
     return (
       <Page title={t('locationTitle')}>
@@ -38,7 +39,6 @@ export default function ClinicLocation() {
   const arabic = i18n.resolvedLanguage === 'ar'
   const name = arabic ? destination.nameAr : destination.nameEn
   const address = arabic ? destination.addressAr : destination.addressEn
-  const distance = distanceKm(user.position, destination)
   const number = (value) =>
     new Intl.NumberFormat(arabic ? 'ar-JO' : 'en-GB', {
       maximumFractionDigits: 1,
@@ -55,16 +55,20 @@ export default function ClinicLocation() {
           destination={destination}
           position={user.position}
           hospitalName={name}
+          route={route}
         />
         <section className={panelClass} aria-labelledby="clinic-location-name">
           <h2 id="clinic-location-name" className="text-xl font-semibold">
             {name}
           </h2>
           <p className="mt-3 text-muted">{address}</p>
+          <p className="mt-4 text-sm text-muted">
+            {t('locationRoutingConsent')}
+          </p>
           <div className="my-6 space-y-3">
             <button
               type="button"
-              onClick={user.locate}
+              onClick={() => { routing.clear(); user.locate() }}
               disabled={user.pending}
               className={`${secondaryClass} w-full`}
             >
@@ -79,7 +83,7 @@ export default function ClinicLocation() {
             {user.position || user.pending ? (
               <button
                 type="button"
-                onClick={user.clear}
+                onClick={() => { routing.clear(); user.clear() }}
                 className={`${secondaryClass} w-full`}
               >
                 {t('locationClear')}
@@ -90,10 +94,35 @@ export default function ClinicLocation() {
               {user.error ? (
                 <p className="text-danger">{t(user.error)}</p>
               ) : null}
-              {distance != null ? (
+              {routing.pending ? <p>{t('locationRouting')}</p> : null}
+              {routing.error ? (
+                <div>
+                  <p>{t(routing.error)}</p>
+                  <button
+                    type="button"
+                    className={secondaryClass}
+                    onClick={routing.retry}
+                  >
+                    {t('locationRouteRetry')}
+                  </button>
+                </div>
+              ) : null}
+              {route ? (
                 <>
                   <p className="font-semibold">
-                    {t('locationDistance', { distance: number(distance) })}
+                    {t(
+                      mode === 'walking'
+                        ? 'locationWalkingRoute'
+                        : 'locationDrivingRoute',
+                    )}
+                  </p>
+                  <p className="font-semibold">
+                    {t('locationRoadSummary', {
+                      distance: number(route.distance / 1000),
+                      minutes: number(
+                        Math.max(1, Math.ceil(route.duration / 60)),
+                      ),
+                    })}
                   </p>
                   {Number.isFinite(user.position.accuracy) ? (
                     <p className="mt-2 text-sm text-muted">
@@ -103,12 +132,42 @@ export default function ClinicLocation() {
                     </p>
                   ) : null}
                   <p className="mt-2 text-sm text-muted">
-                    {t('locationDistanceNote')}
+                    {t('locationRouteEstimate')}
                   </p>
                 </>
               ) : null}
             </div>
           </div>
+          {routing.routes.length > 1 ? (
+            <fieldset className="mb-5 space-y-2">
+              <legend className="mb-2 font-semibold">
+                {t('locationRouteChoices')}
+              </legend>
+              {routing.routes.map((candidate, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  aria-pressed={routeIndex === index}
+                  onClick={() => setSelection({ key: routing.key, index })}
+                  className={`${routeIndex === index ? buttonClass : secondaryClass} w-full`}
+                >
+                  {t(
+                    index === 0
+                      ? 'locationSuggestedRoute'
+                      : 'locationAlternativeRoute',
+                    { index: index + 1 },
+                  )}{' '}
+                  ·{' '}
+                  {t('locationRoadSummary', {
+                    distance: number(candidate.distance / 1000),
+                    minutes: number(
+                      Math.max(1, Math.ceil(candidate.duration / 60)),
+                    ),
+                  })}
+                </button>
+              ))}
+            </fieldset>
+          ) : null}
           <label
             htmlFor="clinic-travel-mode"
             className="mb-2 block font-semibold"
