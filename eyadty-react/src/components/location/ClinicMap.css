@@ -1,0 +1,5 @@
+/* Keep Leaflet panes below the site header, account menus, and modal dialogs. */
+.clinic-location-map { height: clamp(320px, 55vh, 520px); width: 100%; z-index: 0; isolation: isolate; direction: ltr; color: #17242b; background: #edf2ef; }
+.clinic-location-map .leaflet-tooltip { max-width: 230px; white-space: normal; text-align: center; }
+.clinic-location-map .leaflet-control-attribution { font-size: 11px; }
+.clinic-location-map a { color: #075c4b; }
