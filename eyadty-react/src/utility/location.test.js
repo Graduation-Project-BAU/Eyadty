@@ -1,5 +1,34 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { routeUrl, parseRoutes } from './routing.js'
+
+test('road routing uses separate car and foot services with alternatives', () => {
+  const origin = { latitude: 31.97, longitude: 35.91 }
+  const end = { latitude: 32.0069, longitude: 35.87449 }
+  const car = new URL(routeUrl(origin, end))
+  assert.match(car.pathname, /routed-car/)
+  assert.ok(car.pathname.includes('35.91,31.97;35.87449,32.0069'))
+  assert.equal(car.searchParams.get('alternatives'), 'true')
+  assert.match(new URL(routeUrl(origin, end, 'walking')).pathname, /routed-foot/)
+  assert.throws(() => routeUrl(null, end))
+  assert.throws(() => routeUrl(origin, end, 'driving', 'http://insecure.test'))
+})
+
+test('road routes discard invalid geometry and select the fastest returned candidate', () => {
+  const geometry = { type: 'LineString', coordinates: [[35.91, 31.97], [35.87449, 32.0069]] }
+  const routes = parseRoutes({ code: 'Ok', routes: [
+    { distance: 5000, duration: 1000, geometry },
+    { distance: 6000, duration: 800, geometry },
+    { distance: -1, duration: 700, geometry },
+    { distance: 3000, duration: 500, geometry: { type: 'LineString', coordinates: [[200, 32], [35, 32]] } },
+  ] })
+  assert.equal(routes.length, 2)
+  assert.equal(routes[0].duration, 800)
+  assert.equal(routes[0].distance, 6000)
+  assert.deepEqual(routes[0].points[0], [31.97, 35.91])
+  assert.deepEqual(parseRoutes({ code: 'NoRoute', routes: [] }), [])
+  assert.deepEqual(parseRoutes(null), [])
+})
 import {
   validCoordinates,
   distanceKm,
@@ -104,7 +133,7 @@ test('public clinic query uses the backend location contract without requesting 
     return new Response(
       JSON.stringify({
         ...hospital,
-        nameEn: 'Jordan University Hospital',
+        nameEn: 'Eyadty',
         isDemonstration: true,
       }),
       { headers: { 'Content-Type': 'application/json' } },
