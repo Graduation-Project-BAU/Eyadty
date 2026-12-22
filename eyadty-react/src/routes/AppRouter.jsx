@@ -5,6 +5,7 @@ import WorkspaceLayout from '../components/layout/WorkspaceLayout'
 import RequireAuth from '../components/auth/RequireAuth'
 import Home from '../pages/public/Home'
 import NotFound from '../pages/public/NotFound'
+const ClinicLocation = lazy(() => import('../pages/public/ClinicLocation'))
 const Departments = lazy(() => import('../pages/public/Departments'))
 const DepartmentDoctors = lazy(() => import('../pages/public/DepartmentDoctors'))
 const Doctors = lazy(() => import('../pages/public/Doctors'))
@@ -44,6 +45,7 @@ function AppRouter() {
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<Home />} />
+        <Route path="location" element={<ClinicLocation />} />
         <Route path="departments" element={<Departments />} />
         <Route path="departments/:id/doctors" element={<DepartmentDoctors />} />
         <Route path="doctors" element={<Doctors />} />
