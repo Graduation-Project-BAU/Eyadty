@@ -825,5 +825,13 @@
   "locationSuggestedRoute": "Suggested route",
   "locationAlternativeRoute": "Alternative {{index}}",
   "locationRoadLegend": "Green: Eyadty · Blue: your location and the selected road route.",
-  "locationRouteAttribution": "Routes: OSRM / FOSSGIS · OpenStreetMap data"
+  "locationRouteAttribution": "Routes: OSRM / FOSSGIS · OpenStreetMap data",
+  "ratingsRetry": "Retry ratings",
+  "ratingsLoading": "Loading ratings…",
+  "ratingsSummary": "{{average}} / 5 · {{count}} ratings",
+  "ratingsNone": "No ratings yet",
+  "ratingsYourVisit": "Rate your completed visit (1–5 stars)",
+  "ratingsStars": "{{count}} stars",
+  "ratingsSave": "Save rating",
+  "ratingsSaved": "Rating saved."
 }
