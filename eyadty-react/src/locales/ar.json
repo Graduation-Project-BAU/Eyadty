@@ -825,5 +825,13 @@
   "locationSuggestedRoute": "المسار المقترح",
   "locationAlternativeRoute": "البديل {{index}}",
   "locationRoadLegend": "الأخضر: عيادتي · الأزرق: موقعك ومسار الطريق المحدد.",
-  "locationRouteAttribution": "الطرق: OSRM / FOSSGIS · بيانات OpenStreetMap"
+  "locationRouteAttribution": "الطرق: OSRM / FOSSGIS · بيانات OpenStreetMap",
+  "ratingsRetry": "إعادة تحميل التقييمات",
+  "ratingsLoading": "جارٍ تحميل التقييمات…",
+  "ratingsSummary": "{{average}} / 5 · {{count}} تقييم",
+  "ratingsNone": "لا توجد تقييمات بعد",
+  "ratingsYourVisit": "قيّم زيارتك المكتملة من نجمة إلى خمس نجوم",
+  "ratingsStars": "{{count}} نجوم",
+  "ratingsSave": "حفظ التقييم",
+  "ratingsSaved": "تم حفظ التقييم."
 }
