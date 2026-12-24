@@ -1,3 +1,4 @@
+import VisitRating from './VisitRating'
 import { translate, messages, t } from '../../i18n/index.js'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -18,6 +19,7 @@ function VisitCard({ visit }) {
         </div>
         <StatusBadge status={visit.completedAt ? messages.completed : messages.inprogress} />
       </div>
+      {visit.completedAt ? <VisitRating visitId={visit.id} /> : null}
       <details className="mt-5 border-t border-line pt-5">
         <summary className="cursor-pointer py-2 font-semibold text-primary-800">{t('visitDetails')}</summary>
         <dl className="mt-4 space-y-4">
