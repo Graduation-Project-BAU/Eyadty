@@ -833,5 +833,6 @@
   "ratingsYourVisit": "Rate your completed visit (1–5 stars)",
   "ratingsStars": "{{count}} stars",
   "ratingsSave": "Save rating",
-  "ratingsSaved": "Rating saved."
+  "ratingsSaved": "Rating saved.",
+  "ratingsDemoSummary": "{{average}} / 5 · Demo — no patient ratings yet"
 }
