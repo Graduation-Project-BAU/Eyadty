@@ -1,3 +1,4 @@
+import DoctorRating from './DoctorRating'
 import { translate, messages, t } from '../../i18n/index.js'
 import { useTranslation } from 'react-i18next'
 import { generatePath, Link } from 'react-router-dom'
@@ -20,7 +21,7 @@ export default function DoctorCard({ doctor }) {
           {translate(available ? messages.bookingAvailable : messages.bookingPaused)}
         </span>
       </div>
-      <h2 className="break-words text-xl font-semibold">{translate(doctor.fullName)}</h2>
+      <DoctorRating doctorId={doctor.id} /><h2 className="break-words text-xl font-semibold">{translate(doctor.fullName)}</h2>
       <p className="mt-1 break-words font-medium text-primary-700">{translate(doctor.specialty)}</p>
       <p className="mt-1 flex items-center gap-2 text-sm text-muted"><Icon name="grid" className="size-4" />{translate(doctor.departmentName)}</p>
       {doctor.bio ? <p className="mt-3 line-clamp-3 break-words text-sm leading-relaxed text-muted">{translate(doctor.bio)}</p> : null}
