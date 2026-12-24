@@ -1,3 +1,4 @@
+import DoctorRating from '../../components/doctor/DoctorRating'
 import DateInput from '../../components/common/DateInput'
 import { messages, t, translate } from '../../i18n/index.js'
 import { useTranslation } from 'react-i18next'
@@ -145,6 +146,7 @@ function DoctorDetailsContent() {
         <Link to="/doctors" className={secondaryClass}>{t('allDoctors')}</Link>
       }
     >
+      <DoctorRating doctorId={doctor.id} />
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className="space-y-6">
           <section className={panelClass}>
