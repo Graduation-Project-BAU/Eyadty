@@ -7,8 +7,9 @@ export default function DoctorRating({ doctorId }) {
   const rating = query.currentData?.find(item => item.doctorId === Number(doctorId))
   if (query.error) return <button type="button" onClick={query.refetch} className="text-sm text-muted underline">{t('ratingsRetry')}</button>
   if (!query.currentData) return <p className="text-sm text-muted">{t('ratingsLoading')}</p>
-  return <p className="my-3 text-sm" aria-label={rating ? t('ratingsSummary', { average: rating.average.toFixed(1), count: rating.count }) : t('ratingsNone')}>
+  const label = rating ? t(rating.isDemo ? 'ratingsDemoSummary' : 'ratingsSummary', { average: new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(rating.average), count: rating.count }) : t('ratingsNone')
+  return <p className="my-3 text-sm" aria-label={label}>
     <span aria-hidden="true" className="text-amber-600" dir="ltr">{'★'.repeat(Math.round(rating?.average ?? 0))}{'☆'.repeat(5 - Math.round(rating?.average ?? 0))}</span>{' '}
-    {rating ? t('ratingsSummary', { average: new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 }).format(rating.average), count: rating.count }) : t('ratingsNone')}
+    {label}
   </p>
 }
