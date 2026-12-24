@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "test": "node --test src/store/session.test.js src/store/clinic.test.js src/utility/location.test.js",
+    "test": "node --test src/store/session.test.js src/store/clinic.test.js src/utility/location.test.js src/store/ratings.test.js",
     "preview": "vite preview"
   },
   "dependencies": {
