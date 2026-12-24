@@ -833,5 +833,6 @@
   "ratingsYourVisit": "قيّم زيارتك المكتملة من نجمة إلى خمس نجوم",
   "ratingsStars": "{{count}} نجوم",
   "ratingsSave": "حفظ التقييم",
-  "ratingsSaved": "تم حفظ التقييم."
+  "ratingsSaved": "تم حفظ التقييم.",
+  "ratingsDemoSummary": "{{average}} / 5 · تجريبي — لا توجد تقييمات مرضى بعد"
 }
