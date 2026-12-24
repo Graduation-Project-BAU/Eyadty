@@ -1,3 +1,4 @@
+import DoctorRating from '../../components/doctor/DoctorRating'
 import { messages, t, translate, matchesClinicSearch } from '../../i18n/index.js'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
@@ -174,7 +175,7 @@ function AdminDoctors() {
         {!query.error &&
           doctors.slice((currentPage - 1) * pageSize, currentPage * pageSize).map((doctor) => (
             <article key={doctor.id} className={panelClass}>
-              <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">{translate(doctor.fullName)}</h2><span className={`clinic-tag ${doctor.isActive ? '' : 'bg-neutral-surface text-neutral-ink'}`}>{translate(doctor.isActive ? messages.activeAccount : messages.disabledAccount)}</span></div>
+              <DoctorRating doctorId={doctor.id} /><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">{translate(doctor.fullName)}</h2><span className={`clinic-tag ${doctor.isActive ? '' : 'bg-neutral-surface text-neutral-ink'}`}>{translate(doctor.isActive ? messages.activeAccount : messages.disabledAccount)}</span></div>
               <p className="mt-2">
                 {translate(doctor.specialty)} · {translate(doctor.departmentName)}
               </p>
