@@ -106,6 +106,7 @@ function DoctorAppointments() {
           <option value="">{t('allStatuses')}</option>
           <option value="Booked">{t('booked')}</option>
           <option value="InProgress">{t('inProgress')}</option>
+          <option value="Ended">{t('appointmentEnded')}</option>
           <option value="Completed">{t('completed')}</option>
           <option value="Cancelled">{t('cancelled')}</option>
         </select>
@@ -146,7 +147,7 @@ function DoctorAppointments() {
                   to={`/doctor/patients/${appointment.patientId}`}
                   className={secondaryClass}
                 >{t('patientRecord')}</Link>
-                {appointment.status === "Booked" ? (
+                {(appointment.status === "Booked" || appointment.status === "Ended") ? (
                   <button
                     disabled={pending}
                     className={buttonClass}
