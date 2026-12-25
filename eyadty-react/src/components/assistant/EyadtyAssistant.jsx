@@ -7,6 +7,8 @@ import { getApiError } from '../../utility/apiError'
 import { buttonClass, secondaryClass, inputClass } from '../../utility/styles'
 import { translate } from '../../i18n/index.js'
 import AssistantData, { AssistantAppointment } from './AssistantData'
+import Icon from '../common/Icon'
+import './Assistant.css'
 
 const paths = new Set([
   '/',
@@ -18,6 +20,15 @@ const paths = new Set([
   '/forgot-password',
   '/confirm-email',
 ])
+const topicIcons = {
+  booking: 'calendar',
+  doctors: 'users',
+  hours: 'clock',
+  availability: 'search',
+  nextAppointment: 'clipboard',
+  location: 'external',
+  password: 'shield',
+}
 const topics = [
   'booking',
   'doctors',
@@ -143,11 +154,24 @@ function Conversation() {
       if (generation.current === current) setPending(false)
     }
   }
+  const suggestions = (
+    <div className="assistant-topics">
+      {topics.map((topic) => (
+        <button
+          key={topic}
+          type="button"
+          disabled={pending}
+          className="assistant-topic disabled:opacity-50"
+          onClick={() => send(t(`assistantTopic_${topic}`))}
+        >
+          <Icon name={topicIcons[topic]} className="size-4" />
+          <span>{t(`assistantTopic_${topic}`)}</span>
+        </button>
+      ))}
+    </div>
+  )
   return (
-    <aside
-      className="fixed bottom-4 end-4 z-50 max-w-[calc(100vw-2rem)]"
-      aria-label={t('assistantTitle')}
-    >
+    <aside className="eyadty-chat" aria-label={t('assistantTitle')}>
       {open ? (
         <section
           ref={panel}
@@ -156,46 +180,56 @@ function Conversation() {
           onKeyDown={(e) => {
             if (e.key === 'Escape') close()
           }}
-          className="mb-3 flex max-h-[min(640px,calc(100dvh-6rem))] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-panel border border-line bg-surface shadow-2xl"
+          className="assistant-panel"
+          id="eyadty-assistant-panel"
         >
-          <header className="flex items-center justify-between gap-2 border-b border-line p-3">
-            <h2 id="assistant-title" className="text-lg">
-              {t('assistantTitle')}
-            </h2>
-            <div className="flex gap-2">
+          <header className="assistant-header">
+            <div className="assistant-brand">
+              <span className="assistant-avatar" aria-hidden="true">
+                <Icon name="bot" className="size-6" />
+              </span>
+              <h2 id="assistant-title">{t('assistantTitle')}</h2>
+            </div>
+            <div className="flex shrink-0 gap-1">
               <button
                 type="button"
-                className="rounded-control p-2 text-sm"
+                className="assistant-icon-button"
                 onClick={clear}
+                aria-label={t('assistantClear')}
+                title={t('assistantClear')}
               >
-                {t('assistantClear')}
+                <Icon name="trash" />
               </button>
               <button
                 type="button"
-                className="rounded-control p-2"
+                className="assistant-icon-button"
                 onClick={close}
                 aria-label={t('assistantClose')}
+                title={t('assistantClose')}
               >
-                ×
+                <Icon name="close" />
               </button>
             </div>
           </header>
-          <div className="min-h-0 flex-1 overflow-y-auto p-4 text-sm">
-            <p className="mb-3 text-muted">{t('assistantWelcome')}</p>
-            <p className="mb-3 text-xs text-muted">{t('assistantPrivacy')}</p>
-            <div className="mb-4 flex flex-wrap gap-2">
-              {topics.map((topic) => (
-                <button
-                  key={topic}
-                  type="button"
-                  disabled={pending}
-                  className="rounded-control border border-line px-3 py-2 text-primary-800 disabled:opacity-50"
-                  onClick={() => send(t(`assistantTopic_${topic}`))}
-                >
-                  {t(`assistantTopic_${topic}`)}
-                </button>
-              ))}
-            </div>
+          <div className="assistant-body">
+            {!messages.length ? (
+              <>
+                <div className="assistant-welcome">
+                  <h3 className="mb-2 text-lg font-semibold text-primary-800">
+                    {t('assistantGreeting')}
+                  </h3>
+                  <p className="text-muted">{t('assistantWelcome')}</p>
+                </div>
+                {suggestions}
+              </>
+            ) : (
+              <details>
+                <summary className="cursor-pointer py-2 font-semibold text-primary-800">
+                  {t('assistantTopics')}
+                </summary>
+                {suggestions}
+              </details>
+            )}
             <div
               role="log"
               aria-live="polite"
@@ -205,7 +239,7 @@ function Conversation() {
               {messages.map((item) => (
                 <div
                   key={item.id}
-                  className={`break-words rounded-control p-3 ${item.reply ? 'border border-line' : 'bg-primary-50 text-primary-800'}`}
+                  className={`assistant-message ${item.reply ? 'assistant-message--bot' : 'assistant-message--user'}`}
                   dir="auto"
                 >
                   {item.reply ? <Reply reply={item.reply} /> : item.text}
@@ -223,13 +257,17 @@ function Conversation() {
               </p>
             ) : null}
             <div ref={end} />
+            <details className="assistant-privacy">
+              <summary>{t('assistantPrivacyTitle')}</summary>
+              <p>{t('assistantPrivacy')}</p>
+            </details>
           </div>
           <form
             onSubmit={(e) => {
               e.preventDefault()
               send(text)
             }}
-            className="flex gap-2 border-t border-line p-3"
+            className="assistant-composer"
           >
             <label className="sr-only" htmlFor="assistant-message">
               {t('assistantMessage')}
@@ -244,8 +282,13 @@ function Conversation() {
               className={inputClass}
               placeholder={t('assistantMessage')}
             />
-            <button className={buttonClass} disabled={pending || !text.trim()}>
-              {t('assistantSend')}
+            <button
+              type="submit"
+              className={`${buttonClass} assistant-send`}
+              disabled={pending || !text.trim()}
+            >
+              <Icon name="send" className="size-4" />
+              <span>{t('assistantSend')}</span>
             </button>
           </form>
         </section>
@@ -255,9 +298,12 @@ function Conversation() {
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className={`${buttonClass} shadow-panel`}
+        aria-controls="eyadty-assistant-panel"
+        aria-label={open ? t('assistantClose') : t('assistantTitle')}
+        title={t('assistantTitle')}
+        className="assistant-launcher"
       >
-        {t('assistantTitle')}
+        <Icon name={open ? 'chevron' : 'bot'} className="size-7" />
       </button>
     </aside>
   )
