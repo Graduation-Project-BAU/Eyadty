@@ -20,7 +20,7 @@ function MyAppointments() {
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState('newest')
   const [page, setPage] = useState(1)
-  const query = useGetMyAppointmentsQuery(filter)
+  const query = useGetMyAppointmentsQuery(filter, { pollingInterval: 30000, skipPollingIfUnfocused: true })
   const [selected, setSelected] = useState(null)
   const [feedback, setFeedback] = useState('')
   const [cancel, { isLoading, error, reset }] = useCancelAppointmentMutation()
