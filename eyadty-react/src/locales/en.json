@@ -859,5 +859,8 @@
   "assistantTopic_availability": "Available times tomorrow",
   "assistantTopic_nextAppointment": "My next appointment",
   "assistantTopic_location": "Get directions",
-  "assistantTopic_password": "Forgot password"
+  "assistantTopic_password": "Forgot password",
+  "assistantGreeting": "How can I help you?",
+  "assistantTopics": "Suggested questions",
+  "assistantPrivacyTitle": "Privacy and assistant limits"
 }
