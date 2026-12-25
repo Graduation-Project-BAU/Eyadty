@@ -1,6 +1,7 @@
 import { messages, translate } from '../../i18n/index.js'
 import { useTranslation } from 'react-i18next'
 const labels = {
+  Ended: messages.appointmentEnded,
   Booked: messages.booked,
   InProgress: messages.inProgress,
   Completed: messages.completed,
