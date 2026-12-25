@@ -745,7 +745,7 @@
   "serverDepartmentDoctors": "This department cannot be deleted because doctors are assigned to it.",
   "serverDepartmentRecords": "Cannot delete the department because it has related data.",
   "serverBookingUnavailable": "Booking is temporarily busy. Try again.",
-  "serverActiveDoctorBooking": "You already have an active appointment with this doctor. Complete the visit before booking another appointment.",
+  "serverActiveDoctorBooking": "You already have an active appointment with this doctor. Wait until it ends or complete the visit before booking another appointment.",
   "serverPatientOverlap": "You already have another appointment during this time.",
   "serverSlotBooked": "The requested slot is already booked.",
   "serverDepartmentDisabled": "Booking is disabled for this department.",
@@ -830,7 +830,7 @@
   "ratingsLoading": "Loading ratings…",
   "ratingsSummary": "{{average}} / 5 · {{count}} ratings",
   "ratingsNone": "No ratings yet",
-  "ratingsYourVisit": "Rate your completed visit (1–5 stars)",
+  "ratingsYourVisit": "Rate your appointment experience (1–5 stars)",
   "ratingsStars": "{{count}} stars",
   "ratingsSave": "Save rating",
   "ratingsSaved": "Rating saved.",
@@ -862,5 +862,12 @@
   "assistantTopic_password": "Forgot password",
   "assistantGreeting": "How can I help you?",
   "assistantTopics": "Suggested questions",
-  "assistantPrivacyTitle": "Privacy and assistant limits"
+  "assistantPrivacyTitle": "Privacy and assistant limits",
+  "appointmentEnded": "Time ended",
+  "ratingInvitation": "Your appointment time has ended. Would you like to rate your experience with {{doctor}}?",
+  "rateDoctorNow": "Rate doctor",
+  "ratingLater": "Later",
+  "ratingTimeNote": "This invitation follows the booking end time and does not confirm attendance or mark a medical visit completed.",
+  "serverRatingNotEligible": "Only ended non-cancelled appointments or completed visits can be rated.",
+  "serverRatingConflict": "This appointment was rated in another request. Refresh and try again."
 }
