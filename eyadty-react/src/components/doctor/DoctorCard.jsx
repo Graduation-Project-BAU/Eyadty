@@ -6,8 +6,9 @@ import Icon from '../common/Icon'
 import { bookingEnabled, initials } from '../../utility/clinic'
 import { buttonClass, secondaryClass } from '../../utility/styles'
 import { ROUTES } from '../../utility/constants'
+import '../common/Directory.css'
 
-export default function DoctorCard({ doctor }) {
+export default function DoctorCard({ doctor, headingAs: Heading = 'h2' }) {
   useTranslation()
   const available = bookingEnabled(doctor)
   return (
@@ -21,7 +22,7 @@ export default function DoctorCard({ doctor }) {
           {translate(available ? messages.bookingAvailable : messages.bookingPaused)}
         </span>
       </div>
-      <DoctorRating doctorId={doctor.id} /><h2 className="break-words text-xl font-semibold">{translate(doctor.fullName)}</h2>
+      <DoctorRating doctorId={doctor.id} /><Heading className="break-words text-xl font-semibold">{translate(doctor.fullName)}</Heading>
       <p className="mt-1 break-words font-medium text-primary-700">{translate(doctor.specialty)}</p>
       <p className="mt-1 flex items-center gap-2 text-sm text-muted"><Icon name="grid" className="size-4" />{translate(doctor.departmentName)}</p>
       {doctor.bio ? <p className="mt-3 line-clamp-3 break-words text-sm leading-relaxed text-muted">{translate(doctor.bio)}</p> : null}
