@@ -7,6 +7,7 @@ import Header from './Header'
 import Footer from './Footer'
 import PatientNavigation from './PatientNavigation'
 import QueryState from '../common/QueryState'
+import EyadtyAssistant from '../assistant/EyadtyAssistant'
 function PublicLayout() {
   useTranslation()
   const { pathname } = useLocation()
@@ -27,6 +28,7 @@ function PublicLayout() {
         </Suspense>
       </main>
       {!workspace ? <Footer /> : null}
+      {!workspace ? <EyadtyAssistant /> : null}
     </div>
   )
 }
