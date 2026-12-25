@@ -23,3 +23,5 @@ export function slotTimestamp(date, time) {
 export const bookingEnabled = doctor => Boolean(doctor?.isActive && doctor.isBookingEnabled && doctor.departmentBookingEnabled)
 export const canCancel = (appointment, now = Date.now()) => appointment.status === "Booked" && !appointment.cancelledAt && new Date(appointment.startsAt).getTime() > now
 export const invalidatesOnSuccess = tags => (_result, error) => error ? [] : tags
+
+export const appointmentStatus = (appointment, now) => !appointment.cancelledAt && appointment.status === "Booked" && new Date(appointment.endsAt).getTime() <= now ? "Ended" : appointment.status
