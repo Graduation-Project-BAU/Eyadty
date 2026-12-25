@@ -2,7 +2,7 @@ import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import { API_BASE_URL } from '../../utility/constants.js'
 import { sessionCleared } from '../authSlice.js'
 
-const anonymousEndpoints = new Set(['login', 'register', 'confirmEmail', 'requestEmailConfirmation', 'forgotPassword', 'resetPassword', 'getClinicLocation'])
+const anonymousEndpoints = new Set(['login', 'register', 'confirmEmail', 'requestEmailConfirmation', 'forgotPassword', 'resetPassword', 'getClinicLocation', 'askAssistant', 'getAssistantFaq'])
 // Render may suspend an idle service. Allow the first request time to wake it.
 // Never automatically replay mutations, including sign-in and booking.
 const coldTimeout = 90000
