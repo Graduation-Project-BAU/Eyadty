@@ -745,7 +745,7 @@
   "serverDepartmentDoctors": "لا يمكن حذف هذا القسم لوجود أطباء مسندين إليه.",
   "serverDepartmentRecords": "لا يمكن حذف القسم لوجود بيانات مرتبطة به.",
   "serverBookingUnavailable": "الحجز مشغول مؤقتًا. حاول مجددًا.",
-  "serverActiveDoctorBooking": "لديك موعد نشط مع هذا الطبيب. أكمل الزيارة قبل حجز موعد آخر.",
+  "serverActiveDoctorBooking": "لديك موعد نشط مع هذا الطبيب. انتظر انتهاء وقته أو إكمال الزيارة قبل حجز موعد آخر.",
   "serverPatientOverlap": "لديك موعد آخر يتداخل مع هذا الوقت.",
   "serverSlotBooked": "هذا الوقت محجوز بالفعل.",
   "serverDepartmentDisabled": "الحجز معطّل لهذا القسم.",
@@ -830,7 +830,7 @@
   "ratingsLoading": "جارٍ تحميل التقييمات…",
   "ratingsSummary": "{{average}} / 5 · {{count}} تقييم",
   "ratingsNone": "لا توجد تقييمات بعد",
-  "ratingsYourVisit": "قيّم زيارتك المكتملة من نجمة إلى خمس نجوم",
+  "ratingsYourVisit": "قيّم تجربتك بالموعد من نجمة إلى خمس نجوم",
   "ratingsStars": "{{count}} نجوم",
   "ratingsSave": "حفظ التقييم",
   "ratingsSaved": "تم حفظ التقييم.",
@@ -862,5 +862,12 @@
   "assistantTopic_password": "نسيت كلمة السر",
   "assistantGreeting": "كيف بقدر أساعدك؟",
   "assistantTopics": "أسئلة مقترحة",
-  "assistantPrivacyTitle": "الخصوصية وحدود المساعد"
+  "assistantPrivacyTitle": "الخصوصية وحدود المساعد",
+  "appointmentEnded": "انتهى وقته",
+  "ratingInvitation": "انتهى وقت موعدك. بتحب تقيّم تجربتك مع {{doctor}}؟",
+  "rateDoctorNow": "قيّم الطبيب",
+  "ratingLater": "لاحقًا",
+  "ratingTimeNote": "هذه الدعوة تظهر بعد انتهاء وقت الحجز، ولا تعني تأكيد الحضور أو إكمال زيارة طبية.",
+  "serverRatingNotEligible": "يمكن تقييم المواعيد غير الملغاة بعد انتهاء وقتها أو بعد إكمال الزيارة فقط.",
+  "serverRatingConflict": "تم تقييم هذا الموعد بطلب آخر. حدّث الصفحة وحاول مجددًا."
 }
