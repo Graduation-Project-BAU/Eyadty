@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import consultationLarge from '../../assets/home/consultation-1440.webp'
 import consultationSmall from '../../assets/home/consultation-720.webp'
 import HomeDepartments from '../../components/home/HomeDepartments'
+import HomeTopDoctors from '../../components/home/HomeTopDoctors'
 import HomeArticles from '../../components/home/HomeArticles'
 import HomeFaq from '../../components/home/HomeFaq'
 import HomeStats from '../../components/home/HomeStats'
@@ -86,6 +87,7 @@ function Home() {
 
       <HomeStats />
       <HomeDepartments />
+      <HomeTopDoctors />
       <HomeVisit />
       <HomeArticles />
       <HomeFaq />
