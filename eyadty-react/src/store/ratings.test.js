@@ -2,6 +2,32 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import store from './store.js'
 import { ratingsApi } from './api/ratingsApi.js'
+import { appointmentStatus } from '../utility/clinic.js'
+
+test('bookings become ended at the exact end boundary without completing medical visits', () => {
+  const end = Date.parse('2030-12-24T10:00:00+03:00')
+  const appointment = { status: 'Booked', endsAt: '2030-12-24T10:00:00+03:00', cancelledAt: null }
+  assert.equal(appointmentStatus(appointment, end - 1), 'Booked')
+  assert.equal(appointmentStatus(appointment, end), 'Ended')
+  assert.equal(appointmentStatus(appointment, end + 86400000), 'Ended')
+  assert.equal(appointmentStatus({ ...appointment, status: 'Completed' }, end), 'Completed')
+  assert.equal(appointmentStatus({ ...appointment, status: 'Cancelled', cancelledAt: appointment.endsAt }, end), 'Cancelled')
+})
+
+test('pending invitations and booking ratings use appointment IDs rather than fabricate visits', async () => {
+  store.dispatch(ratingsApi.util.resetApiState())
+  const original = globalThis.fetch
+  const calls = []
+  globalThis.fetch = async request => {
+    calls.push({ path: new URL(request.url).pathname, method: request.method, body: request.method === 'PUT' ? await request.json() : null })
+    return new Response(JSON.stringify(request.method === 'PUT' ? { appointmentId: 11, stars: 5 } : []), { headers: { 'Content-Type': 'application/json' } })
+  }
+  try {
+    await store.dispatch(ratingsApi.endpoints.getPendingRatings.initiate(undefined, { subscribe: false })).unwrap()
+    await store.dispatch(ratingsApi.endpoints.saveAppointmentRating.initiate({ appointmentId: 11, stars: 5 })).unwrap()
+    assert.deepEqual(calls, [{ path: '/api/ratings/pending', method: 'GET', body: null }, { path: '/api/ratings/appointments/11', method: 'PUT', body: { stars: 5 } }])
+  } finally { globalThis.fetch = original; store.dispatch(ratingsApi.util.resetApiState()) }
+})
 
 test('real summary replaces a flagged zero-review demo without blending scores', async () => {
   store.dispatch(ratingsApi.util.resetApiState())
