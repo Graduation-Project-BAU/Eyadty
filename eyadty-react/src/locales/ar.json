@@ -859,5 +859,8 @@
   "assistantTopic_availability": "الأوقات المتاحة بكرا",
   "assistantTopic_nextAppointment": "موعدي القادم",
   "assistantTopic_location": "كيف أوصل؟",
-  "assistantTopic_password": "نسيت كلمة السر"
+  "assistantTopic_password": "نسيت كلمة السر",
+  "assistantGreeting": "كيف بقدر أساعدك؟",
+  "assistantTopics": "أسئلة مقترحة",
+  "assistantPrivacyTitle": "الخصوصية وحدود المساعد"
 }
