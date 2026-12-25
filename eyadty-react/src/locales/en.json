@@ -834,5 +834,9 @@
   "ratingsStars": "{{count}} stars",
   "ratingsSave": "Save rating",
   "ratingsSaved": "Rating saved.",
-  "ratingsDemoSummary": "{{average}} / 5 · Demo — no patient ratings yet"
+  "ratingsDemoSummary": "{{average}} / 5 · Demo — no patient ratings yet",
+  "topDoctorsTitle": "Top-rated doctors",
+  "topDoctorsDescription": "Ranked by patient ratings, then number of reviews. The list updates as ratings change.",
+  "topDoctorsEmpty": "No rated doctors to show yet.",
+  "topDoctorsDemo": "Demo preview until patient ratings become available. Sample scores are excluded once real ratings exist."
 }
