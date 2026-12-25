@@ -1,3 +1,4 @@
+import RatingInvitation from '../appointments/RatingInvitation'
 
 import { useTranslation } from 'react-i18next'
 import { Suspense } from 'react'
@@ -23,6 +24,7 @@ function PublicLayout() {
         className={`mx-auto w-full flex-1 px-5 py-8 sm:px-8 sm:py-10 ${workspace ? 'max-w-[1440px]' : 'max-w-7xl'}`}
       >
         {patient && pathname !== '/my-overview' ? <PatientNavigation /> : null}
+        {role === 'Patient' ? <RatingInvitation /> : null}
         <Suspense fallback={<QueryState query={{ isLoading: true }} />}>
           <Outlet />
         </Suspense>
