@@ -4,7 +4,7 @@ import { NavLink, Outlet, Link } from 'react-router-dom'
 import { workspaceNavigation } from '../../utility/navigation'
 import Icon from '../common/Icon'
 
-const icons = { Overview: 'home', Departments: 'grid', Doctors: 'user', Accounts: 'users', Appointments: 'calendar', Patients: 'users', 'My profile and hours': 'user', 'Account security': 'shield' }
+const icons = { Overview: 'home', Departments: 'grid', Doctors: 'user', Accounts: 'users', Appointments: 'calendar', Patients: 'users', 'My profile and hours': 'user', 'Account security': 'shield', [messages.adminRatingsTitle]: 'star' }
 
 function WorkspaceLayout({ role, children }) {
   useTranslation()

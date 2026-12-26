@@ -21,6 +21,7 @@ export const workspaceNavigation = {
     { label: messages.doctors, to: '/admin/doctors' },
     { label: messages.accounts, to: '/admin/users' },
     { label: messages.appointments, to: '/admin/appointments' },
+    { label: messages.adminRatingsTitle, to: '/admin/ratings' },
     { label: messages.accountSecurity, to: '/account/security' },
   ],
 }

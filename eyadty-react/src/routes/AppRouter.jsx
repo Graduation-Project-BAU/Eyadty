@@ -30,6 +30,7 @@ const DoctorPatient = lazy(() => import('../pages/doctor/DoctorPatient'))
 const DoctorVisit = lazy(() => import('../pages/doctor/DoctorVisit'))
 const AdminDepartments = lazy(() => import('../pages/admin/AdminDepartments'))
 const AdminOverview = lazy(() => import('../pages/admin/AdminOverview'))
+const AdminRatings = lazy(() => import('../pages/admin/AdminRatings'))
 const AdminDoctors = lazy(() => import('../pages/admin/AdminDoctors'))
 const DoctorWorkingHours = lazy(
   () => import('../pages/admin/DoctorWorkingHours'),
@@ -91,6 +92,7 @@ function AppRouter() {
         <Route element={<RequireAuth role="Admin" />}>
           <Route path="admin" element={<WorkspaceLayout role="Admin" />}>
             <Route path="overview" element={<AdminOverview />} />
+            <Route path="ratings" element={<AdminRatings />} />
             <Route index element={<Navigate to="departments" replace />} />
             <Route path="departments" element={<AdminDepartments />} />
             <Route path="doctors" element={<AdminDoctors />} />
